@@ -1,0 +1,56 @@
+# Ресурсы изготовления — возможности, а не названия фирм (CP-140, SPEC-04 слои 1↔3).
+# Требования деталей лежат в specs/products.yaml → parts.NN.route; огибающая по исполнениям —
+# reports/route_envelope.md. Источник требований к венцу — TECH-10, Д-151, OQ-58.
+# capability: значение, которое ресурс гарантирует; unit — единица; note — откуда взято.
+# status: design (проектная редакция, подтверждается по факту) | typical (типовой класс).
+
+resources:
+  SE-1:
+    name: "Проволочная ЭЭО, собственная система (проектная редакция)"
+    status: design
+    capability:
+      part_max_d:      {value: 340, unit: mm,  note: "габарит рабочей зоны — проектно; D max парка 298"}
+      part_max_h:      {value: 120, unit: mm,  note: "высота реза — TECH-10, Д-151 (стенка венца 105)"}
+      part_max_mass:   {value: null, unit: kg, note: "не задано — уточнить по станку"}
+      taper_max:       {value: 5,  unit: "мкм на 105 мм", note: "TECH-10: конусность по высоте венца"}
+      step_accuracy:   {value: 5,  unit: мкм, note: "TECH-10: точность шага впадин"}
+      min_concave_r:   {value: 1.5, unit: mm, note: "TECH-10: минимальный вогнутый радиус контура"}
+      hardness_cut:    {value: "58…62", unit: HRC, note: "рез по закалённой стали (TECH-10)"}
+      surface_ra:      {value: 0.8, unit: мкм, note: "проектно; под ХТО-финиш не требуется"}
+  EDM-TYPICAL:
+    name: "Проволочная ЭЭО, типовой класс (без названий фирм)"
+    status: typical
+    capability:
+      part_max_d:      {value: 400, unit: mm,  note: "типовой класс 4-осных станков"}
+      part_max_h:      {value: 300, unit: mm,  note: "типовой класс"}
+      taper_max:       {value: "±15…30", unit: "°", note: "типовой класс; для нашей задачи не требуется"}
+      step_accuracy:   {value: "±3…5", unit: мкм, note: "типовой класс"}
+      min_concave_r:   {value: 0.5, unit: mm, note: "типовой класс"}
+      hardness_cut:    {value: "любая", unit: HRC, note: "ЭЭО не зависит от твёрдости"}
+  TURN:
+    name: "Токарная обработка (сырое)"
+    status: typical
+    capability:
+      part_max_d: {value: 400, unit: mm, note: "типовой класс"}
+      part_max_h: {value: 400, unit: mm, note: "типовой класс"}
+      it_grade:   {value: "IT8…IT9", unit: "", note: "до ХТО"}
+  MILL:
+    name: "Фрезерная обработка (черновая до ХТО)"
+    status: typical
+    capability:
+      part_max_d: {value: 400, unit: mm, note: "типовой класс"}
+      it_grade:   {value: "IT10…IT11", unit: "", note: "TECH-10: впадина под Ø7 — фреза ≤ Ø6, L/D ≈ 9"}
+  HT:
+    name: "Термообработка: закалка, холод, отпуск"
+    status: design
+    capability:
+      hardness:   {value: "58…62", unit: HRC, note: "TECH-10: в середине стенки ≥ 58"}
+      cold:       {value: -70, unit: °C, note: "TECH-10: обработка холодом"}
+      temper:     {value: "T+40 … 180", unit: °C, note: "TECH-10: отпуск ≥ T_сборки + 40 K"}
+      decarb:     {value: "снятие обезуглероженного слоя", unit: "", note: "TECH-10"}
+  GRIND:
+    name: "Круглое и плоское шлифование"
+    status: typical
+    capability:
+      it_grade:   {value: "IT5…IT6", unit: "", note: "типовой класс"}
+      ra:         {value: 0.4, unit: мкм, note: "типовой класс"}
