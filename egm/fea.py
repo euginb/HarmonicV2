@@ -47,6 +47,8 @@ LIMITERS = {
     "обод": ("rim", None),              # OQ-48
 }
 QTY = {"M_ov/1": ("w1", "s1")}         # поправляемые величины постановки (на 1 Н·м)
+QTY_K = {"M_ov/1": ("w1", "M1")}       # K — паритет кода (Д-155 п. 6): M1 = max|M| на 1 Н·м, Н·мм
+K_TOL = 0.05                           # K вне ±5 % — ошибка в коде, не повод калибровать (Д-160)
 REQ = ("run", "kind", "form", "config", "geom_sha", "key", "results", "formula", "status")
 ROOT = Path(__file__).resolve().parents[1]
 _REG = {}
@@ -74,11 +76,11 @@ def _hash(form, params):
     return hashlib.sha1(raw.encode("ascii")).hexdigest()[:10]
 
 
-def ring_key(r, lim):
+def ring_key(r, lim, mode=None):
     """M_ov/1: ключ овализации венца .01 по записи (PtkResult или строка ptk_configs)."""
     ro = _g(r, "ring_ov")
     t, b, Rc = float(ro["t"]), float(ro["b"]), float(ro["Rc"])
-    mode = str(ro.get("mode") or lim.ring_ov_mode)
+    mode = str(mode or ro.get("mode") or lim.ring_ov_mode)
     depth = (float(_g(r, "d_root")) - float(_g(r, "d_tip"))) / 2
     params = {"n": int(_g(r, "n")), "z": int(_g(r, "z")), "a_w": round(float(_g(r, "a_w")), 3),
               "R_sum": round(float(_g(r, "R_sum")), 3), "d_root": round(float(_g(r, "d_root")), 2),
@@ -103,7 +105,8 @@ def check_run(d):
     key = d["key"] or {}
     if key.get("hash") != _hash(d["form"], key.get("params")):
         err.append("key.hash не совпадает с key.params — ключ правлен руками")
-    for q in QTY.get(d["form"], ()):
+    qty = (QTY_K if d["kind"] == "K" else QTY if d["kind"] == "C" else {}).get(d["form"], ())
+    for q in qty:
         f, m = (d["formula"] or {}).get(q), (d["results"] or {}).get(q)
         if not f or m is None:
             err.append(f"нет {q} в results/formula")
@@ -111,6 +114,8 @@ def check_run(d):
         c = (d.get("C") or {}).get(q)
         if c is None or abs(c - m / f) > 1e-3 * max(1.0, abs(m / f)):
             err.append(f"C.{q} = {c} не равно results/formula = {m / f:.4f}")
+        if d["kind"] == "K" and d["status"] == "accepted" and abs(m / f - 1) > K_TOL:
+            err.append(f"K: {q} МКЭ/формула = {m / f:.4f} вне ±{K_TOL:.0%} — ошибка в коде (Д-155)")
     return err
 
 
@@ -255,7 +260,7 @@ def marks(cand, have=None):
     return out
 
 
-def ring_load(r, lim):
+def ring_load(r, lim, mode=None):
     """Экспорт нагрузки M_ov/1 (load.yaml): силы тел на венец, Н на 1 Н·м выходного момента пакета.
 
     Те же силы, что в ptk_force.ring_unit (общая ring_loads), положения генератора j_W (худший
@@ -267,7 +272,7 @@ def ring_load(r, lim):
     ro = _g(r, "ring_ov")
     n, z = int(_g(r, "n")), int(_g(r, "z"))
     a, R = float(_g(r, "a_w")), float(_g(r, "R_sum"))
-    mode = str(ro.get("mode") or lim.ring_ov_mode)
+    mode = str(mode or ro.get("mode") or lim.ring_ov_mode)
     u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm)
     pitch = (float(_g(r, "width")) - (lim.rows + 1) * lim.row_gap) / lim.rows
     rows = [{"row": i + 1, "phase": float(p),
@@ -295,11 +300,11 @@ def ring_load(r, lim):
         cases.append({"j": j, "tags": [t for t in ("j_W", "j_M") if u1[t] == j],
                       "F_x": round(fx, 6), "F_y": round(fy, 6), "sum_F_t": round(tq, 6),
                       "harm": {kk: round(v, 6) for kk, v in h.items()}, "bodies": bodies})
-    return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim),
+    return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim, mode),
             "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,
             "ring": {k: ro[k] for k in ("Rc", "t", "b", "I")}, "rows": rows,
             "formula": {"w1": ro["w_k"] / 1000, "s1": ro["s_k"] / 1000,
-                        "W": u1["W"], "Mb": u1["Mb"]},
+                        "W": u1["W"], "Mb": u1["Mb"], "M1": ro["Rc"] * u1["Mb"]},
             "cases": cases}
 
 
@@ -338,7 +343,12 @@ def self_test():
         assert status(km, reg)["status"] == ST_EXT                # одна точка — не область
         put("R2-a", k194, {"w1": 1.3, "s1": 1.0})
         put("R9-bad", kx, {"w1": 1.6, "s1": 1.0})                 # вне 0.7…1.4
-        put("K-x", kx, {"w1": 1.0, "s1": 1.0}, kind="K")          # K не калибрует
+        pk = Path(tmp) / r["id"] / "K-x"                          # K не калибрует
+        pk.mkdir(parents=True)
+        (pk / "result.yaml").write_text(yaml.safe_dump(
+            {"run": "K-x", "kind": "K", "form": "M_ov/1", "config": r["id"], "geom_sha": "f8de311",
+             "key": kx, "results": {"w1": 2.0, "M1": 200.0}, "formula": {"w1": 2.0, "M1": 200.0},
+             "C": {"w1": 1.0, "M1": 1.0}, "status": "accepted"}, allow_unicode=True), encoding="utf-8")
         reg = build_registry(tmp)
         sm = status(km, reg)
         assert sm["status"] == ST_CAL and 1.1 < sm["C"]["w1"] < 1.3
@@ -350,6 +360,13 @@ def self_test():
              "formula": {"w1": 2.0, "s1": 2.0}, "C": {"w1": 1.2, "s1": 0.9}, "status": "accepted"}
         e = check_run(d)
         assert any("руками" in x for x in e) and any("C.w1" in x for x in e)
+        dk = {"run": "K-neg", "kind": "K", "form": "M_ov/1", "config": "c", "geom_sha": "s",
+              "key": k0, "results": {"w1": 2.16, "M1": 216.0},
+              "formula": {"w1": 2.0, "M1": 200.0}, "C": {"w1": 1.08, "M1": 1.08},
+              "status": "accepted"}
+        assert any("вне ±" in x for x in check_run(dk))           # K 1.08 — ошибка в коде
+        dk["results"], dk["C"] = {"w1": 2.0, "M1": 200.0}, {"w1": 1.0, "M1": 1.0}
+        assert check_run(dk) == [] and check_run({**dk, "status": "pending"}) == []
         assert check_registry(tmp) == ["fea/registry.yaml нет — python -m egm.fea --build"]
         write_registry(tmp)
         assert check_registry(tmp) == []
@@ -363,6 +380,9 @@ def self_test():
     assert list(m) == ["M_sep", "M_ov"] and m["M_sep"]["status"] == ST_NO and m["M_ov"] is s0
     L = ring_load(r, lim)
     assert L["rows"][0]["z_c"] == 13.5 and L["cases"] and L["formula"]["w1"] == 0.07839 / 1000
+    assert abs(L["formula"]["M1"] - 94.475 * L["formula"]["Mb"]) < 1e-9
+    assert ring_key(r, lim, "pack")["params"]["mode"] == "pack"   # --mode: свой cat в ключе
+    assert ring_key(r, lim, "pack")["hash"] != k0["hash"]
     for c in L["cases"]:
         h = c["harm"]
         assert abs(c["F_x"] - math.pi * (h["A_r1"] - h["B_t1"])) < 1e-4 * max(1.0, abs(c["F_x"]))
@@ -371,8 +391,11 @@ def self_test():
     return True
 
 
-def export(cid, base=None):
-    """Экспорт нагрузки M_ov/1 по записи ptk_configs: fea/<ID>/M_ov-1/load.yaml."""
+def export(cid, base=None, mode=None):
+    """Экспорт нагрузки M_ov/1 по записи ptk_configs.
+
+    Без mode — fea/<ID>/M_ov-1/load.yaml (режим из ring_ov/mode лимитов: постановка C).
+    С mode — fea/<ID>/M_ov-1-K-<mode>/load.yaml: отдельная постановка K (свой cat в ключе)."""
     import dataclasses
     from egm import ptk, ptk_doc
     lim_kw = yaml.safe_load((ROOT / "specs/ptk_input.yaml").read_text(encoding="utf-8"))["limits"]
@@ -382,8 +405,9 @@ def export(cid, base=None):
     row = [x for x in rows if _g(x, "id") == cid]
     if not row:
         raise SystemExit(f"нет исполнения {cid} в specs/ptk_configs.yaml")
-    d = ring_load(row[0], lim)
-    p = (Path(base) if base else ROOT / "fea") / cid / "M_ov-1"
+    d = ring_load(row[0], lim, mode)
+    sub = "M_ov-1" if not mode else f"M_ov-1-K-{mode}"
+    p = (Path(base) if base else ROOT / "fea") / cid / sub
     p.mkdir(parents=True, exist_ok=True)
     (p / "load.yaml").write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False),
                                  encoding="utf-8")
@@ -393,7 +417,8 @@ def export(cid, base=None):
 if __name__ == "__main__":
     import sys
     if "--export" in sys.argv:
-        print(export(sys.argv[sys.argv.index("--export") + 1]))
+        md = sys.argv[sys.argv.index("--mode") + 1] if "--mode" in sys.argv else None
+        print(export(sys.argv[sys.argv.index("--export") + 1], mode=md))
     elif "--build" in sys.argv:
         write_registry()
         print("fea/registry.yaml записан")
