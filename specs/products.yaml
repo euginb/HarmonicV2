@@ -17,6 +17,11 @@ PTK:
       variant: ring_phase   # варианты .01A, .01B — по сдвигу сверловки s (Д-19)
       qty: rows
       cad: ptk_ring
+      route:
+        - {op: turn, res: TURN, what: "обточить Ø203×105 из трубы ШХ15СГ, припуск 0.6 на сторону"}
+        - {op: ht,   res: HT,   what: "закалка 58…62 HRC, холод −70 °C, отпуск ≥ T_сборки+40 K"}
+        - {op: edm,  res: SE-1, what: "профиль впадин насквозь, h 105, конусность ≤ 5 мкм, шаг ±5 мкм"}
+        - {op: grind, res: GRIND, what: "торцы и посадочные пояса после ЭЭО"}
     "02":
       name: сепаратор
       kind: make
@@ -31,6 +36,11 @@ PTK:
             name: "обечайка без бурта, стенка как у окон по всей длине; внутрь — дно-вставка .12B (L3) или кольцо-бурт .14 (L4, CP-81)"}
       qty: 1
       cad: ptk_sep
+      route:
+        - {op: turn, res: TURN, what: "стакан/обечайка по layouts.parts, припуск под ЭЭО окон"}
+        - {op: mill, res: MILL, what: "черновая выборка окон до ХТО (фреза ≤ Ø6 при впадине Ø7)"}
+        - {op: ht,   res: HT,   what: "улучшение/закалка по марке сепаратора"}
+        - {op: edm,  res: SE-1, what: "окна и пояса в размер, hb по limits.band_h_list"}
     "03":
       name: эксцентрик генератора
       kind: make
@@ -38,6 +48,10 @@ PTK:
       variant: row          # .03A… — по ряду k: паз шпонки на угле key_angle − φk (Д-46); единый вал — variant: none, qty: 1
       qty: rows
       cad: ptk_ecc
+      route:
+        - {op: turn, res: TURN, what: "эксцентрик по ряду, паз шпонки на угле key_angle − φk"}
+        - {op: ht,   res: HT,   what: "закалка 40Х/ШХ15 по OQ-21"}
+        - {op: grind, res: GRIND, what: "шейки под подшипник и эксцентрик"}
     "04":
       name: тело качения
       kind: buy
@@ -51,6 +65,10 @@ PTK:
       variant: thick        # A — у торцов пакета, B — между рядами — по толщине h (Д-53)
       qty: rows+1
       cad: ptk_spacer
+      route:
+        - {op: turn, res: TURN, what: "шайба .05"}
+        - {op: ht,   res: HT,   what: "закалка"}
+        - {op: grind, res: GRIND, what: "торцы, dвн"}
     "06":
       name: корпус
       kind: make
@@ -64,6 +82,10 @@ PTK:
       variant: side         # A — вход, B — выход (Д-54)
       qty: 2
       cad: ptk_cover
+      route:
+        - {op: mill, res: MILL, what: "крышка .07B, зубья по Д-152"}
+        - {op: ht,   res: HT,   what: "закалка"}
+        - {op: grind, res: GRIND, what: "посадочные"}
     "08":
       name: подшипник генератора
       kind: buy
@@ -157,6 +179,10 @@ PTK:
       variant: none
       qty: rows
       cad: null
+      route:
+        - {op: turn, res: TURN, what: "обод генератора .18"}
+        - {op: ht,   res: HT,   what: "закалка"}
+        - {op: grind, res: GRIND, what: "дорожка качения"}
   layouts:
     # Д-55: конструктив — выбор деталей и вариантов; null — деталь не входит;
     # fixed / output — неподвижное и выходное звено
