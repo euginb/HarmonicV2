@@ -303,9 +303,23 @@ def ring_load(r, lim, mode=None):
     return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim, mode),
             "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,
             "ring": {k: ro[k] for k in ("Rc", "t", "b", "I")}, "rows": rows,
-            "formula": {"w1": ro["w_k"] / 1000, "s1": ro["s_k"] / 1000,
-                        "W": u1["W"], "Mb": u1["Mb"], "M1": ro["Rc"] * u1["Mb"]},
+            "formula": _ring_formula(ro, u1, n, mode, lim),
             "cases": cases}
+
+
+def _ring_formula(ro, u1, n, mode, lim):
+    """Эталон K для mode экспорта (Д-160 ред. rev16.6), а не для mode записи ptk_configs.
+
+    Формулы — `ptk.ring_ov`: w1 — прогиб (общий для рядов пакета), s1 — одно кольцо b × t
+    (нужно только для C). M1 — момент в сечении балки K-модели: free — одно кольцо,
+    pack — балка I·rows (`ring_unit` делит Mb на rows — умножаем обратно)."""
+    t, b, Rc = float(ro["t"]), float(ro["b"]), float(ro["Rc"])
+    I, A, Ws = b * t ** 3 / 12, b * t, b * t ** 2 / 6
+    k = int(lim.rows) if mode == "pack" else 1
+    w1 = Rc ** 3 * u1["W"] / (lim.E_mod * I)
+    s1 = Rc * (u1["Mb"] + 2 * math.pi * u1["F"] / (12 * n)) / Ws + u1["N"] / A
+    return {"w1": w1, "s1": s1, "W": u1["W"], "Mb": u1["Mb"],
+            "M1": Rc * u1["Mb"] * k, "M1_ring": Rc * u1["Mb"], "beam_k": k}
 
 
 def self_test():
@@ -379,8 +393,21 @@ def self_test():
     m = marks([(735.1, "сепаратор"), (892.9, "венец (овализация)")], {"M_ov": s0})
     assert list(m) == ["M_sep", "M_ov"] and m["M_sep"]["status"] == ST_NO and m["M_ov"] is s0
     L = ring_load(r, lim)
-    assert L["rows"][0]["z_c"] == 13.5 and L["cases"] and L["formula"]["w1"] == 0.07839 / 1000
+    assert L["rows"][0]["z_c"] == 13.5 and L["cases"]
+    # rev16.6 (Д-162): w1 и s1 считаются из ring_unit по формулам ring_ov, а не берутся из
+    # округлённых w_k/s_k записи — сверка с записью, допуск 1e-3.
+    assert abs(L["formula"]["w1"] / (ro["w_k"] / 1000) - 1) < 1e-3
+    assert abs(L["formula"]["s1"] / (ro["s_k"] / 1000) - 1) < 1e-3
     assert abs(L["formula"]["M1"] - 94.475 * L["formula"]["Mb"]) < 1e-9
+    P = ring_load(r, lim, "pack")
+    assert P["formula"]["beam_k"] == 4
+    assert abs(P["formula"]["M1"] - 4 * P["formula"]["M1_ring"]) < 1e-9   # балка I·rows
+    assert P["formula"]["w1"] < L["formula"]["w1"]                        # ряды гасят m = 2
+    for c in P["cases"]:                                                  # фазы через 90°: m = 1 = 0
+        h = c["harm"]
+        assert all(abs(h[k]) < 1e-9 for k in ("A_r1", "B_r1", "A_t1", "B_t1"))
+        assert abs(c["F_x"]) < 1e-9 and abs(c["F_y"]) < 1e-9
+        assert h["A_t0"] > 0
     assert ring_key(r, lim, "pack")["params"]["mode"] == "pack"   # --mode: свой cat в ключе
     assert ring_key(r, lim, "pack")["hash"] != k0["hash"]
     for c in L["cases"]:
