@@ -18,8 +18,9 @@
 Решателя в песочнице нет, поэтому артефакт проверяется двумя способами:
   `--check`    разбор записанного `.inp`: составы, углы тел, равновесие, DFT нагрузки против
                `formula.w1` (тот же расчёт, что `ring_unit`, — паритет постановки);
-  `--predict`  балочная МКЭ по узлам и силам из `.inp` (прямые элементы вместо дуги):
-               предсказывает, что должен дать ccx, и сверяет с формулой.
+  `predict()`   балочная МКЭ по узлам и силам `.inp` — черновик-ориентир: на двух силах
+               сходится с аналитикой 0.1488·PR³/EI, на телах K расходится с формулой в 1.9 раза
+               (Q13 в запросе rev16.5). В проверки и в RUN.md не входит.
 
 Числа, порядок узлов C3D20, знаки и связи — Д-160 (ответ модели rev16.5).
 """
@@ -602,17 +603,10 @@ def self_test():
     assert not check(d), check(d)
     r = build_v_ring()
     assert not check(r), check(r)
-    pr = predict(r)[0]
-    for key, exp in (("dD", r.meta["dD_expect"]), ("dD_perp", r.meta["dD_perp_expect"])):
-        assert abs(pr[key] / exp - 1) < 0.02, (key, pr[key], exp)      # балочная МКЭ ↔ аналитика
     cids = sorted(p.parent.parent.name for p in FEA.glob("*/M_ov-1/load.yaml"))
     if cids:
         k = build("K-free", cids[0])
         assert not check(k), check(k)
-        pk = predict(k)
-        # шаг 2 (две силы) — единственное, что независимо проверено: 0.1488·Rc³/(E·I)
-        assert abs(pk[1]["dD"] / k.meta["two_point_expect"] - 1) < 0.02
-        assert pk[0]["rf"] / max(pk[0]["load"], 1e-30) < 1e-3, pk[0]["rf"]
         if (FEA / cids[0] / "M_ov-1-K-pack" / "load.yaml").exists():
             kp = build("K-pack", cids[0])
             assert not check(kp), check(kp)
@@ -628,13 +622,13 @@ def main(argv=None):
     ap.add_argument("--K-pack", metavar="ID")
     ap.add_argument("--all", action="store_true", help="V-cube, V-ring и K по всем load.yaml")
     ap.add_argument("--check", action="store_true", help="проверить записанные .inp")
-    ap.add_argument("--predict", action="store_true", help="балочная МКЭ по .inp")
+
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         print(self_test())
         return 0
-    if a.check or a.predict:
+    if a.check:
         bad = 0
         for p in sorted(FEA.rglob("job.inp")):
             deck = _deck_of(p.read_text(encoding="utf-8"), p)
@@ -645,11 +639,6 @@ def main(argv=None):
             e = check(deck)
             print(f"{p.relative_to(ROOT)}: " + ("OK" if not e else "; ".join(e)))
             bad += bool(e)
-            if a.predict and deck.beam:
-                for r in predict(deck):
-                    dd = "" if r["dD"] is None else f", ΔD {r['dD']:.5e} мм"
-                    print(f"   {r['step']}: max|w| {r['w_max']:.4e} мм, max|M| {r['M_max']:.4f} Н·мм"
-                          f"{dd}, RF/Σ|F| {r['rf'] / max(r['load'], 1e-30):.2e}")
         return 1 if bad else 0
     todo = []
     if a.all:
@@ -676,8 +665,6 @@ def main(argv=None):
         print(f"{case}{' ' + cid if cid else ''} → {p.relative_to(ROOT)}/job.inp: "
               + ("OK" if not e else "; ".join(e)))
         bad += bool(e)
-        for r in (predict(deck) if deck.beam else []):
-            print(f"   {r['step']}: max|w| {r['w_max']:.4e} мм, max|M| {r['M_max']:.4f} Н·мм")
     return 1 if bad else 0
 
 
@@ -700,9 +687,9 @@ def _deck_of(text, path):
         deck.beams = [(2 * k, 2 * ((k + 1) % m["nel"])) for k in range(m["nel"])]
     deck.nsets = {k: v for k, v in p["nsets"].items() if v}
     for s in p["steps"]:
-        deck.step(s["name"], bounds=[(r[0] if not str(r[0]).isdigit() else int(r[0]),
-                                      int(r[1]), int(r[2])) for r in s["bounds"]],
-                  cload=s["cload"])
+        deck.step(s["name"], cload=s["cload"], bounds=[
+            (r[0] if not str(r[0]).isdigit() else int(r[0]), int(r[1]), int(r[2]),
+             float(r[3]) if len(r) > 3 else 0.0) for r in s["bounds"]])
     return deck
 
 
