@@ -19,7 +19,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from egm import doc_yaml, ptk_doc, catalog_doc, design_doc, catalog, config, naming, products, ptk, ptk_design, ptk_force, ptk_parts, ptk_profile, shaft_doc, shafts
+from egm import fea, doc_yaml, ptk_doc, catalog_doc, design_doc, catalog, config, naming, products, ptk, ptk_design, ptk_force, ptk_parts, ptk_profile, shaft_doc, shafts
 from egm.cad import (assy as cad_assy, freecad as cad_freecad, ptk_ring, ptk_sep, ptk_spacer,
                      step as cad_step, techdraw as cad_techdraw)
 
@@ -127,7 +127,7 @@ def run_ptk(prices):
                      f"{r['alpha_max'] or '—'} | "
                      f"{(r['holes'] + ' (' + r['mount'] + ')') if r['holes'] else '—'} | "
                      f"{r['ring_variants'] or '—'} | {r['d_bc']} | {r['d_out']} | "
-                     f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m} | {sep} | "
+                     f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m}{fea.mark(r)} | {sep} | "
                      f"{r['M_req'] or '—'} | {r['t_hold']} | "
                      f"{(r['sep_mat'] or {}).get('ref') or '—'} | {st} |")
         tag = f"- u={r['u']}, {r['roller']}, {r['gen']}: "
@@ -150,7 +150,9 @@ def run_ptk(prices):
         excluded=("| ID | u | Тело | Генератор | Код |\n|---|---|---|---|---|\n" + "\n".join(excl))
                  if excl else "нет",
         phasing=phasing,
-        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim))   # CP-95
+        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim),
+        calib_rev=fea.build_registry()["calib_rev"],
+        fea_apply=str(bool(lim.fea_apply)).lower())   # CP-95
     write("specs", "SPEC-10_PTK_CALC.md", text)
     bad = [f"SPEC-10: в шаблоне нет полей {missing}"] if missing else []
     bad += _table_check(text)          # CP-106: таблицы, где разделитель не совпал с шапкой
@@ -233,6 +235,7 @@ def main(argv):
                            ("ptk_profile", ptk_profile.self_test), ("cad", ptk_ring.self_test),
                            ("fill", fill_self_test), ("step", cad_step.self_test),
                            ("freecad", cad_freecad.self_test),
+                           ("fea", fea.self_test),
                            ("force", ptk_force.self_test), ("parts", ptk_parts.self_test),
                            ("sep_svg", ptk_sep.self_test), ("spacer", ptk_spacer.self_test),
                            ("assy", cad_assy.self_test),
@@ -257,6 +260,7 @@ def main(argv):
                 import traceback
                 f = traceback.extract_tb(e.__traceback__)[-1]
                 fails.append(f"{name}.self_test: {e!r} ({f.filename.replace(chr(92), '/').rsplit('/', 1)[-1]}:{f.lineno})")
+        fails += fea.check_registry()      # CP-139 (Д-155): registry.yaml — производный индекс
         try:
             prods = config.load(config.cfg_file(APP, "configs.products"))
             prices = config.load(config.cfg_file(APP, "configs.vendor_prices"))

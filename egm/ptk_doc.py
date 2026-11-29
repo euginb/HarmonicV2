@@ -523,3 +523,10 @@ def materials_note(rows, lim, refs=("40Х", "40ХН2МА", "38Х2Н2МА", "38Х
           f"Марок в прогоне: {len(used)} (`u_calc.materials`). Рекомендации по выбору — "
           "TECH-01 «Сравнение марок по расчёту»; как задавать — INS-10 §7.0–7.2."]
     return "\n".join(t)
+
+
+# CP-139 (Д-155): ключи `fea`, `calib_rev` и метки пределов — из egm/fea.py.
+# Импорт в конце файла: egm/fea.py тянет только ptk_force, цикла нет.
+from egm import fea as _fea
+
+GLOSSARY.update(_fea.GLOSS)
