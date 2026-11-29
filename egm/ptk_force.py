@@ -107,6 +107,25 @@ def _ring_tab(n_harm):
     return _RING[key]
 
 
+def ring_loads(n, z, a, R, rows, j):
+    """CP-139 (Д-155): силы тел ряда на венец в положении генератора j из K_PHASE — общий
+    расчёт ring_unit и экспорта нагрузки МКЭ (egm/fea.py), чтобы K-прогон проверял ту же задачу.
+    -> (k, [(φ, F_r, F_t)]): на 1 Н·м пакета — k·F; нет нагруженных тел — (0.0, [])."""
+    loads, mom = [], 0.0
+    for i in range(n):
+        p = (2 * math.pi * (i + j / K_PHASE) / n) % (2 * math.pi)
+        if not 1e-9 < p < math.pi - 1e-9:
+            continue
+        s = math.sin(p)
+        ro, _ = ptk_profile.contact_ratios(p, a, R, z)
+        y = ptk_profile.Y(p, a, R)
+        mom += s * ro * y
+        loads.append((p, s * math.cos(ptk_profile.psi(p, a, R)), s * (ro + a * s / y)))
+    if mom <= 0 or not loads:
+        return 0.0, []
+    return 1000.0 / (rows * mom), loads
+
+
 def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12):
     """CP-130 (Д-140): отклик венца .01 на 1 Н·м выходного момента пакета (без сечения).
 
@@ -127,20 +146,11 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12):
     tab = _ring_tab(n_harm)
     sets = [math.radians(float(p)) for p in phases] if mode == "pack" else [0.0]
     out = {"W": 0.0, "Mb": 0.0, "F": 0.0, "N": 0.0, "P": 0.0}
+    jw = jm = 0
     for j in range(K_PHASE):
-        loads, mom = [], 0.0
-        for i in range(n):
-            p = (2 * math.pi * (i + j / K_PHASE) / n) % (2 * math.pi)
-            if not 1e-9 < p < math.pi - 1e-9:
-                continue
-            s = math.sin(p)
-            ro, _ = ptk_profile.contact_ratios(p, a, R, z)
-            y = ptk_profile.Y(p, a, R)
-            mom += s * ro * y
-            loads.append((p, s * math.cos(ptk_profile.psi(p, a, R)), s * (ro + a * s / y)))
-        if mom <= 0 or not loads:
+        k, loads = ring_loads(n, z, a, R, rows, j)
+        if not loads:
             continue
-        k = 1000.0 / (rows * mom)
         C, S = [0.0] * (n_harm + 1), [0.0] * (n_harm + 1)
         for ph in sets:
             for p, fr, ft in loads:
@@ -162,7 +172,10 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12):
         py = k * sum(fr * math.sin(p) for p, fr, _ in loads)
         cur = {"W": W / div, "Mb": Mb / div, "F": k * max(fr for _, fr, _ in loads),
                "N": k * sum(fr for _, fr, _ in loads) / (2 * math.pi), "P": math.hypot(px, py)}
+        jw = j if cur["W"] > out["W"] else jw
+        jm = j if cur["Mb"] > out["Mb"] else jm
         out = {kk: max(out[kk], cur[kk]) for kk in out}
+    out = {**out, "j_W": jw, "j_M": jm}       # CP-139: положения генератора для экспорта
     _RING[key] = out
     return out
 

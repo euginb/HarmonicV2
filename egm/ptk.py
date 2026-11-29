@@ -18,7 +18,7 @@ import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from fractions import Fraction
 
-from egm import materials, ptk_force, ptk_parts, ptk_profile
+from egm import fea, materials, ptk_force, ptk_parts, ptk_profile
 
 SEP_K = 1.1    # полутолщина кольца сепаратора / a_ω (egm/calc_vptc.py: hc = 2.2·e)
 GEN_TYPES = ("bearing", "eccentric", "rim")   # Д-42; CP-96: rim — малый подшипник + обод .18
@@ -104,6 +104,8 @@ class PtkLimits:
     ring_sigma_m1: float = 509.0  # CP-130: σ₋₁ венца, МПа, при пустом ring_grade (40Х)
     ring_K: float = 2.0           # CP-130: концентрация (отверстия у нейтрали, зубья) — сверить
     ring_S: float = 2.5           # CP-130: запас многоцикловой усталости венца
+    fea_apply: bool = False       # CP-139 (Д-155): применять поправки C из fea/; не в ID
+    fea_dir: str = "fea"          # CP-139: каталог прогонов МКЭ от корня репозитория
     groove_f: float = 0.52        # жёлоб под шарик на эксцентрике: r = groove_f·D_ш, > 0.5 (Д-45)
     sep_gap: float = 0.05         # зазор тела в окне сепаратора, мм (Д-46)
     rho: float = 7850.0           # плотность стали эксцентрика, тел, колец, кг/м³
@@ -193,6 +195,8 @@ class PtkResult:
     spacer: dict = field(default_factory=dict)    # шайбы .05 (Д-53)
     rim: dict = field(default_factory=dict)       # обод .18 при gen = rim (CP-96)
     ring_ov: dict = field(default_factory=dict)   # CP-130: овализация венца .01 (Д-140)
+    fea: dict = field(default_factory=dict)       # CP-139 (Д-155): МКЭ-метки пределов
+    calib_rev: str = ""                           # CP-139: ревизия калибровки (fea/*/result.yaml)
 
 
 def _load(cls, d):
@@ -1001,6 +1005,7 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         if r.rim:                                        # CP-96: овализация обода — свой предел
             cand.append((r.rim["M_ov"], "обод"))
         if r.ring_ov:                                    # CP-130 (Д-140): овализация венца .01
+            r.ring_ov, r.fea["M_ov"] = fea.ring_status(r, lim)   # CP-139 (Д-155): метка, C
             r.M_ov = r.ring_ov["M_ov"]
             cand.append((r.M_ov, "венец (овализация)"))
         sep_in = (r.sep, t["k_sep"], D, rol["l"], rol.get("type", "roller"), lim.rows, R, a, lim,
@@ -1012,6 +1017,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.M_row, r.M_body_win = ref["M_row"], ref["M_win"]
             cand.append((r.M_sep, "сепаратор"))
         r.M, r.M_by = min(cand)
+        r.fea = fea.marks(cand, r.fea)                   # CP-139: метка у каждого предела
+        r.calib_rev = fea.registry(lim)["calib_rev"]
         if r.rim:                                        # CP-96: прогиб обода при принятом M, мм
             r.rim["dfl"] = (round(r.rim["dfl_allow"] * r.M / r.rim["M_ov"], 4)
                             if r.rim["M_ov"] else 0.0)

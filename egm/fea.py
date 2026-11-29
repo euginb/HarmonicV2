@@ -1,0 +1,405 @@
+"""МКЭ в порядке расчётов — реестр проверок (CP-139, Д-155, Д-154 в ред.).
+
+Формула калькулятора считает всегда. Реестр её не заменяет: ставит метку у предела и, при
+limits.fea_apply, вносит поправку C = величина_МКЭ / величина_формулы.
+
+Ключ — на пару (ограничитель, постановка): {limiter, form, params, coords, cat, hash}.
+  params — размерные величины, от которых зависит расчёт: hash и метка «проверено»;
+  coords — безразмерные координаты: область калибровки;
+  cat    — категории (схема опоры, число опорных зубьев N): C переносится только внутри своей.
+E и материал в ключ не входят: C — отношение откликов одной линейной задачи.
+
+Источник истины — fea/<ID>/<Р>/result.yaml. fea/registry.yaml — производный индекс
+(write_registry); check_registry сверяет его с result.yaml. calc читает result.yaml напрямую
+(build_registry), поэтому устаревший индекс на числа не влияет.
+
+Статусы (Д-155):
+  проверено     — принятый прогон C с тем же hash;
+  калибровано   — coords внутри области (покоординатно) >= 2 разных принятых прогонов C той же
+                  формы и категории; C — обратные квадраты расстояний в нормированных coords;
+  экстраполяция — прогоны есть, coords вне области: C не применяется;
+  не проверено  — прогонов C нет или у предела нет постановки.
+Прогон C с поправкой вне [C_MIN, C_MAX] — «модель неверна»: в область не входит.
+V (решатель) и K (паритет кода) на числа не влияют: K вне допуска — ошибка в коде.
+Шаг 2 (после первого C): поправка внутри ring_fit, чтобы подбор D под M_req видел её.
+"""
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import yaml
+
+from egm import ptk_force
+
+FEA_REV = 1                     # версия схемы ключа; смена снимает все метки «проверено»
+C_MIN, C_MAX = 0.7, 1.4         # Д-155 п. 4
+KINDS = ("V", "K", "C")
+RUN_STATUS = ("pending", "accepted", "returned", "rejected")
+ST_OK, ST_CAL, ST_EXT, ST_NO = "проверено", "калибровано", "экстраполяция", "не проверено"
+# метка предела в M_by -> (код поля, постановка); None — постановки ещё нет
+LIMITERS = {
+    "венец (овализация)": ("M_ov", "M_ov/1"),
+    "сепаратор": ("M_sep", None),       # Р-3 после CP-137 и CAD пояса (OQ-46)
+    "контакт": ("M_H", None),           # Герц аналитически, вне МКЭ
+    "крепление": ("t_hold", None),      # Р-4 (зубья, CP-135/CP-136)
+    "подшипник": ("M_B", None),         # каталог C0, вне МКЭ
+    "обод": ("rim", None),              # OQ-48
+}
+QTY = {"M_ov/1": ("w1", "s1")}         # поправляемые величины постановки (на 1 Н·м)
+REQ = ("run", "kind", "form", "config", "geom_sha", "key", "results", "formula", "status")
+ROOT = Path(__file__).resolve().parents[1]
+_REG = {}
+
+GLOSS = {"fea": "CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}",
+         "calib_rev": "CP-139: ревизия калибровки — хэш принятых прогонов C; 0 — их нет"}
+for _lbl, (_code, _form) in LIMITERS.items():
+    GLOSS[f"fea.{_code}"] = f"метка предела «{_lbl}»; постановка {_form or 'не определена'}"
+    GLOSS[f"fea.{_code}.status"] = "проверено | калибровано | экстраполяция | не проверено (Д-155)"
+    GLOSS[f"fea.{_code}.run"] = "прогоны fea/<ID>/<Р>, давшие метку; null — нет"
+    GLOSS[f"fea.{_code}.C"] = "поправка C = МКЭ/формула по величинам постановки; null — нет"
+    GLOSS[f"fea.{_code}.key"] = "hash ключа (ограничитель, постановка); null — постановки нет"
+    GLOSS[f"fea.{_code}.applied"] = "C применена (limits.fea_apply и статус проверено|калибровано)"
+GLOSS["fea.M_ov.C.w1"] = "C прогиба венца на 1 Н·м"
+GLOSS["fea.M_ov.C.s1"] = "C напряжения венца на 1 Н·м"
+
+
+def _g(r, k):
+    return r[k] if isinstance(r, dict) else getattr(r, k)
+
+
+def _hash(form, params):
+    raw = json.dumps({"form": form, "rev": FEA_REV, "p": params}, sort_keys=True,
+                     ensure_ascii=True, separators=(",", ":"))
+    return hashlib.sha1(raw.encode("ascii")).hexdigest()[:10]
+
+
+def ring_key(r, lim):
+    """M_ov/1: ключ овализации венца .01 по записи (PtkResult или строка ptk_configs)."""
+    ro = _g(r, "ring_ov")
+    t, b, Rc = float(ro["t"]), float(ro["b"]), float(ro["Rc"])
+    mode = str(ro.get("mode") or lim.ring_ov_mode)
+    depth = (float(_g(r, "d_root")) - float(_g(r, "d_tip"))) / 2
+    params = {"n": int(_g(r, "n")), "z": int(_g(r, "z")), "a_w": round(float(_g(r, "a_w")), 3),
+              "R_sum": round(float(_g(r, "R_sum")), 3), "d_root": round(float(_g(r, "d_root")), 2),
+              "t": round(t, 3), "b": round(b, 3), "mode": mode, "rows": int(lim.rows),
+              "phases": [round(float(p), 3) for p in lim.row_phases] if mode == "pack" else [],
+              "N": None}                                 # опорные зубья — CP-136
+    coords = {"t_Rc": round(t / Rc, 5), "b_Rc": round(b / Rc, 5), "n": int(_g(r, "n")),
+              "depth_t": round(depth / t, 5) if t else 0.0}
+    return {"limiter": "M_ov", "form": "M_ov/1", "params": params, "coords": coords,
+            "cat": {"mode": mode, "N": None}, "hash": _hash("M_ov/1", params)}
+
+
+def check_run(d):
+    """Проверка result.yaml -> список ошибок (пусто — годен)."""
+    err = [f"нет поля {k}" for k in REQ if k not in d]
+    if err:
+        return err
+    if d["kind"] not in KINDS:
+        err.append(f"kind {d['kind']!r}: допустимы {KINDS}")
+    if d["status"] not in RUN_STATUS:
+        err.append(f"status {d['status']!r}: допустимы {RUN_STATUS}")
+    key = d["key"] or {}
+    if key.get("hash") != _hash(d["form"], key.get("params")):
+        err.append("key.hash не совпадает с key.params — ключ правлен руками")
+    for q in QTY.get(d["form"], ()):
+        f, m = (d["formula"] or {}).get(q), (d["results"] or {}).get(q)
+        if not f or m is None:
+            err.append(f"нет {q} в results/formula")
+            continue
+        c = (d.get("C") or {}).get(q)
+        if c is None or abs(c - m / f) > 1e-3 * max(1.0, abs(m / f)):
+            err.append(f"C.{q} = {c} не равно results/formula = {m / f:.4f}")
+    return err
+
+
+def calib_rev(runs):
+    use = sorted([x["form"], x["hash"], json.dumps(x["C"], sort_keys=True)]
+                 for x in runs if x["usable"])
+    return hashlib.sha1(json.dumps(use).encode("ascii")).hexdigest()[:8] if use else "0"
+
+
+def build_registry(base=None):
+    """Индекс по fea/<ID>/<Р>/result.yaml; ошибка в любом прогоне — ValueError."""
+    base = Path(base) if base else ROOT / "fea"
+    runs = []
+    for p in sorted(base.glob("*/*/result.yaml")) if base.exists() else []:
+        d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        e = check_run(d)
+        if e:
+            raise ValueError(f"{p}: {'; '.join(e)} (CP-139, Д-155)")
+        c = {k: float(v) for k, v in (d.get("C") or {}).items()}
+        in_c = bool(c) and all(C_MIN <= v <= C_MAX for v in c.values())
+        runs.append({"run": d["run"], "path": p.parent.relative_to(base).as_posix(),
+                     "kind": d["kind"], "form": d["form"], "config": d["config"],
+                     "hash": d["key"]["hash"], "coords": d["key"].get("coords") or {},
+                     "cat": d["key"].get("cat") or {}, "C": c, "status": d["status"],
+                     "usable": d["kind"] == "C" and d["status"] == "accepted" and in_c,
+                     "why": "" if in_c or d["kind"] != "C" else
+                     f"C вне [{C_MIN}, {C_MAX}] — модель неверна, не калибровать"})
+    return {"rev": FEA_REV, "calib_rev": calib_rev(runs), "runs": runs}
+
+
+def write_registry(base=None):
+    base = Path(base) if base else ROOT / "fea"
+    base.mkdir(parents=True, exist_ok=True)
+    txt = ("# fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:\n"
+           "# python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml\n")
+    txt += yaml.safe_dump(build_registry(base), allow_unicode=True, sort_keys=False)
+    (base / "registry.yaml").write_text(txt, encoding="utf-8")
+
+
+def check_registry(base=None):
+    """registry.yaml == build_registry -> список расхождений."""
+    base = Path(base) if base else ROOT / "fea"
+    reg, f = build_registry(base), base / "registry.yaml"
+    if not f.exists():
+        return [] if not reg["runs"] else ["fea/registry.yaml нет — python -m egm.fea --build"]
+    if yaml.safe_load(f.read_text(encoding="utf-8")) != reg:
+        return ["fea/registry.yaml устарел или правлен руками — python -m egm.fea --build"]
+    return []
+
+
+def registry(lim):
+    p = Path(getattr(lim, "fea_dir", "") or "fea")
+    p = p if p.is_absolute() else ROOT / p
+    if str(p) not in _REG:
+        _REG[str(p)] = build_registry(p)
+    return _REG[str(p)]
+
+
+def _inside(c, pts):
+    for k, v in c.items():
+        vs = [q.get(k) for q in pts]
+        if v is None or any(x is None for x in vs):
+            return False
+        if not min(vs) - 1e-9 <= v <= max(vs) + 1e-9:
+            return False
+    return True
+
+
+def _idw(c, use):
+    keys = list(c)
+    span = {k: (max(x["coords"][k] for x in use) - min(x["coords"][k] for x in use)) or 1.0
+            for k in keys}
+    acc, ws = {}, 0.0
+    for x in use:
+        d2 = sum(((c[k] - x["coords"][k]) / span[k]) ** 2 for k in keys)
+        if d2 < 1e-18:
+            return dict(x["C"])
+        ws += 1.0 / d2
+        for q, v in x["C"].items():
+            acc[q] = acc.get(q, 0.0) + v / d2
+    return {q: round(v / ws, 4) for q, v in acc.items()}
+
+
+def status(key, reg):
+    """Метка предела по ключу и реестру (Д-155)."""
+    out = {"status": ST_NO, "run": None, "C": None, "key": key and key["hash"], "applied": False}
+    if key is None:
+        return out
+    use = [x for x in reg["runs"] if x["usable"] and x["form"] == key["form"]
+           and x["cat"] == key["cat"]]
+    hit = [x for x in use if x["hash"] == key["hash"]]
+    if hit:
+        return {**out, "status": ST_OK, "run": hit[-1]["run"], "C": dict(hit[-1]["C"])}
+    pts = [x["coords"] for x in use]
+    if len({json.dumps(q, sort_keys=True) for q in pts}) >= 2 and _inside(key["coords"], pts):
+        return {**out, "status": ST_CAL, "run": ", ".join(x["run"] for x in use),
+                "C": _idw(key["coords"], use)}
+    if use:
+        return {**out, "status": ST_EXT, "run": ", ".join(x["run"] for x in use)}
+    return out
+
+
+def apply_ring(ro, C):
+    """M_w / C_w1, M_s / C_s1; отклики w_k, s_k × C."""
+    cw, cs = float(C.get("w1", 1.0)), float(C.get("s1", 1.0))
+    fl = lambda x: math.floor(10 * x) / 10
+    o = dict(ro)
+    o["M_w"], o["M_s"] = fl(ro["M_w"] / cw), fl(ro["M_s"] / cs)
+    o["w_k"], o["s_k"] = round(ro["w_k"] * cw, 5), round(ro["s_k"] * cs, 2)
+    o["M_ov"], o["by"] = min((o["M_w"], "жёсткость"), (o["M_s"], "прочность"))
+    return o
+
+
+def ring_status(r, lim, reg=None):
+    """-> (ring_ov с поправкой или без, метка M_ov)."""
+    reg = registry(lim) if reg is None else reg
+    st = status(ring_key(r, lim), reg)
+    ro = _g(r, "ring_ov")
+    if getattr(lim, "fea_apply", False) and st["status"] in (ST_OK, ST_CAL) and st["C"]:
+        ro, st["applied"] = apply_ring(ro, st["C"]), True
+    return ro, st
+
+
+MARK = {ST_OK: "[✓]", ST_CAL: "[≈]", ST_EXT: "[⚠]", ST_NO: "[н/п]"}
+
+
+def mark(r):
+    """Суффикс метки у M в SPEC-10 по fea[код M_by]; без постановки — «не проверено»."""
+    code = LIMITERS.get(str(_g(r, "M_by")), (None, None))[0]
+    if not code:
+        return ""
+    d = (_g(r, "fea") or {}).get(code) or {}
+    return " " + MARK.get(d.get("status"), MARK[ST_NO])
+
+
+def marks(cand, have=None):
+    """Метка у каждого предела из cand [(M, метка M_by)]; без постановки — «не проверено»."""
+    out = {}
+    for _, lbl in cand:
+        code = LIMITERS.get(lbl, (lbl, None))[0]
+        out[code] = (have or {}).get(code) or status(None, None)
+    return out
+
+
+def ring_load(r, lim):
+    """Экспорт нагрузки M_ov/1 (load.yaml): силы тел на венец, Н на 1 Н·м выходного момента пакета.
+
+    Те же силы, что в ptk_force.ring_unit (общая ring_loads), положения генератора j_W (худший
+    прогиб) и j_M (худший момент). φ — угол тела на венце; z_c — середина ряда от торца пакета.
+    F_r — по радиусу наружу, F_t — по возрастанию φ (знак ring_unit; проверяет K-прогон).
+    free — кольцо I = b·t³/12, силы ряда 1; pack — одно кольцо I·rows, силы всех рядов.
+    harm — коэффициенты Фурье (Н/рад) для распределённой реакции K-прогона: она снимает
+    m = 0 окружную (момент) и m = 1 (радиальную и окружную) — как отброшено в формуле."""
+    ro = _g(r, "ring_ov")
+    n, z = int(_g(r, "n")), int(_g(r, "z"))
+    a, R = float(_g(r, "a_w")), float(_g(r, "R_sum"))
+    mode = str(ro.get("mode") or lim.ring_ov_mode)
+    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm)
+    pitch = (float(_g(r, "width")) - (lim.rows + 1) * lim.row_gap) / lim.rows
+    rows = [{"row": i + 1, "phase": float(p),
+             "z_c": round(lim.row_gap * (i + 1) + pitch * (i + 0.5), 3)}
+            for i, p in enumerate(lim.row_phases)]
+    act = rows if mode == "pack" else rows[:1]
+    cases = []
+    for j in sorted({u1["j_W"], u1["j_M"]}):
+        k, loads = ptk_force.ring_loads(n, z, a, R, lim.rows, j)
+        bodies, fx, fy, tq = [], 0.0, 0.0, 0.0
+        h = dict.fromkeys(("A_r0", "A_r1", "B_r1", "A_t0", "A_t1", "B_t1"), 0.0)
+        for rw in act:
+            for p, fr, ft in loads:
+                q = (p + math.radians(rw["phase"])) % (2 * math.pi)
+                Fr, Ft, c, s = k * fr, k * ft, math.cos(q), math.sin(q)
+                bodies.append({"row": rw["row"], "z_c": rw["z_c"], "phi": round(math.degrees(q), 4),
+                               "F_r": round(Fr, 6), "F_t": round(Ft, 6)})
+                fx, fy, tq = fx + Fr * c - Ft * s, fy + Fr * s + Ft * c, tq + Ft
+                h["A_r0"] += Fr / (2 * math.pi)
+                h["A_r1"] += Fr * c / math.pi
+                h["B_r1"] += Fr * s / math.pi
+                h["A_t0"] += Ft / (2 * math.pi)
+                h["A_t1"] += Ft * c / math.pi
+                h["B_t1"] += Ft * s / math.pi
+        cases.append({"j": j, "tags": [t for t in ("j_W", "j_M") if u1[t] == j],
+                      "F_x": round(fx, 6), "F_y": round(fy, 6), "sum_F_t": round(tq, 6),
+                      "harm": {kk: round(v, 6) for kk, v in h.items()}, "bodies": bodies})
+    return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim),
+            "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,
+            "ring": {k: ro[k] for k in ("Rc", "t", "b", "I")}, "rows": rows,
+            "formula": {"w1": ro["w_k"] / 1000, "s1": ro["s_k"] / 1000,
+                        "W": u1["W"], "Mb": u1["Mb"]},
+            "cases": cases}
+
+
+def self_test():
+    import tempfile
+    from types import SimpleNamespace as NS
+    lim = NS(rows=4, row_phases=(0, 90, 180, 270), ring_ov_mode="free", ring_harm=12,
+             row_gap=1.0, E_mod=210000.0, fea_apply=False, fea_dir="")
+    ro = {"mode": "free", "b": 20.0, "t": 14.05, "Rc": 94.475, "I": 4622.5, "w_k": 0.07839,
+          "s_k": 46.41, "w_allow": 0.07, "sig_allow": 101.8, "M_w": 892.9, "M_s": 2193.4,
+          "M_ov": 892.9, "by": "жёсткость"}
+    r = {"id": "PTK-032-R7X20-22M5P2-00AD4E", "n": 32, "z": 33, "a_w": 1.4, "R_sum": 82.55,
+         "d_root": 174.9, "d_tip": 169.3, "width": 105.0, "ring_ov": ro}
+    rt = lambda t, Rc: {**r, "ring_ov": {**ro, "t": t, "Rc": Rc}}
+    k0 = ring_key(r, lim)
+    assert k0 == ring_key(dict(r), lim) and len(k0["hash"]) == 10
+    assert abs(k0["coords"]["t_Rc"] - 0.14872) < 1e-5 and abs(k0["coords"]["depth_t"] - 0.19929) < 1e-5
+    k194 = ring_key(rt(9.55, 92.225), lim)                       # Ø194
+    km, kx = ring_key(rt(11.8, 93.35), lim), ring_key(rt(16.0, 95.45), lim)
+    assert k194["hash"] != k0["hash"]
+    assert status(None, None)["status"] == ST_NO
+    with tempfile.TemporaryDirectory() as tmp:
+        def put(name, key, C, kind="C", st="accepted"):
+            d = {"run": name, "kind": kind, "form": "M_ov/1", "config": r["id"],
+                 "geom_sha": "f8de311", "key": key, "results": {q: 2.0 * v for q, v in C.items()},
+                 "formula": {q: 2.0 for q in C}, "C": C, "status": st}
+            p = Path(tmp) / r["id"] / name
+            p.mkdir(parents=True)
+            (p / "result.yaml").write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
+        e0 = build_registry(tmp)
+        assert e0["runs"] == [] and e0["calib_rev"] == "0" and status(k0, e0)["status"] == ST_NO
+        put("R1-a", k0, {"w1": 1.1, "s1": 0.9})
+        reg = build_registry(tmp)
+        s0 = status(k0, reg)
+        assert s0["status"] == ST_OK and s0["C"]["w1"] == 1.1 and reg["calib_rev"] != "0"
+        assert status(km, reg)["status"] == ST_EXT                # одна точка — не область
+        put("R2-a", k194, {"w1": 1.3, "s1": 1.0})
+        put("R9-bad", kx, {"w1": 1.6, "s1": 1.0})                 # вне 0.7…1.4
+        put("K-x", kx, {"w1": 1.0, "s1": 1.0}, kind="K")          # K не калибрует
+        reg = build_registry(tmp)
+        sm = status(km, reg)
+        assert sm["status"] == ST_CAL and 1.1 < sm["C"]["w1"] < 1.3
+        assert status(kx, reg)["status"] == ST_EXT
+        bad = [x for x in reg["runs"] if x["run"] == "R9-bad"][0]
+        assert not bad["usable"] and "модель неверна" in bad["why"]
+        d = {"run": "x", "kind": "C", "form": "M_ov/1", "config": "c", "geom_sha": "s",
+             "key": {**k0, "hash": "0" * 10}, "results": {"w1": 2.2, "s1": 1.8},
+             "formula": {"w1": 2.0, "s1": 2.0}, "C": {"w1": 1.2, "s1": 0.9}, "status": "accepted"}
+        e = check_run(d)
+        assert any("руками" in x for x in e) and any("C.w1" in x for x in e)
+        assert check_registry(tmp) == ["fea/registry.yaml нет — python -m egm.fea --build"]
+        write_registry(tmp)
+        assert check_registry(tmp) == []
+        lim.fea_apply = True
+        o, st = ring_status(r, lim, reg)
+        assert st["applied"] and o["M_w"] == 811.7 and o["M_s"] == 2437.1 and o["M_ov"] == 811.7
+        lim.fea_apply = False
+        o, st = ring_status(r, lim, reg)
+        assert not st["applied"] and o["M_ov"] == 892.9
+    m = marks([(735.1, "сепаратор"), (892.9, "венец (овализация)")], {"M_ov": s0})
+    assert list(m) == ["M_sep", "M_ov"] and m["M_sep"]["status"] == ST_NO and m["M_ov"] is s0
+    L = ring_load(r, lim)
+    assert L["rows"][0]["z_c"] == 13.5 and L["cases"] and L["formula"]["w1"] == 0.07839 / 1000
+    for c in L["cases"]:
+        h = c["harm"]
+        assert abs(c["F_x"] - math.pi * (h["A_r1"] - h["B_t1"])) < 1e-4 * max(1.0, abs(c["F_x"]))
+        assert abs(c["sum_F_t"] - 2 * math.pi * h["A_t0"]) < 1e-4 * max(1.0, c["sum_F_t"])
+        assert 0 < len(c["bodies"]) < 32
+    return True
+
+
+def export(cid, base=None):
+    """Экспорт нагрузки M_ov/1 по записи ptk_configs: fea/<ID>/M_ov-1/load.yaml."""
+    import dataclasses
+    from egm import ptk, ptk_doc
+    lim_kw = yaml.safe_load((ROOT / "specs/ptk_input.yaml").read_text(encoding="utf-8"))["limits"]
+    names = {f.name for f in dataclasses.fields(ptk.PtkLimits)}
+    lim = ptk.PtkLimits(**{k: v for k, v in lim_kw.items() if k in names})
+    rows = ptk_doc.load_specs()
+    row = [x for x in rows if _g(x, "id") == cid]
+    if not row:
+        raise SystemExit(f"нет исполнения {cid} в specs/ptk_configs.yaml")
+    d = ring_load(row[0], lim)
+    p = (Path(base) if base else ROOT / "fea") / cid / "M_ov-1"
+    p.mkdir(parents=True, exist_ok=True)
+    (p / "load.yaml").write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False),
+                                 encoding="utf-8")
+    return p / "load.yaml"
+
+
+if __name__ == "__main__":
+    import sys
+    if "--export" in sys.argv:
+        print(export(sys.argv[sys.argv.index("--export") + 1]))
+    elif "--build" in sys.argv:
+        write_registry()
+        print("fea/registry.yaml записан")
+    elif "--check" in sys.argv:
+        e = check_registry()
+        print("\n".join(e) or "fea/registry.yaml совпадает с result.yaml")
+        sys.exit(1 if e else 0)
+    else:
+        print(self_test())

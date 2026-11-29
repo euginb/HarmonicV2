@@ -97,6 +97,58 @@ PROFILES["tech07"] = {
     "spec10_neighbours": 2,
 }
 
+# ВРЕМЕННО (rev16.2, до закрытия цикла CP-139/CP-137/CP-140):
+#   профиль "fea" — «пол контекста» по запросу модели (R10 ответа rev16.2) и распределение
+#   ролей модели/агента/заказчика (specs/CODE_PLAN-CP-136_CP-140.md). Требования модели:
+#   тексты Д-140…Д-155 и OQ-46/51/58 ЦЕЛИКОМ (не фрагментами), egm/fea.py, main.py целиком,
+#   ptk_doc.py без обрезки GLOSSARY/dump, шаблон SPEC-10 целиком, генераторы и разбор .inp.
+#   После цикла работ и «пол контекста», и файл распределения ролей УДАЛЯЮТСЯ — тогда этот
+#   профиль снять, а в spec10/decisions вернуться к фрагментам. Не считать постоянным.
+PROFILES["fea"] = {
+    "title": "CP-139 шаг 1 — реестр МКЭ-проверок (временный «пол контекста», rev16.2)",
+    "whole": [
+        "specs/DECISIONS.md",            # целиком: тексты Д-140…Д-155 нужны дословно
+        "specs/CODE_PLAN.md",            # целиком: CP-136…CP-140 без обрезки
+        "specs/SPEC-10_PTK_CALC.md",
+        "main.py",
+        "egm/fea.py",
+        "egm/ptk.py",
+        "egm/ptk_force.py",
+        "egm/ptk_doc.py",
+        "egm/ptk_profile.py",
+        "egm/ptk_parts.py",
+        "egm/materials.py",
+        "egm/cad/ptk_ring.py",
+        "egm/cad/ptk_sep.py",
+        "egm/cad/model.py",
+        "specs/ptk_input.yaml",
+        "specs/materials.yaml",
+        "specs/stock.yaml",
+        "specs/products.yaml",
+        "templates/SPEC-10_PTK_CALC.md.tmpl",
+        "docs/МКЭ/ТЗ-МКЭ-ПТК.md",
+        "docs/МКЭ/КАК-МКЭ-в-FreeCAD.md",
+        "docs/Технология изготовления/TECH-07-Сборка ПТК (пакет венцов и генератор).md",
+        "docs/Технология изготовления/TECH-09-Расчёт венца (что считаем и как).md",
+        "docs/Технология изготовления/TECH-10-Изготовление венца (материал, маршруты, фазировка).md",
+        "specs/SPEC-04_ARCHITECTURE.md",
+        "specs/CODE_PLAN-CP-136_CP-140.md",   # ВРЕМЕННО: распределение ролей, удалить по циклу
+    ],
+    "optional": [
+        "tools/fea_inp.py",
+        "tools/fea_parse.py",
+        "fea/registry.yaml",
+    ],
+    "decisions": [],                 # полные тексты уже в whole — фрагменты не нужны
+    "oq": [],
+    "cp_prefix": [],
+    "stock_keys": [],
+    "product_parts": [],
+    "config_ids": ["PTK-032-R7X20-22M5P2-00AD4E"],
+    "main_id": "PTK-032-R7X20-22M5P2-00AD4E",
+    "spec10_neighbours": 3,
+}
+
 sha = lambda b: hashlib.sha256(b).hexdigest()
 def read(rel):
     with open(os.path.join(ROOT, rel), "rb") as f:

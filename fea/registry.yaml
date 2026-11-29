@@ -1,0 +1,5 @@
+# fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
+# python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
+rev: 1
+calib_rev: '0'
+runs: []
