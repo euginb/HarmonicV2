@@ -52,6 +52,7 @@ class Deck:
         self.case, self.meta, self.notes = case, dict(meta), list(notes)
         self.nodes, self.elems, self.nsets, self.mats, self.sects = [], [], {}, [], []
         self.steps, self.beams = [], []                # beams — угловые узлы для `--predict`
+        self.elsets = {}                               # ELSET по номерам элементов
         self.beam = {}                                 # E, A, I — для `--predict`
 
     def node(self, x, y, z):
@@ -64,6 +65,9 @@ class Deck:
 
     def nset(self, name, ids):
         self.nsets[name] = list(ids)
+
+    def eset(self, name, ids):
+        self.elsets[name] = list(ids)
 
     def material(self, name, E, nu):
         self.mats.append((name, E, nu))
@@ -89,16 +93,19 @@ class Deck:
             L.append(f"*NSET, NSET={name}")
             L += _wrap(ids, 16)
         groups = defaultdict(list)
-        for kind, ids, elset in self.elems:
-            groups[(kind, elset)].append(ids)
+        for n, (kind, ids, elset) in enumerate(self.elems, 1):
+            groups[(kind, elset)].append((n, ids))
         for (kind, elset), rows in groups.items():
             L.append(f"*ELEMENT, TYPE={kind}, ELSET={elset}")
-            for ids in rows:
-                if len(ids) > 16:                     # C3D20: 15 + 5, как в Abaqus
-                    L.append(_line(ids[:15]))
-                    L.append(_line(ids[15:]))
-                else:
-                    L.append(_line(ids))
+            for n, ids in rows:
+                rec = [n] + list(ids)                 # номер элемента первым, как в Abaqus
+                cut = 3 if kind.startswith("B") and len(ids) == 3 else 16
+                L.append(_line(rec[:cut]))            # C3D20: 16 (номер + 15 узлов), затем 5
+                if len(rec) > cut:
+                    L.append(_line(rec[cut:]))
+        for name, ids in self.elsets.items():         # ELSET по номерам — без второго *ELEMENT
+            L.append(f"*ELSET, ELSET={name}")
+            L += _wrap(ids, 16)
         for name, E, nu in self.mats:
             L += [f"*MATERIAL, NAME={name}", "*ELASTIC", f"{E:.6g}, {nu:.6g}"]
         for s in self.sects:
@@ -109,7 +116,7 @@ class Deck:
                 L += [f"*BEAM SECTION, ELSET={elset}, MATERIAL={mat}, SECTION=RECT",
                       f"{a:.6g}, {b:.6g}", _line(d, fmt=".6g")]
         for st in self.steps:
-            L += [f"*STEP, NAME={st['name']}", "*STATIC"]
+            L += ["*STEP", f"** step: {st['name']}", "*STATIC"]
             if st["bounds"]:
                 L.append("*BOUNDARY")
                 L += [_bound(b) for b in st["bounds"]]
@@ -160,6 +167,7 @@ def build_v_cube(L=20.0, n=4, E=E_STEEL, nu=0.3, p=2.5):
         for j in range(g):
             for i in range(g):
                 d.node(i * L / (2 * n), j * L / (2 * n), k * L / (2 * n))
+    xe = []
     for k in range(n):
         for j in range(n):
             for i in range(n):
@@ -172,7 +180,10 @@ def build_v_cube(L=20.0, n=4, E=E_STEEL, nu=0.3, p=2.5):
                        nid(2 * i + 1, 2 * j + 2, 2 * k + 2), nid(2 * i, 2 * j + 1, 2 * k + 2),
                        nid(2 * i, 2 * j, 2 * k + 1), nid(2 * i + 2, 2 * j, 2 * k + 1),
                        nid(2 * i + 2, 2 * j + 2, 2 * k + 1), nid(2 * i, 2 * j + 2, 2 * k + 1)]
-                d.elem("C3D20", ids, "XE" if i == n - 1 else "EALL")
+                en = d.elem("C3D20", ids, "EALL")
+                if i == n - 1:
+                    xe.append(en)                     # грань x = L — для давления
+    d.eset("XE", xe)
     d.nset("NX0", [nid(0, j, k) for k in range(g) for j in range(g)])
     d.nset("NXEND", [nid(2 * n, j, k) for k in range(g) for j in range(g)])
     d.nset("NYEND", [nid(i, 2 * n, k) for k in range(g) for i in range(g)])
@@ -181,8 +192,7 @@ def build_v_cube(L=20.0, n=4, E=E_STEEL, nu=0.3, p=2.5):
     d.solid("EALL", "STEEL")
     d.step("load",
            bounds=[("NX0", 1, 1, 0.0), (nid(0, 0, 0), 2, 3, 0.0), (nid(0, 0, 2 * n), 2, 2, 0.0)],
-           dload=[(e, "P4", -p) for e in range(1, len(d.elems) + 1)
-                  if d.elems[e - 1][2] == "XE"],
+           dload=[(e, "P4", -p) for e in xe],
            prints=[("NXEND", "U", False), ("NYEND", "U", False), ("NFIX", "RF", True)])
     return d
 
@@ -342,6 +352,8 @@ def parse_inp(text):
         if not s or s.startswith("**"):
             if s.startswith("** fea_inp "):
                 out["meta"] = json.loads(s[len("** fea_inp "):])
+            elif s.startswith("** step: ") and out["steps"] and not out["steps"][-1]["name"]:
+                out["steps"][-1]["name"] = s[len("** step: "):].strip()
             continue
         if s.startswith("*"):
             if cur == "elem" and buf:
@@ -354,12 +366,14 @@ def parse_inp(text):
                     if "NSET" in tok.upper():
                         out["nsets"][tok.split("=")[1].strip()] = None
             elif kw == "*ELEMENT":
-                cur, need = "elem", (20 if "C3D20" in s.upper() else 3)
+                cur, need = "elem", (21 if "C3D20" in s.upper() else 4)
             elif kw == "*NSET":
                 cur = ("nset", s.split("NSET=")[1].split(",")[0].strip())
                 out["nsets"].setdefault(cur[1], [])
             elif kw == "*STEP":
-                step = {"name": s.split("NAME=")[1].split(",")[0].strip(), "cload": [], "bounds": []}
+                up = s.upper()
+                nm = s[up.index("NAME=") + 5:].split(",")[0].strip() if "NAME=" in up else ""
+                step = {"name": nm, "cload": [], "bounds": []}
                 out["steps"].append(step)
                 cur = "step"
             elif kw in ("*CLOAD", "*BOUNDARY"):
@@ -397,7 +411,7 @@ def check(deck):
         err.append(f"узлов {len(p['nodes'])} вместо {len(deck.nodes)}")
     if len(p["elems"]) != len(deck.elems):
         err.append(f"элементов {len(p['elems'])} вместо {len(deck.elems)}")
-    if any(len(e) != (20 if deck.elems[0][0] == "C3D20" else 3) for e in p["elems"]):
+    if any(len(e) != (21 if deck.elems[0][0] == "C3D20" else 4) for e in p["elems"]):
         err.append("в элементах не то число узлов")
     if m.get("case", "").startswith("K"):
         if len(p["elems"]) != m["n_el"]:
@@ -676,8 +690,9 @@ def _deck_of(text, path):
         return None
     deck = Deck(m.get("case", path.parent.name), m)
     deck.nodes = [p["nodes"][i] for i in sorted(p["nodes"])]
-    for ids in p["elems"]:
-        deck.elems.append(("C3D20" if len(ids) == 20 else "B32", tuple(ids), "EALL"))
+    for rec in p["elems"]:
+        # запись = номер элемента + узлы: 21 для C3D20, 4 для B32
+        deck.elems.append(("C3D20" if len(rec) == 21 else "B32", tuple(rec[1:]), "EALL"))
     if "n_el" in m:
         deck.beam = {"E": m["E"], "A": m["width"] * m["h"], "I": m["I"]}
         nel = m["n_el"]
