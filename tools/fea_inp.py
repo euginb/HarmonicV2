@@ -337,8 +337,9 @@ def build_k(load, variant="free"):
     d.step("load",
            bounds=[("NRING", 3, 3, 0.0), (1, 1, 2, 0.0), (n90, 1, 1, 0.0)],
            cload=cload, prints=[("NRING", "U", False), ("NFIX", "RF", True)])
-    d.step("two-point", cload=[(N // 8 + 1, 1, 1.0),               # 45° и 225°: 0° и 90° закреплены
-                                      (5 * N // 8 + 1, 1, -1.0)], op_new=True,
+    s = 0.7071067811865476                        # 45°: силы вдоль диагонали, иначе пара сил — момент 1.414·R
+    d.step("two-point", cload=[(N // 8 + 1, 1, s), (N // 8 + 1, 2, s),
+                                      (5 * N // 8 + 1, 1, -s), (5 * N // 8 + 1, 2, -s)], op_new=True,
            prints=[("NRING", "U", False), ("NFIX", "RF", True)])
     return d
 
