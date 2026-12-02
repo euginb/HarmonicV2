@@ -25,3 +25,8 @@ out/reports/
 out/specs/
 .gigacode/settings.json
 .gigacode/settings.json.orig
+
+# контексты и запросы к модели — только в чат, не в репозиторий
+CTX-*.md
+CTX-*.manifest.json
+specs/ЗАПРОС-*.md

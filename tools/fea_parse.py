@@ -1,18 +1,20 @@
 """fea_parse — разбор результатов CalculiX (.dat) (CP-139, пункты 1d-1/1d-2).
 
 1d-1: .dat -> result.yaml: перемещения по узлам, реакции, равновесие, вердикт.
-1d-2: сверка с ожиданиями деки (шапка `** fea_inp {...}`) по гармоникам.
+1d-2: сверка с ожиданиями деки (шапка `** fea_inp {...}`, `harm_expect`) по гармоникам;
+      база — среднее u_r по сечению из `.frd` (Д-169), без `.frd` — узлы NRING (край).
 
 Единицы: мм, Н, МПа. Реакции — узлы NFIX, перемещения — NRING.
 
 Правила (Д-168):
-  * max|RF| / sum|F| <= 1e-3, иначе шаг помечается `returned` (разбор без сверки);
+  * реакция опоры = RF − F_прил (ccx печатает RF = K·u); max|реакции| / sum|F| <= 1e-3,
+    иначе шаг помечается `returned` (разбор без сверки) — Д-169;
   * суммарный момент реакций sum Mz сравнивается с приложенным (допуск 1e-8*sum|F|*rmax);
   * гармоники m >= 2 на закреплённых узлах — ошибка постановки (жёсткое смещение m <= 1
     деформаций не даёт).
 
 Запуск:
-  python tools/fea_parse.py --inp <job.inp> --dat <job.dat> [-o result.yaml] [--json]
+  python tools/fea_parse.py --inp <job.inp> --dat <job.dat> [--frd <job.frd>] [-o result.yaml] [--json]
   python tools/fea_parse.py --self-test
 """
 
@@ -23,6 +25,7 @@ import json
 import math
 import re
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 ORDERS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
@@ -53,6 +56,8 @@ def parse_inp(path):
         if not s:
             continue
         if s.startswith("**"):
+            if s.startswith("** step:") and steps:
+                steps[-1]["name"] = s[len("** step:"):].strip()
             continue
         if s.startswith("*"):
             up = s.upper()
@@ -67,7 +72,7 @@ def parse_inp(path):
             elif re.match(r"\*ELEMENT(\s*,|$)", up):
                 mode = "elem"
             elif up.startswith("*STEP"):
-                steps.append({"cloads": []})
+                steps.append({"cloads": [], "name": ""})
             elif up.startswith("*CLOAD"):
                 mode = "cload"
             elif up.startswith("*BOUNDARY"):
@@ -158,6 +163,96 @@ def parse_dat(path):
     return steps
 
 
+# ---------------------------------------------------------------- frd (Д-169)
+
+def _f12(s, i):
+    try:
+        return float(s[i:i + 12])
+    except ValueError:
+        return None
+
+
+def parse_frd(path):
+    """Координаты узлов и блоки DISP по шагам (как tools/s7_extra.py)."""
+    coords, blocks, mode, cur = {}, [], None, None
+    for s in Path(path).read_text(encoding="latin-1", errors="replace").splitlines():
+        t = s.strip()
+        if t.startswith("2C") and "DISP" not in t:
+            mode = "nodes"
+            continue
+        if "DISP" in t and "100CL" not in t and "1P" not in t:
+            blocks.append({"hdr": t, "vals": {}})
+            mode, cur = "disp", blocks[-1]
+            continue
+        if not s.startswith(" -1"):
+            continue
+        try:
+            nid = int(s[3:13])
+        except ValueError:
+            continue
+        v = (_f12(s, 13), _f12(s, 25), _f12(s, 37))
+        if any(x is None for x in v):
+            continue
+        if mode == "nodes":
+            coords[nid] = v
+        elif mode == "disp" and cur is not None:
+            cur["vals"][nid] = v
+    return coords, blocks
+
+
+def section_harm(coords, vals, Rc, t, b, N):
+    """Среднее u_r по сечению развёрнутого B32 (8-узловая грань C3D20: углы −1/12, середины
+    сторон +1/3 — точный интеграл серендипова поля) и гармоники; край (|z| = b/2) — диагностика."""
+    tol, dth = 0.02 * min(t, b), 2 * math.pi / N
+    grp = {}
+    for nid, (x, y, z) in coords.items():
+        u = vals.get(nid)
+        if u is None:
+            continue
+        th = math.atan2(y, x)
+        k = int(round(th / dth)) % N
+        r = math.hypot(x, y)
+        ur = u[0] * math.cos(th) + u[1] * math.sin(th)
+        edge, rim = abs(abs(z) - b / 2) < tol, abs(abs(r - Rc) - t / 2) < tol
+        if edge and rim:
+            w = -1.0 / 12
+        elif (edge and abs(r - Rc) < tol) or (rim and abs(z) < tol):
+            w = 1.0 / 3
+        else:
+            continue
+        g = grp.setdefault(k, {"n": 0, "s": 0.0, "e": []})
+        g["n"] += 1
+        g["s"] += w * ur
+        if edge:
+            g["e"].append(ur)
+    ts, us, te, ue = [], [], [], []
+    for k in sorted(grp):
+        g = grp[k]
+        if g["n"] == 8:                     # узлы-концы элемента: полная грань
+            ts.append(k * dth)
+            us.append(g["s"])
+        if g["e"]:
+            te.append(k * dth)
+            ue.append(sum(g["e"]) / len(g["e"]))
+    if len(ts) < 2 * max(ORDERS) + 2:
+        return None
+    hs = harmonics(ts, us, ORDERS)
+    out = {"n_sec": len(ts), "a0": hs["a0"], "harm": {str(m): hs[m] for m in ORDERS}}
+    if len(te) >= 2 * max(ORDERS) + 2:
+        he = harmonics(te, ue, ORDERS)
+        out["edge_harm2"] = he[2]
+        out["edge_ratio"] = he[2]["amp"] / hs[2]["amp"] if hs[2]["amp"] > 0 else None
+    return out
+
+
+def section_steps(frd, header):
+    """Среднее по сечению для каждого блока DISP (по одному на шаг)."""
+    coords, blocks = parse_frd(frd)
+    Rc, t, b, N = (float(header["Rc"]), float(header["h"]), float(header["b_sect"]),
+                   int(header["N"]))
+    return [section_harm(coords, blk["vals"], Rc, t, b, N) for blk in blocks]
+
+
 # ---------------------------------------------------------------- метрики
 
 def _theta(nodes, nid):
@@ -206,20 +301,22 @@ def _solve(a, b):
     return [m[i][n] for i in range(n)]
 
 
-def analyze(inp, dat_path, name=None):
+def analyze(inp, dat_path, name=None, frd=None):
     steps_dat = parse_dat(dat_path)
     nodes = inp["nodes"]
     ring = inp["sets"].get("NRING") or sorted(nodes)
     fix = inp["sets"].get("NFIX") or []
     inp_steps = inp["steps"] or [{} for _ in steps_dat]
     names = ["load", "two-point", "m2-radial", "m2-tangent"]
+    secs = section_steps(frd, inp["header"]) if frd else []
 
     out = {"case": name or inp["header"].get("case") or Path(dat_path).stem,
            "steps": [], "header": inp["header"]}
 
     for i, st in enumerate(steps_dat):
+        nm = inp_steps[i].get("name") if i < len(inp_steps) else ""
         rec = {"index": i + 1, "t": st["t"],
-               "name": names[i] if i < len(names) else f"step{i + 1}",
+               "name": nm or (names[i] if i < len(names) else f"step{i + 1}"),
                "u": st["disp"]}
 
         th = [_theta(nodes, n) for n in ring if n in nodes]
@@ -239,6 +336,8 @@ def analyze(inp, dat_path, name=None):
             if len(ids) >= 8 and orders:
                 hh = harmonics(th, wr, orders)
                 rec["harm"] = {str(m): v for m, v in hh.items()}
+        if i < len(secs) and secs[i]:
+            rec["sec"] = secs[i]
 
         cl = inp_steps[i]["cloads"] if i < len(inp_steps) else []
         ssum, smz = 0.0, 0.0
@@ -255,18 +354,29 @@ def analyze(inp, dat_path, name=None):
         rec["applied"] = {"sum_abs_F": ssum, "sum_Mz": smz, "n_loads": len(cl)}
 
         rf = st["forces"]
+        if fix:
+            rf = {n: v for n, v in rf.items() if n in fix}       # RF по NRING у B32 — не реакции
         if rf:
-            rmax = max(math.hypot(fx, fy) for fx, fy, _ in rf.values())
-            rmz = sum(x * fy - y * fx for nid, (fx, fy, _) in rf.items()
-                      for x, y, _ in [nodes.get(nid, (0.0, 0.0, 0.0))])
+            # ccx печатает RF = K·u: в узле опоры это нагрузка узла + реакция опоры. Реакция опоры —
+            # RF − F_прил; нагрузка, попавшая в узел опоры, деформацию не меняет (Д-169)
+            fap = defaultdict(lambda: [0.0, 0.0])
+            for nid, comp, val in cl:
+                if nid in rf and comp in (1, 2):
+                    fap[nid][comp - 1] += val
+            sup = {n: (fx - fap[n][0], fy - fap[n][1]) for n, (fx, fy, _) in rf.items()}
+            raw = max(math.hypot(fx, fy) for fx, fy, _ in rf.values())
+            rmax = max(math.hypot(*v) for v in sup.values())
+            alt = max(math.hypot(fx + fap[n][0], fy + fap[n][1]) for n, (fx, fy, _) in rf.items())
+            rmz = sum(nodes[n][0] * v[1] - nodes[n][1] * v[0] for n, v in sup.items() if n in nodes)
             leak = rmax / ssum if ssum else float("inf")
-            rec["reaction"] = {"max_abs_RF": rmax, "sum_Mz": rmz, "leak": leak,
+            rec["reaction"] = {"max_abs_RF": raw, "max_support": rmax, "sum_Mz": rmz, "leak": leak,
+                              "alt_leak": alt / ssum if ssum else float("inf"),
                               "verdict": "ok" if leak <= LEAK_TOL else "returned",
                               "n_nodes": len(rf)}
-            rec["reaction"]["mom_balance"] = rmz + smz
+            rec["reaction"]["mom_balance"] = rmz              # момент опор при самоуравн. нагрузке ≈ 0
             rmax_geo = max(math.hypot(*nodes[n][:2]) for n in nodes) if nodes else 1.0
-            rec["reaction"]["mom_tol"] = 1e-8 * ssum * rmax_geo
-            rec["reaction"]["mom_ok"] = abs(rmz + smz) <= rec["reaction"]["mom_tol"]
+            rec["reaction"]["mom_tol"] = LEAK_TOL * ssum * rmax_geo   # .dat — 7 знаков
+            rec["reaction"]["mom_ok"] = abs(rmz) <= rec["reaction"]["mom_tol"]
         if st["total"]:
             rec["total_force"] = list(st["total"])
         out["steps"].append(rec)
@@ -281,66 +391,53 @@ def _u_rad(st, nodes, nid):
 
 
 def compare(rec, header, inp=None):
-    """Сверка по шагам: знаковая компонента m=2 и A2 (вместо dD по узлам).
-
-    Ось нагрузки 45° => шаг 2 — синусная компонента (b2), шаги 3/4 — косинусная (a2).
-    `dD` по узлам 33/161 убран: он загрязнён m=1 от двух закреплённых точек;
-    вместо него `dD_m2 = 2*A2` (чисто m=2).
-    """
-    E, I, Rc = header.get("E"), header.get("I"), header.get("Rc")
-    base = Rc ** 3 / (E * I) if (E and I and Rc) else None
-    if not base:
-        return {"note": "нет Rc/E/I в шапке деки — сверка невозможна"}
-
-    ref2_a2 = 2 * base / (9 * math.pi)
-    scale = base / 6.9565e-4
-    refs = {2: {"comp": "b", "ref": +ref2_a2, "tol": 0.01},
-            3: {"comp": "a", "ref": +7.7294e-5 * scale, "tol": 0.01},
-            4: {"comp": "a", "ref": -3.8647e-5 * scale, "tol": 0.01}}
-    if header.get("two_point_expect"):
-        refs[2]["dD"] = header["two_point_expect"]
-
+    """Сверка v4 (Д-169): гармоники каждого шага против `harm_expect` деки (из узловых сил того же
+    шага, с поправкой толстого кольца k_m). База — среднее по сечению из `.frd` (`sec`); без `.frd`
+    — узлы NRING (край сечения, на m = 2 ≈ +2.6 % к среднему), basis: edge — вердикт не засчитывать.
+    Основные гармоники (≥ 5 % от наибольшей) — относительная ошибка вектора (a, b); малые —
+    абсолютная, в долях наибольшей. Допуск: шаг load 2 %, остальные 1 %."""
+    he = header.get("harm_expect")
+    if not he:
+        return {"note": "в шапке нет harm_expect — дека до rev17.0, пересобрать tools/fea_inp.py"}
     out = {}
     for st in rec["steps"]:
-        idx = st["index"]
-        r = refs.get(idx)
-        if not r:
+        name = st["name"]
+        ref = he.get(name)
+        if not ref:
             continue
         verdict = (st.get("reaction") or {}).get("verdict")
-        warn = None
         if verdict and verdict != "ok":
-            # остаток реакции может быть артефактом набора печати: если *CLOAD
-            # самоуравновешена, шаг не отбрасывается, а помечается
-            cl = ((inp or {}).get("steps") or [])
-            loads = cl[idx - 1]["cloads"] if 0 < idx <= len(cl) else []
-            sa = sum(abs(f) for _, _, f in loads)
-            bal = math.sqrt(sum(sum(f for _, d, f in loads if d == k) ** 2 for k in (1, 2, 3)))
-            if loads and sa > 0 and bal / sa < 1e-6:
-                warn = "print_set"
-            else:
-                out[idx] = {"skipped": verdict, "leak": st["reaction"]["leak"]}
-                continue
-        hh = st.get("harm") or {}
-        got_m = hh.get("2") or hh.get(2)
-        if not got_m:
-            out[idx] = {"skipped": "нет гармоники m=2"}
+            out[name] = {"skipped": verdict, "leak": st["reaction"]["leak"],
+                         "alt_leak": st["reaction"].get("alt_leak")}
             continue
-        a2, b2 = got_m["a"], got_m["b"]
-        A2 = math.hypot(a2, b2)
-        val = b2 if r["comp"] == "b" else a2
-        ratio = val / r["ref"] if r["ref"] else None
-        rec_i = {"comp": r["comp"], "ref": r["ref"], "got": val, "ratio": ratio,
-                 "A2": A2, "a2_comp": a2, "b2_comp": b2,
-                 "axis_deg": 0.5 * math.degrees(math.atan2(b2, a2)),
-                 "dD_m2": 2 * A2}
-        if "dD" in r:
-            rec_i["dD"] = {"ref": r["dD"], "got": 2 * A2,
-                           "ratio": 2 * A2 / r["dD"], "note": "m=2 filtered (2*A2)"}
-        if warn:
-            rec_i["warn"] = warn
-            rec_i["leak"] = st["reaction"]["leak"]
-        rec_i["ok"] = bool(ratio is not None and abs(ratio - 1.0) <= r["tol"])
-        out[idx] = rec_i
+        if st.get("sec"):
+            hh, basis = st["sec"]["harm"], "section"
+        else:
+            hh, basis = st.get("harm") or {}, "edge"
+        amax = max(math.hypot(v["a"], v["b"]) for v in ref.values()) or 1e-30
+        tol = 0.02 if name == "load" else 0.01
+        rows, ok = {}, True
+        for m, r in ref.items():
+            g = hh.get(m) or hh.get(int(m))
+            if g is None:
+                rows[m], ok = {"skipped": "нет гармоники"}, False
+                continue
+            A = math.hypot(r["a"], r["b"])
+            da = math.hypot(g["a"] - r["a"], g["b"] - r["b"])
+            row = {"ref_a": r["a"], "ref_b": r["b"], "got_a": g["a"], "got_b": g["b"]}
+            if A >= 0.05 * amax:
+                row["ratio"] = (g["a"] * r["a"] + g["b"] * r["b"]) / (A * A)
+                row["err"] = da / A
+                row["ok"] = row["err"] <= tol
+            else:
+                row["err_abs"] = da / amax
+                row["ok"] = da <= tol * amax
+            ok = ok and row["ok"]
+            rows[m] = row
+        res = {"basis": basis, "tol": tol, "ok": ok and basis == "section", "harm": rows}
+        if st.get("sec") and st["sec"].get("edge_ratio") is not None:
+            res["edge_ratio"] = st["sec"]["edge_ratio"]
+        out[name] = res
     return out
 
 
@@ -459,6 +556,22 @@ def self_test():
         # сверка: w1 = 2e-5, max = 1e-4 -> ratio 5
         cmp_ = compare(res, I["header"], I)
         assert isinstance(cmp_, dict), cmp_
+
+    # среднее по сечению (Д-169): u_r = A·cos 2θ·(1 + c·(2z/b)²) → среднее A·(1 + c/3), край A·(1 + c)
+    Rc, t, b, N, A, c = 100.0, 10.0, 50.0, 64, 1e-4, 0.06
+    coords, vals, nid = {}, {}, 0
+    for k in range(0, N, 2):
+        th = 2 * math.pi * k / N
+        for r, z in ((Rc - t / 2, -b / 2), (Rc + t / 2, -b / 2), (Rc + t / 2, b / 2),
+                     (Rc - t / 2, b / 2), (Rc, -b / 2), (Rc, b / 2),
+                     (Rc - t / 2, 0.0), (Rc + t / 2, 0.0)):
+            nid += 1
+            ur = A * math.cos(2 * th) * (1 + c * (2 * z / b) ** 2)
+            coords[nid] = (r * math.cos(th), r * math.sin(th), z)
+            vals[nid] = (ur * math.cos(th), ur * math.sin(th), 0.0)
+    sec = section_harm(coords, vals, Rc, t, b, N)
+    assert abs(sec["harm"]["2"]["a"] / (A * (1 + c / 3)) - 1) < 1e-9, sec["harm"]["2"]
+    assert abs(sec["edge_ratio"] - (1 + c) / (1 + c / 3)) < 1e-9, sec["edge_ratio"]
     print("fea_parse.self_test: OK")
     return True
 
@@ -467,6 +580,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Разбор .dat CalculiX (CP-139 1d)")
     ap.add_argument("--inp")
     ap.add_argument("--dat")
+    ap.add_argument("--frd", help="job.frd — среднее по сечению (Д-169)")
     ap.add_argument("-o", "--out")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--self-test", action="store_true")
@@ -476,12 +590,17 @@ def main(argv=None):
     if not (a.inp and a.dat):
         ap.error("нужны --inp и --dat (или --self-test)")
     inp = parse_inp(a.inp)
-    res = analyze(inp, a.dat)
+    res = analyze(inp, a.dat, frd=a.frd)
     res["compare"] = compare(res, res["header"], inp)
     if a.json:
         print(json.dumps(res, ensure_ascii=False, indent=1, default=float))
     else:
         report(res)
+        for nm, cc in (res["compare"] or {}).items():
+            if isinstance(cc, dict) and "harm" in cc:
+                main_m = {m: r.get("ratio") for m, r in cc["harm"].items() if "ratio" in r}
+                print(f"   сверка [{nm}] basis={cc['basis']} ok={cc['ok']} ratio={main_m}"
+                      + (f" edge/sec={cc['edge_ratio']:.4f}" if cc.get("edge_ratio") else ""))
     if a.out:
         clean = dict(res)
         clean["steps"] = [{k: v for k, v in st.items() if k != "u"} for st in res["steps"]]

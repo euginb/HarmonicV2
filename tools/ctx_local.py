@@ -151,7 +151,7 @@ PROFILES["fea"] = {
 }
 
 PROFILES["cp139"] = {
-    "title": "CP-139: разбор S7 (прогон 2), профиль по ширине, compare() v3 — сверка с моделью",
+    "title": "CP-139: патч 1a (k_m, сверка по сечению), повторный разбор S7, прогон S8",
     "whole": [
         "tools/fea_inp.py",      # файл к правке
         "tools/fea_parse.py",    # файл к правке (1d-1/1d-2)
@@ -166,7 +166,6 @@ PROFILES["cp139"] = {
         "fea/PTK-032-R7X20-22M6P2-6E6851/S7/АНАЛИЗ-S7.md",
         "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-free/result.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-pack/result.yaml",
-        "specs/ЗАПРОС-rev17.0-итоги-S7.md",
         "tools/s7_extra.py",
     ],
     "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],
@@ -182,6 +181,12 @@ PROFILES["cp139"] = {
     "decisions": ["Д-154", "Д-155", "Д-160", "Д-161", "Д-162", "Д-163",
                   "Д-164", "Д-165", "Д-166", "Д-167", "Д-168"],
     "oq": [],
+    # следующий контекст (rev17.0 → шаг 1b): нужны целиком — ответ модели, «Что дальше» п. 3
+    "next_context": [
+        "egm/ptk_force.py", "egm/ptk.py", "egm/fea.py", "specs/ptk_input.yaml",
+    ],
+    # что приложить к следующему разбору после прогона: .dat + .frd + .inp + run.yaml
+    "post_run": ["job.dat", "job.frd", "job.inp", "run.yaml"],
     "cp_prefix": ["CP-138", "CP-139", "CP-140", "CP-141"],
     "stock_keys": [],
     "product_parts": [],

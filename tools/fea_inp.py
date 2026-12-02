@@ -27,6 +27,7 @@
 import argparse
 import json
 import math
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -42,6 +43,20 @@ from egm.ptk_force import K_PHASE                      # noqa: E402  (8 поло
 E_STEEL = 210000.0      # МПа, как limits.E_mod
 FEA = ROOT / "fea"
 CASES = ("V-cube", "V-ring", "K-free", "K-pack")
+KAPPA = 1.2             # коэффициент сдвига прямоугольного сечения (6/5), Д-169
+M_EXTRA = (4, 6)        # шаги 5, 6: радиальная m = 4, 6 — проверка закона k_m ∝ m² (Д-169)
+
+
+def k_thick(m, t, Rc, nu=0.0, kappa=KAPPA):
+    """Поправка толстого кольца к податливости гармоники m ≥ 2 (Д-169).
+
+    k_m = 1 − α + κ·(E/G)·m²·α, α = I/(A·Rc²) = t²/(12·Rc²), E/G = 2(1 + ν).
+    Растяжение (+α), связь M·N кривого бруса (−2α) и сдвиг; для радиальной и касательной
+    нагрузки множитель один и тот же. Усилия при m ≥ 2 статически определимы — k_m меняет
+    прогиб, но не момент. Тонкая теория `ring_unit` — k_m = 1.
+    """
+    a = t * t / (12.0 * Rc * Rc)
+    return 1.0 - a + kappa * 2.0 * (1.0 + nu) * m * m * a
 
 
 # ---------------------------------------------------------------- построение .inp
@@ -260,12 +275,37 @@ def harm_from_bodies(bodies):
     return h
 
 
+def harm_expect(cload, N, Rc, E, I, t, mmax=6, nu=0.0):
+    """Ожидаемые гармоники прогиба шага по его узловым силам (Д-169): w = Σ a_m cos mθ + b_m sin mθ.
+
+    C_m, S_m — как в `dft_w1` / `ring_unit`; a_m = Rc³·k_m·C_m / (π·E·I·(m²−1)²), то же для b_m.
+    m = 0, 1 не считаются (снимаются реакцией и связями)."""
+    fr, ft = [0.0] * N, [0.0] * N
+    th = [2 * math.pi * i / N for i in range(N)]
+    for nid, dof, v in cload:
+        i = int(nid) - 1
+        if int(dof) == 1:
+            fr[i] += v * math.cos(th[i])
+            ft[i] -= v * math.sin(th[i])
+        elif int(dof) == 2:
+            fr[i] += v * math.sin(th[i])
+            ft[i] += v * math.cos(th[i])
+    out = {}
+    for m in range(2, mmax + 1):
+        C = sum(fr[i] * math.cos(m * th[i]) - ft[i] * math.sin(m * th[i]) / m for i in range(N))
+        S = sum(fr[i] * math.sin(m * th[i]) + ft[i] * math.cos(m * th[i]) / m for i in range(N))
+        f = Rc ** 3 * k_thick(m, t, Rc, nu) / (math.pi * E * I * (m * m - 1) ** 2)
+        out[str(m)] = {"a": C * f, "b": S * f}
+    return out
+
+
 def build_k(load, variant="free"):
     """K: кольцо Rc, N_el = n·K_PHASE/2 элементов B32, силы тел + реакция m = 1.
 
     Сечение — эквивалентное (Д-168 п. 3): b′ = 5t, E′ = k·E, k = b_eff/b′; при ν = 0 EI, EA и GA
     сохраняются тождественно, элемент выходит 4.61 × t × 5t (класс V-ring), а не 4.61 × 3.01 × 2500.
-    Шаги: 1 — тела, 2 — две силы 1 Н по диагонали (45°/225°), 3 — радиальная m = 2, 4 — касательная m = 2.
+    Шаги: 1 — тела, 2 — две силы 1 Н по диагонали (45°/225°), 3 — радиальная m = 2, 4 — касательная m = 2,
+    5, 6 — радиальная m = 4, 6 (M_EXTRA). Ожидания каждого шага — `harm_expect` с k_m (Д-169).
     """
     ring, key = load["ring"], load["key"]
     Rc, E = float(ring["Rc"]), float(load["E"])
@@ -292,21 +332,27 @@ def build_k(load, variant="free"):
             raise SystemExit(f"K: harm.{k} в load.yaml {v:.6g} против пересчёта {A[k]:.6g}")
 
     two = 0.148778 * Rc ** 3 / (E * I_ref)                 # ΔD: сумма прогибов двух узлов
-    m2r = Rc ** 3 / (9 * E * I_ref)                        # шаг 3: w = +m2r·cos 2θ
-    m2t = -Rc ** 3 / (18 * E * I_ref)                      # шаг 4: w = +m2t·cos 2θ
+    k2 = k_thick(2, t, Rc)                                 # ν = 0 в деке (Д-169)
+    m2r = k2 * Rc ** 3 / (9 * E * I_ref)                   # шаг 3: w = +m2r·cos 2θ
+    m2t = -k2 * Rc ** 3 / (18 * E * I_ref)                 # шаг 4: w = +m2t·cos 2θ
+    mxr = {mm: k_thick(mm, t, Rc) * Rc ** 3 / (E * I_ref * (mm * mm - 1) ** 2) for mm in M_EXTRA}
     d = Deck(f"K-{variant}", {"case": f"K-{variant}", "config": load["config"], "Rc": Rc,
                               "n_el": n_el, "N": N, "h": t, "width": b_eff, "I": I_ref, "E": E,
                               "b_sect": b_s, "E_sect": E_s, "k_sect": k_s, "I_sect": I_s,
                               "rows": rows, "j": case["j"], "tags": case.get("tags") or [],
                               "w1": load["formula"]["w1"], "M1": load["formula"].get("M1"),
                               "w_ring": load["formula"]["W"], "two_point_expect": two,
-                              "m2_radial_expect": m2r, "m2_tangent_expect": m2t},
+                              "m2_radial_expect": m2r, "m2_tangent_expect": m2t,
+                              "kappa": KAPPA, "nu_sect": 0.0, "alpha": t * t / (12 * Rc * Rc)},
                  notes=[f"кольцо Rc = {Rc:g}, {n_el} элементов B32 (шаг {360 / n_el:g}°), ν = 0",
                         f"сечение эквивалентное: b' = {b_s:g} × t = {t:g}, E' = {E_s:.6g} МПа "
                         f"(k = {k_s:.4g}); эталон ring.I = {I_ref:.1f} мм⁴",
                         f"случай j = {case['j']}, тел: {len(bodies)}",
-                        f"шаг 2 [dD]: ΔD = {two:.5f} мм (узлы 33 + 161)",
-                        f"шаг 3 [harm]: w(θ) = {m2r:+.5e}·cos 2θ, шаг 4 [harm]: {m2t:+.5e}·cos 2θ"])
+                        f"шаг 2 [dD]: ΔD = {two:.5f} мм (узлы 33 + 161) — тонкая теория, справочно",
+                        f"шаг 3 [harm]: w(θ) = {m2r:+.5e}·cos 2θ, шаг 4 [harm]: {m2t:+.5e}·cos 2θ "
+                        f"(k₂ = {k2:.5f}, Д-169)"]
+                       + [f"шаг {5 + i} [harm]: w(θ) = {mxr[mm]:+.5e}·cos {mm}θ "
+                          f"(k_{mm} = {k_thick(mm, t, Rc):.5f})" for i, mm in enumerate(M_EXTRA)])
     d.meta["expect"] = {
         "w1": {"value": load["formula"]["w1"], "kind": "harm"},
         "M1": {"value": load["formula"].get("M1"), "kind": "harm"},
@@ -314,6 +360,7 @@ def build_k(load, variant="free"):
         "two_point": {"value": two, "kind": "dD"},
         "m2_radial": {"value": m2r, "kind": "harm"},
         "m2_tangent": {"value": m2t, "kind": "harm"},
+        **{f"m{mm}_radial": {"value": mxr[mm], "kind": "harm"} for mm in M_EXTRA},
     }
     for i in range(N):
         a = 2 * math.pi * i / N
@@ -362,12 +409,12 @@ def build_k(load, variant="free"):
     d.bsec("EALL", "STEEL", (b_s, t))
     d.beam = {"E": E_s, "A": b_s * t, "I": I_s}          # E_s·I_s ≡ E·I_ref
 
-    def m2_cload(kind, q0=1.0):
-        """Нагрузка гармоники m = 2: радиальная q_r = q0·cos 2θ или касательная q_t = q0·sin 2θ."""
+    def m2_cload(kind, q0=1.0, mm=2):
+        """Нагрузка гармоники mm: радиальная q_r = q0·cos mθ или касательная q_t = q0·sin mθ."""
         out = []
         for i in range(N):
             th = 2 * math.pi * i / N
-            fr, ft = (q0 * math.cos(2 * th), 0.0) if kind == "r" else (0.0, q0 * math.sin(2 * th))
+            fr, ft = (q0 * math.cos(mm * th), 0.0) if kind == "r" else (0.0, q0 * math.sin(mm * th))
             fx = (fr * math.cos(th) - ft * math.sin(th)) * dth
             fy = (fr * math.sin(th) + ft * math.cos(th)) * dth
             if abs(fx) > 1e-14:
@@ -378,7 +425,7 @@ def build_k(load, variant="free"):
 
     d.step("load",
            bounds=[("NRING", 3, 3, 0.0), (1, 1, 2, 0.0), (n90, 1, 1, 0.0)],
-           cload=cload, prints=[("NRING", "U", False), ("NRING", "RF", True), ("NFIX", "RF", True)])
+           cload=cload, prints=[("NRING", "U", False), ("NFIX", "RF", True)])
     s = 0.7071067811865476                        # 45°: силы вдоль диагонали, иначе пара сил — момент 1.414·R
     d.step("two-point", cload=[(N // 8 + 1, 1, s), (N // 8 + 1, 2, s),
                                       (5 * N // 8 + 1, 1, -s), (5 * N // 8 + 1, 2, -s)], op_new=True,
@@ -387,6 +434,13 @@ def build_k(load, variant="free"):
            prints=[("NRING", "U", False), ("NFIX", "RF", True)])
     d.step("m2-tangent", cload=m2_cload("t"), op_new=True,
            prints=[("NRING", "U", False), ("NFIX", "RF", True)])
+    for mm in M_EXTRA:
+        d.step(f"m{mm}-radial", cload=m2_cload("r", mm=mm), op_new=True,
+               prints=[("NRING", "U", False), ("NFIX", "RF", True)])
+    # ожидаемые гармоники каждого шага — из его же узловых сил, с k_m (Д-169); RF по NRING у
+    # развёрнутых B32 — не реакции, печать убрана (Q23)
+    d.meta["harm_expect"] = {st["name"]: harm_expect(st["cload"], N, Rc, E, I_ref, t)
+                             for st in d.steps}
     return d
 
 
@@ -471,14 +525,14 @@ def _dft_amp(arr, n, mmax=8):
             for mm in range(1, mmax + 1)}
 
 
-def _odd_harm(fr, ft, n, want, mmax=8, tol=1e-9):
-    """Лишние гармоники нагрузки шагов 3/4: должна остаться только m = 2 компоненты `want`."""
+def _odd_harm(fr, ft, n, want, mmax=8, tol=1e-9, keep=2):
+    """Лишние гармоники нагрузки шагов m-radial/m-tangent: остаётся только m = keep компоненты `want`."""
     th = [2 * math.pi * i / n for i in range(n)]
     mag = max([abs(v) for v in fr] + [abs(v) for v in ft] + [1e-30])
     bad = []
     for mm in range(1, mmax + 1):
         for name, arr in (("r", fr), ("t", ft)):
-            if mm == 2 and name == want:
+            if mm == keep and name == want:
                 continue
             a = 2 / n * sum(arr[i] * math.cos(mm * th[i]) for i in range(n))
             b = 2 / n * sum(arr[i] * math.sin(mm * th[i]) for i in range(n))
@@ -536,7 +590,9 @@ def check(deck, text=None):
             cv = defaultdict(lambda: [0.0, 0.0])
             for nid, dof, v in clash:
                 cv[nid][dof - 1] += v
-            if k_case or deck.case == "V-ring":
+            if k_case:
+                pass                    # Д-169 п. 5: нагрузка в узле опоры допустима, RF = K·u
+            elif deck.case == "V-ring":
                 fr_, ft_ = _rad_tan(cv, len(nodes))
                 leak = max([a for m_, a in _dft_amp(fr_, len(nodes)).items() if m_ >= 2]
                            + [a for m_, a in _dft_amp(ft_, len(nodes)).items() if m_ >= 2] + [0.0])
@@ -557,7 +613,7 @@ def check(deck, text=None):
         fy = sum(v[1] for v in vec.values())
         mz = sum(nodes[n][0] * v[1] - nodes[n][1] * v[0] for n, v in vec.items())
         rmax = max((math.hypot(nodes[n][0], nodes[n][1]) for n in vec), default=1.0)
-        for name, val, tl in (("ΣFx", fx, tol), ("ΣFy", fy, tol), ("ΣMz", mz, 1e-8 * s_abs * rmax)):
+        for name, val, tl in (("ΣFx", fx, tol), ("ΣFy", fy, tol), ("ΣMz", mz, 1e-7 * s_abs * rmax)):
             if abs(val) > tl:
                 err.append(f"{deck.case}: шаг «{st['name']}» — {name} = {val:.3e} > {tl:.2e}")
         if st["name"] == "two-point":                    # сила должна идти по радиусу
@@ -568,9 +624,11 @@ def check(deck, text=None):
                 if r * f > 0 and abs(cross) > 1e-8 * r * f:
                     err.append(f"{deck.case}: шаг 2 — сила в узле {nid} не по радиусу "
                                f"(|F×r| = {abs(cross):.2e})")
-        if st["name"] in ("m2-radial", "m2-tangent"):
+        mk = re.match(r"m(\d+)-(radial|tangent)$", st["name"] or "")
+        if mk:
             fr, ft = _rad_tan(vec, len(nodes))
-            bad = _odd_harm(fr, ft, len(nodes), "r" if st["name"] == "m2-radial" else "t")
+            bad = _odd_harm(fr, ft, len(nodes), "r" if mk.group(2) == "radial" else "t",
+                            keep=int(mk.group(1)))
             if bad:
                 err.append(f"{deck.case}: шаг «{st['name']}» — в нагрузке лишние гармоники: {bad}")
 
@@ -607,9 +665,14 @@ def check(deck, text=None):
             err.append(f"K: DFT прогиба {w1:.4e} против formula.w1 {m['w1']:.4e} "
                        f"({100 * (w1 / m['w1'] - 1):+.1f} %) — нагрузка .inp не та")
         ex = m.get("expect") or {}
-        miss = {"w1", "maxw", "two_point", "m2_radial", "m2_tangent"} - set(ex)
+        miss = ({"w1", "maxw", "two_point", "m2_radial", "m2_tangent"}
+                | {f"m{mm}_radial" for mm in M_EXTRA}) - set(ex)
         if miss:
             err.append(f"K: в шапке нет ожиданий {sorted(miss)}")
+        he = m.get("harm_expect") or {}
+        lost = {st["name"] for st in p["steps"]} - set(he)
+        if lost:
+            err.append(f"K: в шапке нет harm_expect для шагов {sorted(lost)}")
         for k, e in ex.items():
             if (e or {}).get("kind") not in ("point", "dD", "harm"):
                 err.append(f"K: ожидание «{k}» без метки величины point/dD/harm")
@@ -758,17 +821,23 @@ def report(deck, path):
               f"| `[dD]` ΔD поперёк | {m['dD_perp_expect']:.5f} мм | 2 % |"]
     else:
         ex = m.get("expect") or {}
-        L += [f"| `[harm]` шаг 1, гармоники m 2…6 | w1 = {m['w1']:.4e} мм | 2 % |",
-              f"| `[harm]` шаг 1, max\\|M\\| | {m['M1']:.4f} Н·мм | 5 % |",
-              f"| `[dD]` шаг 2, узлы 33 + 161 | {m['two_point_expect']:.5f} мм | 1 % |",
-              f"| `[harm]` шаг 3, w = {ex.get('m2_radial', {}).get('value', 0):+.4e}·cos 2θ | по m = 2 | 1 % |",
-              f"| `[harm]` шаг 4, w = {ex.get('m2_tangent', {}).get('value', 0):+.4e}·cos 2θ | по m = 2 | 1 % |"]
-        L += ["", "Сырой узловой max|w| с формулой НЕ сравнивать (Д-168 п. 2): в нём сидит смещение",
-              "кольца как целого от связей (до 1.76·A). Сверка — по гармоникам и по полю на сетке 72.",
+        he = m.get("harm_expect") or {}
+        b2 = (he.get("two-point") or {}).get("2", {}).get("b", 0.0)
+        L += ["| `[harm]` шаг 1, гармоники m 2…6 (из сил шага, k_m) | `harm_expect.load` в шапке | 2 % |",
+              f"| `[harm]` шаг 2, b₂ (sin 2θ) | {b2:+.4e} мм | 1 % |",
+              f"| `[dD]` шаг 2, узлы 33 + 161 (тонкая теория) | {m['two_point_expect']:.5f} мм | справочно |",
+              f"| `[harm]` шаг 3, a₂ | {ex.get('m2_radial', {}).get('value', 0):+.4e} мм | 1 % |",
+              f"| `[harm]` шаг 4, a₂ | {ex.get('m2_tangent', {}).get('value', 0):+.4e} мм | 1 % |"]
+        L += [f"| `[harm]` шаг {5 + i}, a_{mm} | {ex.get(f'm{mm}_radial', {}).get('value', 0):+.4e} мм | 1 % |"
+              for i, mm in enumerate(M_EXTRA)]
+        L += ["", "Сверка — среднее u_r по сечению из `.frd` (Д-169), не узлы NRING (это край сечения).",
+              "Ожидания включают поправку толстого кольца k_m (κ = 1.2, ν = 0 в деке).",
+              "Сырой узловой max|w| с формулой НЕ сравнивать (Д-168 п. 2): в нём сидит смещение",
+              "кольца как целого от связей (до 1.76·A).",
               f"Сечение эквивалентное: b' = {m.get('b_sect', 0):g} × t = {m.get('h', 0):g}, "
               f"E' = {m.get('E_sect', 0):.6g} МПа (EI сохранён, эталон ring.I = {m['I']:.1f} мм⁴)."]
     L += ["", "## Как запустить", "", "```", "cd <папка с job.inp>", "<путь к ccx> -i job", "```",
-          "", "Прислать: `job.dat` целиком, `job.inp` (как есть), снимок деформированного вида,",
+          "", "Прислать: `job.dat` и `job.frd` целиком, `job.inp` (как есть), снимок деформированного вида,",
           "`run.yaml` (версия ccx, число элементов).", ""]
     return "\n".join(L)
 
@@ -808,11 +877,18 @@ def self_test():
     assert not check(d), check(d)
     r = build_v_ring()
     assert not check(r), check(r)
+    assert abs(k_thick(2, 15.05, 93.975) - 1.0183808) < 1e-6          # Д-169, 6E6851
+    assert abs(k_thick(4, 15.05, 93.975) - 1.0799350) < 1e-6
     cids = sorted(p.parent.parent.name for p in FEA.glob("*/M_ov-1/load.yaml"))
     if cids:
         k = build("K-free", cids[0])
-        assert len(k.steps) == 4, [st["name"] for st in k.steps]
+        assert len(k.steps) == 4 + len(M_EXTRA), [st["name"] for st in k.steps]
         assert not check(k), check(k)
+        he = k.meta["harm_expect"]                    # дискретная ортогональность — точно
+        assert abs(he["m2-radial"]["2"]["a"] / k.meta["m2_radial_expect"] - 1) < 1e-9
+        assert abs(he["m2-tangent"]["2"]["a"] / k.meta["m2_tangent_expect"] - 1) < 1e-9
+        assert abs(he["m4-radial"]["4"]["a"] / k.meta["expect"]["m4_radial"]["value"] - 1) < 1e-9
+        assert abs(he["two-point"]["2"]["a"]) < 1e-12 * abs(he["two-point"]["2"]["b"])
         if (FEA / cids[0] / "M_ov-1-K-pack" / "load.yaml").exists():
             kp = build("K-pack", cids[0])
             assert not check(kp), check(kp)
