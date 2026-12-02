@@ -1,5 +1,0 @@
-# S8 manifest 2026-12-02 16:04:44 MSK
-# ccx: dry-run
-# root: /home/user/workspace/repo/fea/PTK-032-R7X20-22M6P2-6E6851
-M_ov-1-K-free  0282a9004a23685902dfbb6d920e08d2dc1f0da45917a4a60f396d6aa52c0dc1  /home/user/workspace/repo/fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/job.inp
-M_ov-1-K-pack  6914a49d34f6585ff48c1288b17bc760abc75e5c96a7e0daa5abcb0110a0680c  /home/user/workspace/repo/fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/job.inp

@@ -44,7 +44,18 @@ E_STEEL = 210000.0      # МПа, как limits.E_mod
 FEA = ROOT / "fea"
 CASES = ("V-cube", "V-ring", "K-free", "K-pack")
 KAPPA = 1.2             # коэффициент сдвига прямоугольного сечения (6/5), Д-169
-M_EXTRA = (4, 6)        # шаги 5, 6: радиальная m = 4, 6 — проверка закона k_m ∝ m² (Д-169)
+M_EXTRA = (4, 6)
+RUN_NO = None            # номер прогона: --run, иначе из шапки существующего job.inp + 1        # шаги 5, 6: радиальная m = 4, 6 — проверка закона k_m ∝ m² (Д-169)
+
+
+
+def _prev_run(path):
+    """Номер прогона из шапки существующей деки (`** run: N`), 0 если шапки нет (Д-170 п. 4)."""
+    try:
+        mt = re.search(r"^\*\* run:\s*(\d+)", Path(path).read_text(encoding="utf-8"), re.M)
+        return int(mt.group(1)) if mt else 0
+    except OSError:
+        return 0
 
 
 def k_thick(m, t, Rc, nu=0.0, kappa=KAPPA):
@@ -101,6 +112,8 @@ class Deck:
         L = [f"** {self.case} — tools/fea_inp.py (CP-139 1c, Д-160)",
              "** fea_inp " + json.dumps(self.meta, ensure_ascii=True, sort_keys=True),
              "** единицы: мм, Н, МПа"]
+        if self.meta.get("run") is not None:
+            L.insert(1, f"** run: {self.meta['run']}")
         L += [f"** {n}" for n in self.notes]
         L.append("*NODE, NSET=NALL")
         L += [f"{i}, {x:.6g}, {y:.6g}, {z:.6g}" for i, (x, y, z) in enumerate(self.nodes, 1)]
@@ -852,6 +865,7 @@ def write(deck, base=None):
     else:
         p = Path(base or FEA) / m["config"] / f"M_ov-1-K-{deck.case.split('-')[1]}"
     p.mkdir(parents=True, exist_ok=True)
+    deck.meta["run"] = RUN_NO if RUN_NO is not None else _prev_run(p / "job.inp") + 1
     (p / "job.inp").write_text(deck.text(), encoding="utf-8")
     (p / "RUN.md").write_text(report(deck, p / "job.inp"), encoding="utf-8")
     return p
@@ -904,9 +918,12 @@ def main(argv=None):
     ap.add_argument("--K-pack", metavar="ID")
     ap.add_argument("--all", action="store_true", help="V-cube, V-ring и K по всем load.yaml")
     ap.add_argument("--check", action="store_true", help="проверить записанные .inp")
+    ap.add_argument("--run", type=int, metavar="N", help="номер прогона для шапки .inp (Д-170)")
 
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
+    global RUN_NO
+    RUN_NO = a.run
     if a.self_test:
         print(self_test())
         return 0

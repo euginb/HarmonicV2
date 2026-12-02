@@ -30,3 +30,10 @@ out/specs/
 CTX-*.md
 CTX-*.manifest.json
 specs/ЗАПРОС-*.md
+# артефакты ccx: воспроизводимы, sha256 — в RUNS.md (Д-170)
+fea/**/job.dat
+fea/**/job.frd
+fea/**/job.sta
+fea/**/job.cvg
+fea/**/job.12d
+fea/**/job.inp.dat
