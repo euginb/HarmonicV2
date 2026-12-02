@@ -1,0 +1,122 @@
+{
+ "profile": "cp139",
+ "base": "222337b",
+ "cp": "—",
+ "files": [
+  {
+   "path": "tools/fea_inp.py",
+   "sha256": "c2506da57d39e472f0b197aa588105f72879859ddcec024a903673cad6e7db3c",
+   "mode": "whole",
+   "bytes": 46550
+  },
+  {
+   "path": "tools/fea_parse.py",
+   "sha256": "7aa33b71801e3168256648fcb907ad43b8fccf2c50e1eb366297da9bda1a500e",
+   "mode": "whole",
+   "bytes": 19909
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/S6/result-K-free.yaml",
+   "sha256": "3af7795d57a298ddb7ebf4dbc27332b38e114de451e9e64d798f169a35c21a26",
+   "mode": "whole",
+   "bytes": 29878
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/S6/result-K-pack.yaml",
+   "sha256": "e68642e29c5d2b4f81fc6b44c45bd21817a9f7d441619f4ccbd172f0c15dd2a8",
+   "mode": "whole",
+   "bytes": 29810
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/S6/out/K-free-job.dat",
+   "sha256": "ac45c72dfcdd7486e719afa9882bb57d8e8e45611e6c876313b695173e033aaa",
+   "mode": "whole",
+   "bytes": 28552
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/S6/out/K-pack-job.dat",
+   "sha256": "95bafac6a0a582fb4f480cef4a41535d02493ef584b6ed603f1619024a84d899",
+   "mode": "whole",
+   "bytes": 28552
+  },
+  {
+   "path": "egm/fea.py",
+   "sha256": "b9761edf3d4351bab0f5b1c199e6d1c4454e42207fafafcd3576093af3e65028",
+   "mode": "whole",
+   "bytes": 26263
+  },
+  {
+   "path": "fea/registry.yaml",
+   "sha256": "9ffffa3ee5dfc93c055182324f3a2fb1fcff20d8d806764f3e8c0f097ffd0822",
+   "mode": "whole",
+   "bytes": 206
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
+   "sha256": "19f5c395320eb5cd76188e5f7b4ca65145338245fc9b53e3f563038bf2e12897",
+   "mode": "whole",
+   "bytes": 2166
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
+   "sha256": "a6e984ab3708520081e11b6d75fd1d04658c1df089fbeece8dcc6781f5ce4d40",
+   "mode": "whole",
+   "bytes": 5615
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/S7/АНАЛИЗ-S7.md",
+   "sha256": "52dfbd7db340874aea0da580bf2de993e9926c9acb551713dd07fc2444a5c194",
+   "mode": "whole",
+   "bytes": 6314
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-free/result.yaml",
+   "sha256": "7fad172397b9651c4cf4796240c4abfd5e2103aaae3835ed4c51c3596b056ad6",
+   "mode": "whole",
+   "bytes": 9081
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-pack/result.yaml",
+   "sha256": "98515d269fc97df02aa1f7a9442d6421f85da92407a4e001aec8c82d407afdd5",
+   "mode": "whole",
+   "bytes": 9093
+  },
+  {
+   "path": "specs/ЗАПРОС-rev17.0-итоги-S7.md",
+   "sha256": "9ba57fc17f0b19e2b88bad9f6d691379dc708d7ebff874e2bf4497000e11ea54",
+   "mode": "whole",
+   "bytes": 9391
+  },
+  {
+   "path": "tools/s7_extra.py",
+   "sha256": "aea67577795dce73ff9a675fde80ef56d206a145afee7e6e2cd74a5070d52eac",
+   "mode": "whole",
+   "bytes": 5542
+  },
+  {
+   "path": "fea/_V/V-cube/job.inp",
+   "sha256": "929b2bd55ae69386341e72647d852281f9dc403308606c53dc98e3db73174450",
+   "mode": "deck",
+   "bytes": 21660
+  },
+  {
+   "path": "fea/_V/V-ring/job.inp",
+   "sha256": "6d12784b2f30cbf2e7dfe2ffb125738dc252f85b85a0a53eb424011d086c6845",
+   "mode": "deck",
+   "bytes": 11699
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/job.inp",
+   "sha256": "522e00a1cd1326a4eead59881ac8328bd0a9f9630538aef57466b02a5151945b",
+   "mode": "deck",
+   "bytes": 46059
+  },
+  {
+   "path": "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/job.inp",
+   "sha256": "f9e3be8eedf94481e442a337ec379cdd854920354ba3c83568462cc7c37759ac",
+   "mode": "deck",
+   "bytes": 45905
+  }
+ ],
+ "problems": []
+}
