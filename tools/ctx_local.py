@@ -135,7 +135,7 @@ PROFILES["fea"] = {
         "specs/SPEC-04_ARCHITECTURE.md",
         "specs/CODE_PLAN-CP-136_CP-140.md",   # ВРЕМЕННО: распределение ролей, удалить по циклу
     ],
-    "edit": ["tools/fea_inp.py"],          # файл к правке — всегда целиком (INS-91B §3.4)
+    "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],          # файл к правке — всегда целиком (INS-91B §3.4)
     "optional": [
         "tools/fea_parse.py",
         "fea/registry.yaml",
@@ -154,13 +154,19 @@ PROFILES["cp139"] = {
     "title": "CP-139 шаг 1d — разбор .dat (fea_parse) и проверка равновесия в fea_inp.check()",
     "whole": [
         "tools/fea_inp.py",      # файл к правке
+        "tools/fea_parse.py",    # файл к правке (1d-1/1d-2)
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/result-K-free.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/result-K-pack.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/out/K-free-job.dat",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/out/K-pack-job.dat",
         "egm/fea.py",
         "fea/registry.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
     ],
-    "edit": ["tools/fea_inp.py"],
-    "new": ["tools/fea_parse.py"],
+    "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],
+    "new": [],
+    "runs": [],                  # реальный прогон S6 — см. whole (dat + result-*.yaml)
     "decks": [                   # деки обеих серий: check() проверяется на всех четырёх
         "fea/_V/V-cube/job.inp",
         "fea/_V/V-ring/job.inp",
@@ -169,7 +175,7 @@ PROFILES["cp139"] = {
     ],
     "optional": [],
     "decisions": ["Д-154", "Д-155", "Д-160", "Д-161", "Д-162", "Д-163",
-                  "Д-164", "Д-165", "Д-166", "Д-167"],
+                  "Д-164", "Д-165", "Д-166", "Д-167", "Д-168"],
     "oq": [],
     "cp_prefix": ["CP-138", "CP-139", "CP-140", "CP-141"],
     "stock_keys": [],
@@ -178,10 +184,9 @@ PROFILES["cp139"] = {
     "main_id": "",
     "spec10_neighbours": 0,
     "absent": [
-        "`*.dat` и `*.frd` прогонов ccx — в репозитории их нет, песочница эфемерна; "
-        "формат известен только по описанию Д-163 и старым скриптам `analyze*.py` (их тоже нет). "
-        "Если для `fea_parse` нужен живой образец — запросить у заказчика один `.dat` (V-ring или K-pack).",
-        "`tools/fea_parse.py` — не написан (это и есть задача шага 1d); нового файла в контексте нет намеренно.",
+        "`fea/.../S6/out/*.frd`, `*.12d`, `*.cvg`, `*.sta`, `*.out` — не включены: `fea_parse` "
+        "читает только `.dat`; `.inp` прогона S6 совпадает с деками rev16.7 (отличие — шаг 2).",
+        "Прогоны ccx выполняет пользователь (INS-91B §1.1); у агента ccx нет.",
         "`specs/CODE_PLAN-CP-136_CP-140.md` (распределение ролей, временный) — в профиль не включён: "
         "его текст относится к циклу CP-136…CP-140 и дублирует строки CODE_PLAN.",
         "`specs/SPEC-10_PTK_CALC.md` целиком (106 КБ) — не включён: задача не меняет ни M, ни ID, "

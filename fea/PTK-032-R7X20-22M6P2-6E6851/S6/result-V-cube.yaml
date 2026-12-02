@@ -1,0 +1,79 @@
+case: "V-cube"
+steps:
+  - index: 1
+    t: 1
+    name: "load"
+    w_abs_max: 0.000248579
+    w_rad:
+      min: -7.14286e-05
+      max: 0.000238095
+      dD: 0.000309524
+      at_max: 9
+      theta_max_deg: 0
+    harm:
+      a0: -109.398
+      1:
+        a: 51.0082
+        b: 210.751
+        amp: 216.836
+        phase_deg: 76.3943
+      2:
+        a: 136.826
+        b: -110.165
+        amp: 175.663
+        phase_deg: -38.8392
+      3:
+        a: -89.2148
+        b: -28.1043
+        amp: 93.5368
+        phase_deg: -162.515
+      4:
+        a: 9.09131
+        b: 24.322
+        amp: 25.9656
+        phase_deg: 69.5048
+      6:
+        a: 1.70518
+        b: -0.368456
+        amp: 1.74453
+        phase_deg: -12.1931
+      8:
+        a: -0.0178423
+        b: -0.142405
+        amp: 0.143518
+        phase_deg: -97.1415
+      12:
+        a: -3.32614e-06
+        b: -0.0017736
+        amp: 0.0017736
+        phase_deg: -90.1074
+    applied:
+      sum_abs_F: 0
+      sum_Mz: 0
+      n_loads: 0
+    reaction:
+      max_abs_RF: 41.6667
+      sum_Mz: 10000
+      leak: inf
+      verdict: "returned"
+      n_nodes: 81
+      mom_balance: 10000
+      mom_tol: 0
+      mom_ok: false
+    total_force:
+      - -1000
+      - -2.85341e-12
+      - -3.08854e-12
+header:
+  E: 210000
+  L: 20
+  case: "V-cube"
+  delta_expect: 0.000238095
+  elements: 64
+  eps_y_expect: -7.14286e-05
+  n: 4
+  nodes: 729
+  nu: 0.3
+  p: 2.5
+compare:
+

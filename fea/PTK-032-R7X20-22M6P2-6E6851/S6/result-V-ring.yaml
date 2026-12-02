@@ -1,0 +1,81 @@
+case: "V-ring"
+steps:
+  - index: 1
+    t: 1
+    name: "load"
+    w_abs_max: 0.0975145
+    w_rad:
+      min: -0.0975145
+      max: 0.0576868
+      dD: 0.155201
+      at_max: 217
+      theta_max_deg: -90
+    harm:
+      a0: 7.74932e-06
+      1:
+        a: -6.68288e-11
+        b: 0.0487573
+        amp: 0.0487573
+        phase_deg: 90
+      2:
+        a: 0.050497
+        b: 8.66083e-11
+        amp: 0.050497
+        phase_deg: 9.82689e-08
+      3:
+        a: 3.41926e-11
+        b: 2.13566e-10
+        amp: 2.16286e-10
+        phase_deg: 80.904
+      4:
+        a: 0.00202058
+        b: -1.1865e-12
+        amp: 0.00202058
+        phase_deg: -3.36446e-08
+      6:
+        a: 0.000371508
+        b: -2.06786e-11
+        amp: 0.000371508
+        phase_deg: -3.18916e-06
+      8:
+        a: 0.000114929
+        b: 1.66868e-11
+        amp: 0.000114929
+        phase_deg: 8.31889e-06
+      12:
+        a: 2.25624e-05
+        b: -6.22992e-11
+        amp: 2.25624e-05
+        phase_deg: -0.000158205
+    applied:
+      sum_abs_F: 2
+      sum_Mz: 1.22465e-14
+      n_loads: 2
+    reaction:
+      max_abs_RF: 1.26227e-09
+      sum_Mz: -1.27424e-07
+      leak: 6.31136e-10
+      verdict: "ok"
+      n_nodes: 2
+      mom_balance: -1.27424e-07
+      mom_tol: 2e-06
+      mom_ok: true
+    total_force:
+      - -1.86748e-10
+      - -5.99852e-10
+      - -1.79965e-11
+header:
+  E: 210000
+  I: 6.66667
+  P: 1
+  R: 100
+  case: "V-ring"
+  dD_expect: 0.10627
+  dD_perp_expect: -0.0975857
+  dims:
+    - 10
+    - 2
+  nel: 144
+  nu: 0
+compare:
+
