@@ -112,6 +112,7 @@ PROFILES["fea"] = {
         "specs/SPEC-10_PTK_CALC.md",
         "main.py",
         "egm/fea.py",
+        "tools/fea_inp.py",                  # проблемный файл: генератор дек и check() — целиком
         "egm/ptk.py",
         "egm/ptk_force.py",
         "egm/ptk_doc.py",
@@ -134,8 +135,8 @@ PROFILES["fea"] = {
         "specs/SPEC-04_ARCHITECTURE.md",
         "specs/CODE_PLAN-CP-136_CP-140.md",   # ВРЕМЕННО: распределение ролей, удалить по циклу
     ],
+    "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],          # файл к правке — всегда целиком (INS-91B §3.4)
     "optional": [
-        "tools/fea_inp.py",
         "tools/fea_parse.py",
         "fea/registry.yaml",
     ],
@@ -147,6 +148,50 @@ PROFILES["fea"] = {
     "config_ids": ["PTK-032-R7X20-22M5P2-00AD4E"],
     "main_id": "PTK-032-R7X20-22M5P2-00AD4E",
     "spec10_neighbours": 3,
+}
+
+PROFILES["cp139"] = {
+    "title": "CP-139 шаг 1d — разбор .dat (fea_parse) и проверка равновесия в fea_inp.check()",
+    "whole": [
+        "tools/fea_inp.py",      # файл к правке
+        "tools/fea_parse.py",    # файл к правке (1d-1/1d-2)
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/result-K-free.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/result-K-pack.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/out/K-free-job.dat",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S6/out/K-pack-job.dat",
+        "egm/fea.py",
+        "fea/registry.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
+    ],
+    "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],
+    "new": [],
+    "runs": [],                  # реальный прогон S6 — см. whole (dat + result-*.yaml)
+    "decks": [                   # деки обеих серий: check() проверяется на всех четырёх
+        "fea/_V/V-cube/job.inp",
+        "fea/_V/V-ring/job.inp",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/job.inp",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/job.inp",
+    ],
+    "optional": [],
+    "decisions": ["Д-154", "Д-155", "Д-160", "Д-161", "Д-162", "Д-163",
+                  "Д-164", "Д-165", "Д-166", "Д-167", "Д-168"],
+    "oq": [],
+    "cp_prefix": ["CP-138", "CP-139", "CP-140", "CP-141"],
+    "stock_keys": [],
+    "product_parts": [],
+    "config_ids": [],
+    "main_id": "",
+    "spec10_neighbours": 0,
+    "absent": [
+        "`fea/.../S6/out/*.frd`, `*.12d`, `*.cvg`, `*.sta`, `*.out` — не включены: `fea_parse` "
+        "читает только `.dat`; `.inp` прогона S6 совпадает с деками rev16.7 (отличие — шаг 2).",
+        "Прогоны ccx выполняет пользователь (INS-91B §1.1); у агента ccx нет.",
+        "`specs/CODE_PLAN-CP-136_CP-140.md` (распределение ролей, временный) — в профиль не включён: "
+        "его текст относится к циклу CP-136…CP-140 и дублирует строки CODE_PLAN.",
+        "`specs/SPEC-10_PTK_CALC.md` целиком (106 КБ) — не включён: задача не меняет ни M, ни ID, "
+        "выборка SPEC-10 не нужна.",
+    ],
 }
 
 sha = lambda b: hashlib.sha256(b).hexdigest()
@@ -279,6 +324,20 @@ def yaml_ids():
     return yaml.safe_load(open(os.path.join(ROOT, "specs/ptk_design_input.yaml"), encoding="utf-8"))["designs"]
 
 
+def _model_rules():
+    """Дословный блок инструкций для модели (INS-91B §6) — в каждый CTX."""
+    p = os.path.join(ROOT, "instructions/INS-91B_LOCAL.md")
+    try:
+        t = open(p, encoding="utf-8").read()
+    except FileNotFoundError:
+        return "## Инструкции для модели\n(instructions/INS-91B_LOCAL.md не найден)\n"
+    m = re.search(r"Ниже — точный блок.*?\n(.*?)\n## 7\.", t, re.S)
+    body = m.group(1) if m else ""
+    body = "\n".join(ln[4:] if ln.startswith("    ") else ln for ln in body.split("\n"))
+    return ("## Инструкции для модели (INS-91B §6, дословно)\n\n"
+            "```text\n" + body.strip() + "\n```\n")
+
+
 def build(prof, base, cp, out, allow_missing=False, opt=False):
     P = PROFILES[prof]
     doc, manifest, problems = [], {"profile": prof, "base": base, "cp": cp, "files": []}, []
@@ -306,42 +365,72 @@ def build(prof, base, cp, out, allow_missing=False, opt=False):
         doc.append(b)
         manifest["files"].append({"path": rel, "sha256": h, "mode": "whole"})
 
-    dec = read("specs/DECISIONS.md").decode()
-    frag = [f"### FRAGMENT: specs/DECISIONS.md ({', '.join(P['decisions'] + P['oq'])})\n"]
-    for k in P["decisions"] + P["oq"]:
-        s = _registry(dec, k)
-        frag.append(f"#### {k}\n{s if s else '— не найдено —'}\n")
-    doc.append("\n".join(frag))
+    if P.get("edit") or P.get("new"):
+        hdr = []
+        if P.get("edit"):
+            hdr.append("**Файлы к правке (даны целиком, INS-91B §3.4):** "
+                       + ", ".join(f"`{r}`" for r in P["edit"]))
+        if P.get("new"):
+            hdr.append("**Новые файлы:** " + ", ".join(f"`{r}`" for r in P["new"]))
+        doc.append("\n".join(hdr) + "\n")
 
-    plan = read("specs/CODE_PLAN.md").decode()
-    doc.append("### FRAGMENT: specs/CODE_PLAN.md — серия «Венец .01»\n"
-               + "\n".join(_registry(plan, k) for k in P["cp_prefix"]) + "\n")
+    if P["decisions"] or P["oq"]:
+        dec = read("specs/DECISIONS.md").decode()
+        frag = [f"### FRAGMENT: specs/DECISIONS.md ({', '.join(P['decisions'] + P['oq'])})\n"]
+        for k in P["decisions"] + P["oq"]:
+            s = _registry(dec, k)
+            frag.append(f"#### {k}\n{s if s else '— не найдено —'}\n")
+        doc.append("\n".join(frag))
 
-    stock = read("specs/stock.yaml").decode()
-    doc.append("### FRAGMENT: specs/stock.yaml — разделы марок\n"
-               + "\n".join(f"#### {k}\n{_section(stock, k)}" for k in P["stock_keys"]) + "\n")
+    if P["cp_prefix"]:
+        plan = read("specs/CODE_PLAN.md").decode()
+        doc.append("### FRAGMENT: specs/CODE_PLAN.md — пункты задачи\n"
+                   + "\n".join(_registry(plan, k) for k in P["cp_prefix"]) + "\n")
 
-    prods = read("specs/products.yaml").decode()
-    doc.append("### FRAGMENT: specs/products.yaml — детали\n"
-               + "\n".join(f"#### parts.{n}\n{_section(prods, repr(n))}" for n in P["product_parts"]) + "\n")
+    if P["stock_keys"]:
+        stock = read("specs/stock.yaml").decode()
+        doc.append("### FRAGMENT: specs/stock.yaml — разделы марок\n"
+                   + "\n".join(f"#### {k}\n{_section(stock, k)}" for k in P["stock_keys"]) + "\n")
 
-    cfgs = read("specs/ptk_configs.yaml").decode()
-    recs = "\n".join(_records(cfgs, i) for i in P["config_ids"])
-    doc.append("### FRAGMENT: specs/ptk_configs.yaml — записи (без parts:, Д-139/3.4.1)\n" + recs + "\n")
-    if P["main_id"] not in recs:
-        problems.append(f"нет записи ptk_configs основного образца: {P['main_id']}")
-    sp, chosen = _spec10(P["main_id"], P["spec10_neighbours"])
-    doc.append(sp)
-    if P["main_id"] not in chosen:
-        problems.append(f"в выборке SPEC-10 нет основного образца: {P['main_id']}")
-    manifest["spec10_rows"] = chosen
-    doc.append("### Данные прогона\n"
-               "- Таблица SPEC-10 после `d_out_max = 203`: `python3 main.py calc` (exit 0, 2026-11-27), "
-               "57 исполнений; выгрузка — `out/specs/SPEC-10_PTK_CALC.md`.\n"
-               "- `.assy.json` венца локально НЕ строится (нет cadquery) — запросить у заказчика.\n"
-               "- Осевой порядок фаз — цитата `egm/ptk.py::phasing` (см. файл выше).\n"
-               "- `specs/ptk_designs.yaml` (шаг 2) на базе построен до смены подшипника на "
-               "NU213-ECJ — проработки в контекст НЕ подаются как актуальные.\n")
+    if P["product_parts"]:
+        prods = read("specs/products.yaml").decode()
+        doc.append("### FRAGMENT: specs/products.yaml — детали\n"
+                   + "\n".join(f"#### parts.{n}\n{_section(prods, repr(n))}" for n in P["product_parts"]) + "\n")
+
+    for rel in P.get("decks", []):
+        try:
+            b_, h = block(rel)
+        except FileNotFoundError:
+            problems.append(f"нет файла деки: {rel}")
+            continue
+        doc.append(b_)
+        manifest["files"].append({"path": rel, "sha256": h, "mode": "deck",
+                                  "bytes": len(read(rel))})
+
+    if P["config_ids"]:
+        cfgs = read("specs/ptk_configs.yaml").decode()
+        recs = "\n".join(_records(cfgs, i) for i in P["config_ids"])
+        doc.append("### FRAGMENT: specs/ptk_configs.yaml — записи (без parts:, Д-139/3.4.1)\n" + recs + "\n")
+        if P["main_id"] not in recs:
+            problems.append(f"нет записи ptk_configs основного образца: {P['main_id']}")
+        sp, chosen = _spec10(P["main_id"], P["spec10_neighbours"])
+        doc.append(sp)
+        if P["main_id"] not in chosen:
+            problems.append(f"в выборке SPEC-10 нет основного образца: {P['main_id']}")
+        manifest["spec10_rows"] = chosen
+        doc.append("### Данные прогона\n"
+                   "- Таблица SPEC-10 после `d_out_max = 203`: `python3 main.py calc` (exit 0, 2026-11-27), "
+                   "57 исполнений; выгрузка — `out/specs/SPEC-10_PTK_CALC.md`.\n"
+                   "- `.assy.json` венца локально НЕ строится (нет cadquery) — запросить у заказчика.\n"
+                   "- Осевой порядок фаз — цитата `egm/ptk.py::phasing` (см. файл выше).\n"
+                   "- `specs/ptk_designs.yaml` (шаг 2) на базе построен до смены подшипника на "
+                   "NU213-ECJ — проработки в контекст НЕ подаются как актуальные.\n")
+
+    doc.append(_model_rules())
+    if P.get("absent"):
+        doc.append("## Отсутствует (INS-91B §4 п.6) — по памяти не угадывать\n"
+                   + "\n".join(f"- {x}" for x in P["absent"]) + "\n")
+
     text = "\n".join(doc)
 
     # самопроверка: каждый блок читается обратно и совпадает по sha
