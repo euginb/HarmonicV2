@@ -164,7 +164,6 @@ PROFILES["cp139"] = {
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/S7/АНАЛИЗ-S7.md",
-        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/ДОП-разбор-S7.md",
         "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-free/result.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-pack/result.yaml",
         "specs/ЗАПРОС-rev17.0-итоги-S7.md",
