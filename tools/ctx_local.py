@@ -164,8 +164,8 @@ PROFILES["cp139b"] = {
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/job.inp",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
-        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/result.yaml",
-        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/result.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/check.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/check.yaml",
     ],
     "edit": ["egm/ptk_force.py", "egm/ptk.py", "egm/fea.py"],
     "new": [],
@@ -182,7 +182,7 @@ PROFILES["cp139b"] = {
     "spec10_neighbours": 0,
     "absent": [
         "`fea/.../job.dat`, `job.frd` — не в git (воспроизводимы, sha256 в `RUNS.md`); "
-        "числа разбора — в `result.yaml` и `АНАЛИЗ-прогон4.md`.",
+        "числа разбора — в `check.yaml` и `АНАЛИЗ-прогон4.md`.",
     ],
 }
 
@@ -200,8 +200,8 @@ PROFILES["cp139"] = {
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/S7/АНАЛИЗ-S7.md",
-        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-free/result.yaml",
-        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-pack/result.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-free/check.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-pack/check.yaml",
         "tools/s7_extra.py",
     ],
     "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],

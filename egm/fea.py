@@ -273,7 +273,14 @@ def ring_load(r, lim, mode=None):
     n, z = int(_g(r, "n")), int(_g(r, "z"))
     a, R = float(_g(r, "a_w")), float(_g(r, "R_sum"))
     mode = str(mode or ro.get("mode") or lim.ring_ov_mode)
-    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm)
+    # CP-139 1b (Д-171): u1 — как в калькуляторе (k_m, ν = limits.nu); uk — ν = 0, как K-дека;
+    # u0 — тонкая теория (паритет нагрузки в fea_inp.check)
+    t_, Rc_ = float(ro["t"]), float(ro["Rc"])
+    al, ks = ptk_force.ring_thick(t_, Rc_, lim)
+    _, ks0 = ptk_force.ring_thick(t_, Rc_, lim, nu=0.0)
+    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks)
+    uk = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks0)
+    u0 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm)
     pitch = (float(_g(r, "width")) - (lim.rows + 1) * lim.row_gap) / lim.rows
     rows = [{"row": i + 1, "phase": float(p),
              "z_c": round(lim.row_gap * (i + 1) + pitch * (i + 0.5), 3)}
@@ -303,23 +310,29 @@ def ring_load(r, lim, mode=None):
     return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim, mode),
             "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,
             "ring": {k: ro[k] for k in ("Rc", "t", "b", "I")}, "rows": rows,
-            "formula": _ring_formula(ro, u1, n, mode, lim),
+            "formula": _ring_formula(ro, u1, n, mode, lim, uk, u0),
             "cases": cases}
 
 
-def _ring_formula(ro, u1, n, mode, lim):
+def _ring_formula(ro, u1, n, mode, lim, uk=None, u0=None):
     """Эталон K для mode экспорта (Д-160 ред. rev16.6), а не для mode записи ptk_configs.
 
     Формулы — `ptk.ring_ov`: w1 — прогиб (общий для рядов пакета), s1 — одно кольцо b × t
     (нужно только для C). M1 — момент в сечении балки K-модели: free — одно кольцо,
-    pack — балка I·rows (`ring_unit` делит Mb на rows — умножаем обратно)."""
+    pack — балка I·rows (`ring_unit` делит Mb на rows — умножаем обратно).
+    CP-139 1b (Д-171): w1 — как калькулятор (k_m, ν = limits.nu); w1_k — ν = 0 (K-дека: в
+    result.yaml K formula.w1 := w1_k); w1_thin — без k_m (паритет нагрузки fea_inp.check).
+    M1, s1 от k_m не зависят."""
     t, b, Rc = float(ro["t"]), float(ro["b"]), float(ro["Rc"])
     I, A, Ws = b * t ** 3 / 12, b * t, b * t ** 2 / 6
     k = int(lim.rows) if mode == "pack" else 1
-    w1 = Rc ** 3 * u1["W"] / (lim.E_mod * I)
+    wf = lambda u: Rc ** 3 * u["W"] / (lim.E_mod * I)
+    w1 = wf(u1)
     s1 = Rc * (u1["Mb"] + 2 * math.pi * u1["F"] / (12 * n)) / Ws + u1["N"] / A
     return {"w1": w1, "s1": s1, "W": u1["W"], "Mb": u1["Mb"],
-            "M1": Rc * u1["Mb"] * k, "M1_ring": Rc * u1["Mb"], "beam_k": k}
+            "M1": Rc * u1["Mb"] * k, "M1_ring": Rc * u1["Mb"], "beam_k": k,
+            "w1_k": wf(uk or u1), "w1_thin": wf(u0 or u1),
+            "kappa": float(getattr(lim, "ring_kappa", 0.0) or 0.0)}
 
 
 def self_test():
@@ -410,6 +423,16 @@ def self_test():
         assert h["A_t0"] > 0
     assert ring_key(r, lim, "pack")["params"]["mode"] == "pack"   # --mode: свой cat в ключе
     assert ring_key(r, lim, "pack")["hash"] != k0["hash"]
+    # CP-139 1b (Д-171): без ring_kappa — тонкая теория (фикстура записи выше — до 1b)
+    assert L["formula"]["w1_thin"] == L["formula"]["w1"] == L["formula"]["w1_k"]
+    lk = NS(**{**vars(lim), "ring_kappa": 1.0, "nu": 0.3})
+    Lk, Pk = ring_load(r, lk), ring_load(r, lk, "pack")
+    f, fp = Lk["formula"], Pk["formula"]
+    assert abs(f["w1_thin"] / L["formula"]["w1"] - 1) < 1e-12
+    assert f["w1_thin"] < f["w1_k"] < f["w1"] and 1.012 < f["w1"] / f["w1_thin"] < 1.03, f
+    assert 1.04 < fp["w1"] / fp["w1_thin"] < 1.13, fp                      # pack: m = 4
+    assert f["M1"] == L["formula"]["M1"] and f["s1"] == L["formula"]["s1"]  # момент — без k_m
+    assert ring_key(r, lk) == k0                                           # ключ МКЭ не меняется
     for c in L["cases"]:
         h = c["harm"]
         assert abs(c["F_x"] - math.pi * (h["A_r1"] - h["B_t1"])) < 1e-4 * max(1.0, abs(c["F_x"]))
