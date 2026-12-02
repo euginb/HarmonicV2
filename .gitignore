@@ -20,6 +20,8 @@ CONTEXT_BUNDLE.md
 upd.md
 dist/
 patch/
-out/
+out/cad/
+out/reports/
+out/specs/
 .gigacode/settings.json
 .gigacode/settings.json.orig

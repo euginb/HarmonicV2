@@ -1,0 +1,5 @@
+# S7 manifest 2026-12-02 12:15:55 RTZ
+# ccx: /d/Program Files/FreeCAD 1.1/bin/ccx
+# root: /c/Users/eugin/PycharmProjects/HarmonicV2/fea/PTK-032-R7X20-22M6P2-6E6851
+M_ov-1-K-free  bb495993973af3a7d2fedf85ee6992792580f33885e389ca405e7ce697d27f65  /c/Users/eugin/PycharmProjects/HarmonicV2/fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/job.inp
+M_ov-1-K-pack  0f64ec785f0fd3d16fa30418424b519300695fd93379658326cd210b3ea086e2  /c/Users/eugin/PycharmProjects/HarmonicV2/fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/job.inp
