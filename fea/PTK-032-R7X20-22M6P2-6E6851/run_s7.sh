@@ -110,22 +110,29 @@ for key in "${CASES[@]}"; do
   echo "$name  $sha  $deck" >> "$MAN"
 
   if [ "$DRY" = 1 ]; then
-    echo "  [dry] cd $work && ${CCX:-ccx} -i $job.inp"
+    echo "  [dry] cd $work && ${CCX:-ccx} -i $job"
     SUMMARY+=("$name  dry-run  $steps шагов")
     continue
   fi
 
   # --- прогон
   mkdir -p "$work"
+  rm -f "$work/$job".dat "$work/$job".frd "$work/$job".sta "$work/$job".cvg "$work/$job".12d
+  rm -f "$work/$job".inp.dat "$work/$job".inp.sta "$work/$job".inp.cvg "$work/$job".inp.frd
   cp -f "$deck" "$work/$job.inp"
   : > "$work/$job.out"
-  ( cd "$work" && "$CCX" -i "$job.inp" > "$job.out" 2>&1 )
+  ( cd "$work" && "$CCX" -i "$job" > "$job.out" 2>&1 )
   rc=$?
 
   if [ $rc -ne 0 ]; then
     echo "  [!] ccx вернул код $rc; хвост лога:"
     tail -5 "$work/$job.out" | sed 's/^/      /'
     SUMMARY+=("$name  FAIL rc=$rc  —")
+    FAIL=$((FAIL+1)); continue
+  fi
+  if grep -q '\*ERROR' "$work/$job.out"; then
+    echo "  [!] ccx: $(grep -m1 '\*ERROR' "$work/$job.out" | sed 's/^ *//')"
+    SUMMARY+=("$name  FAIL *ERROR  —")
     FAIL=$((FAIL+1)); continue
   fi
   if ! grep -q "Job finished" "$work/$job.out"; then
