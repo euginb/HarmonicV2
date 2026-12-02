@@ -477,7 +477,9 @@ def main(argv=None):
     else:
         report(res)
     if a.out:
-        Path(a.out).write_text(to_yaml(res) + "\n", encoding="utf-8")
+        clean = dict(res)
+        clean["steps"] = [{k: v for k, v in st.items() if k != "u"} for st in res["steps"]]
+        Path(a.out).write_text(to_yaml(clean) + "\n", encoding="utf-8")
         print(f"\n-> {a.out}")
     return 0
 
