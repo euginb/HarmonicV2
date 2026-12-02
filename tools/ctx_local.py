@@ -151,8 +151,15 @@ PROFILES["fea"] = {
 }
 
 PROFILES["cp139b"] = {
-    "title": "CP-139 шаг 1b: k_m в калькуляторе (κ = 1.0), прогон 4 подтвердил закон m²",
+    "title": "CP-139 rev17.2: k_m внесён (κ = 1.0), приёмка 8 ID, следующий шаг — Q13/mono",
     "whole": [
+        "egm/ptk_doc.py",
+        "specs/CODE_PLAN-CP-136_CP-140.md",
+        "specs/CODE_PLAN.md",
+        "docs/МКЭ/МКЭ-в-ПТК-порядок-работы.md",
+        "docs/МКЭ/Сверка-МКЭ-с-балочной-теорией.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/run_ccx.sh",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/RUNS.md",
         "egm/ptk_force.py",
         "egm/ptk.py",
         "egm/fea.py",
@@ -172,7 +179,8 @@ PROFILES["cp139b"] = {
     "runs": [],
     "decks": [],
     "optional": [],
-    "decisions": ["Д-155", "Д-162", "Д-168", "Д-169", "Д-170"],
+    "decisions": ["Д-155", "Д-162", "Д-168", "Д-169", "Д-170", "Д-171"],
+    "oq": ["OQ-63"],
     "oq": [],
     "cp_prefix": ["CP-136", "CP-138", "CP-139", "CP-140"],
     "stock_keys": [],
@@ -252,7 +260,7 @@ def block(rel, data=None):
     h = sha(data.rstrip(b"\n"))
     return (f"### FILE: {rel}\n"
             f"<!-- sha256 {h} | {len(data)} байт | {text.count(chr(10))} строк -->\n"
-            f"```{_lang(rel)}\n{text.rstrip(chr(10))}\n```\n"), h
+            f"~~~~{_lang(rel)}\n{text.rstrip(chr(10))}\n~~~~\n"), h
 
 
 def _lang(rel):
@@ -484,7 +492,7 @@ def build(prof, base, cp, out, allow_missing=False, opt=False):
         if f.get("mode") != "whole":
             continue
         rel, h = f["path"], f["sha256"]
-        m = re.search(rf"### FILE: {re.escape(rel)}\n<!-- sha256 ([0-9a-f]{{64}}).*?\n```.*?\n(.*?)\n```",
+        m = re.search(rf"### FILE: {re.escape(rel)}\n<!-- sha256 ([0-9a-f]{{64}}).*?\n~~~~.*?\n(.*?)\n~~~~",
                       text, re.S)
         if not m:
             problems.append(f"блок не найден в собранном тексте: {rel}")
