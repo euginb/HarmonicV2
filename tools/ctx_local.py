@@ -150,6 +150,42 @@ PROFILES["fea"] = {
     "spec10_neighbours": 3,
 }
 
+PROFILES["cp139b"] = {
+    "title": "CP-139 шаг 1b: k_m в калькуляторе (κ = 1.0), прогон 4 подтвердил закон m²",
+    "whole": [
+        "egm/ptk_force.py",
+        "egm/ptk.py",
+        "egm/fea.py",
+        "specs/ptk_input.yaml",
+        "tools/fea_inp.py",
+        "tools/fea_parse.py",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/АНАЛИЗ-прогон4.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/job.inp",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/job.inp",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/result.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/result.yaml",
+    ],
+    "edit": ["egm/ptk_force.py", "egm/ptk.py", "egm/fea.py"],
+    "new": [],
+    "runs": [],
+    "decks": [],
+    "optional": [],
+    "decisions": ["Д-155", "Д-162", "Д-168", "Д-169", "Д-170"],
+    "oq": [],
+    "cp_prefix": ["CP-136", "CP-138", "CP-139", "CP-140"],
+    "stock_keys": [],
+    "product_parts": [],
+    "config_ids": [],
+    "main_id": "PTK-032-R7X20-22M6P2-6E6851",
+    "spec10_neighbours": 0,
+    "absent": [
+        "`fea/.../job.dat`, `job.frd` — не в git (воспроизводимы, sha256 в `RUNS.md`); "
+        "числа разбора — в `result.yaml` и `АНАЛИЗ-прогон4.md`.",
+    ],
+}
+
 PROFILES["cp139"] = {
     "title": "CP-139: патч 1a (k_m, сверка по сечению), повторный разбор S7, прогон S8",
     "whole": [
