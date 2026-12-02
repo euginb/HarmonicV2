@@ -315,9 +315,13 @@ def compare(rec, header, inp=None):
         if not got:
             out[idx] = {"skipped": "нет гармоники m=2"}
             continue
-        rec_i = {"a2": {"ref": refs[idx]["a2"], "got": got["a"],
-                        "ratio": got["a"] / refs[idx]["a2"] if refs[idx]["a2"] else None},
-                 "b2": got["b"]}
+        # ось нагрузки задаёт фазу (45° -> sin 2t), поэтому сверяется модуль
+        # компоненты m=2; a2 и b2 печатаются оба — ловится ошибка знака
+        mag = math.hypot(got["a"], got["b"])
+        rec_i = {"a2": {"ref": refs[idx]["a2"], "got": mag,
+                        "ratio": mag / refs[idx]["a2"] if refs[idx]["a2"] else None},
+                 "a2_comp": got["a"], "b2_comp": got["b"],
+                 "sign": "+" if (got["a"] if abs(got["a"]) > abs(got["b"]) else got["b"]) >= 0 else "-"}
         if "dD" in refs[idx] and inp:
             cl = inp_steps[idx - 1]["cloads"] if idx - 1 < len(inp_steps) else []
             ids = []
