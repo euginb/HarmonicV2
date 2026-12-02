@@ -354,6 +354,7 @@ def build_k(load, variant="free"):
                               "b_sect": b_s, "E_sect": E_s, "k_sect": k_s, "I_sect": I_s,
                               "rows": rows, "j": case["j"], "tags": case.get("tags") or [],
                               "w1": load["formula"]["w1"], "M1": load["formula"].get("M1"),
+                              "w1_thin": load["formula"].get("w1_thin"),
                               "w_ring": load["formula"]["W"], "two_point_expect": two,
                               "m2_radial_expect": m2r, "m2_tangent_expect": m2t,
                               "kappa": KAPPA, "nu_sect": 0.0, "alpha": t * t / (12 * Rc * Rc)},
@@ -672,11 +673,13 @@ def check(deck, text=None):
         w1 = dft_w1(p, m)
         if w1 is None:
             err.append("K: DFT не сошёлся")
-        elif m.get("case") == "K-pack":
-            pass          # formula.w1 в пакетном load.yaml — от free-записи (Q11): не эталон
-        elif abs(w1 / m["w1"] - 1) > 0.03:
-            err.append(f"K: DFT прогиба {w1:.4e} против formula.w1 {m['w1']:.4e} "
-                       f"({100 * (w1 / m['w1'] - 1):+.1f} %) — нагрузка .inp не та")
+        elif m.get("case") == "K-pack" and m.get("w1_thin") is None:
+            pass          # load.yaml до 1b — пере-экспорт --mode pack (Q27, Д-171)
+        else:
+            ref = m.get("w1_thin") or m["w1"]          # dft_w1 — тонкая теория: сверка с w1_thin
+            if abs(w1 / ref - 1) > 0.03:
+                err.append(f"K: DFT прогиба {w1:.4e} против formula.w1_thin {ref:.4e} "
+                           f"({100 * (w1 / ref - 1):+.1f} %) — нагрузка .inp не та")
         ex = m.get("expect") or {}
         miss = ({"w1", "maxw", "two_point", "m2_radial", "m2_tangent"}
                 | {f"m{mm}_radial" for mm in M_EXTRA}) - set(ex)
@@ -891,8 +894,8 @@ def self_test():
     assert not check(d), check(d)
     r = build_v_ring()
     assert not check(r), check(r)
-    assert abs(k_thick(2, 15.05, 93.975) - 1.0183808) < 1e-6          # Д-169, 6E6851
-    assert abs(k_thick(4, 15.05, 93.975) - 1.0799350) < 1e-6
+    assert abs(k_thick(2, 15.05, 93.975) - 1.0149611) < 1e-6          # Д-169/Д-171: κ = 1, 6E6851
+    assert abs(k_thick(4, 15.05, 93.975) - 1.0662564) < 1e-6
     cids = sorted(p.parent.parent.name for p in FEA.glob("*/M_ov-1/load.yaml"))
     if cids:
         k = build("K-free", cids[0])

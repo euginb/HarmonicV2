@@ -100,6 +100,7 @@ class PtkLimits:
     ring_ov_mode: str = "free"    # CP-130 (Д-140): овализация венца .01 — free | pack | off
     ring_k_w: float = 0.05        # CP-130: допустимый прогиб венца / a_ω (OQ-51, оценка до МКЭ)
     ring_harm: int = 12           # CP-130: гармоник ряда Фурье кольца (m = 2…ring_harm)
+    ring_kappa: float = 1.0       # CP-139 1b (Д-171): сдвиг толстого кольца, k_m; 0 — тонкая теория
     ring_grade: str = ""          # CP-130: марка венца (σ₋₁ ядра из materials.yaml); "" — ниже
     ring_sigma_m1: float = 509.0  # CP-130: σ₋₁ венца, МПа, при пустом ring_grade (40Х)
     ring_K: float = 2.0           # CP-130: концентрация (отверстия у нейтрали, зубья) — сверить
@@ -828,9 +829,13 @@ def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow):
     I = b·t³/12. Отклик нагрузки — ptk_force.ring_unit. На 1 Н·м: w1 = R_c³·W/(E·I); изгиб
     Mb1 = R_c·(Mb + 2π·F/(12·n)) — гармоники до ring_harm и местный изгиб между телами F·s/12;
     σ1 = Mb1/(b·t²/6) + N/(b·t). M_w = ring_k_w·a_ω/w1 (жёсткость), M_s = [σ]/σ1 (прочность),
-    M_ov = min. k_ov = w1·E·I/(P·R_c³) — эквивалент rim_k_ov (OQ-48). w_k, s_k — на 1 кН·м."""
-    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, lim.ring_ov_mode, lim.ring_harm)
+    M_ov = min. k_ov = w1·E·I/(P·R_c³) — эквивалент rim_k_ov (OQ-48). w_k, s_k — на 1 кН·м.
+    CP-139 1b (Д-171): W — с поправкой толстого кольца k_m (ring_kappa, ν = limits.nu); M_s не
+    меняется. k2 — множитель гармоники m = 2 (справка)."""
     t, Rc = (d_out - d_root) / 2, (d_root + d_out) / 4
+    al, ks = ptk_force.ring_thick(t, Rc, lim)
+    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, lim.ring_ov_mode, lim.ring_harm,
+                             al, ks)
     I, A, Ws = b * t ** 3 / 12, b * t, b * t ** 2 / 6
     ok = t > 0 and b > 0
     w1 = Rc ** 3 * u1["W"] / (lim.E_mod * I) if ok else math.inf
@@ -845,7 +850,8 @@ def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow):
             "s_k": round(1000 * s1, 2) if ok else 0.0, "w_allow": round(allow, 4),
             "sig_allow": round(sig_allow, 1), "M_w": fl(Mw), "M_s": fl(Ms), "M_ov": fl(M_ov),
             "by": by, "P1": round(u1["P"], 4),
-            "k_ov": round(w1 * lim.E_mod * I / (u1["P"] * Rc ** 3), 5) if ok and u1["P"] else 0.0}
+            "k_ov": round(w1 * lim.E_mod * I / (u1["P"] * Rc ** 3), 5) if ok and u1["P"] else 0.0,
+            "kappa": float(lim.ring_kappa), "k2": round(ptk_force.k_thick(2, al, ks), 5)}
 
 
 def ring_fit(n, z, a, R, d_root, d_out, b, lim, sig_allow, target):
@@ -1571,6 +1577,13 @@ def self_test():
     assert ring_ov(32, 33, 1.4, 82.55, 174.9, 203.0, 20.0, lim, sa)["M_w"] > o["M_w"]
     op = ring_ov(32, 33, 1.4, 82.55, 174.9, 202.0, 20.0, replace(lim, ring_ov_mode="pack"), sa)
     assert op["M_w"] > 50 * o["M_w"] and op["M_ov"] > 10 * o["M_ov"], (op, o)   # m = 2 гасится
+    # CP-139 1b (Д-171): k_m снижает M_w (free ≈ −2 %, pack ≈ −7…−11 %), M_s не трогает
+    o0 = ring_ov(32, 33, 1.4, 82.55, 174.9, 202.0, 20.0, replace(lim, ring_kappa=0.0), sa)
+    assert 1.012 < o0["M_w"] / o["M_w"] < 1.03 and o0["M_s"] == o["M_s"], (o0, o)
+    assert o0["k2"] == 1.0 and 1.012 < o["k2"] < 1.02, (o0["k2"], o["k2"])
+    op0 = ring_ov(32, 33, 1.4, 82.55, 174.9, 202.0, 20.0,
+                  replace(lim, ring_ov_mode="pack", ring_kappa=0.0), sa)
+    assert 1.04 < op0["M_w"] / op["M_w"] < 1.13 and op0["M_s"] == op["M_s"], (op0, op)
     r0 = c(19)                                            # положительный: M_ov в строке, M ≤ M_ov
     assert r0.ring_ov and r0.M_ov > 0 and r0.M <= r0.M_ov + 0.1, r0.ring_ov
     assert r0.ring_ov["ring_up"] == 0 and "ring_up" not in r0.geom

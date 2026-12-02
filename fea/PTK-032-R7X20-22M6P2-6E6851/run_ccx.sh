@@ -3,7 +3,7 @@
 #
 # Дека `job.inp` лежит в рабочем каталоге постановки, прогон идёт ТАМ ЖЕ:
 #   ccx -i job  ->  job.dat / job.frd / job.out рядом с job.inp
-# Разбор: result.yaml в том же каталоге. Номер прогона — в шапке деки `** run: N`.
+# Разбор: check.yaml в том же каталоге. Номер прогона — в шапке деки `** run: N`.
 #
 #   ./run_ccx.sh                 # все подкаталоги с job.inp
 #   ./run_ccx.sh --cases K-free  # только совпадающие по имени
@@ -91,11 +91,11 @@ for dir in "${DIRS[@]}"; do
   if [ "$PARSE" = 1 ]; then
     if [ -s "$dir/job.frd" ]; then
       "$PY" "$ROOT/tools/fea_parse.py" --inp "$deck" --dat "$dir/job.dat" --frd "$dir/job.frd" \
-            -o "$dir/result.yaml" > "$dir/parse.log" 2>&1
+            -o "$dir/check.yaml" > "$dir/parse.log" 2>&1
     else
       echo "  [!] job.frd нет (нужен *NODE FILE) — разбор по краю, вердикт не засчитается"
       "$PY" "$ROOT/tools/fea_parse.py" --inp "$deck" --dat "$dir/job.dat" \
-            -o "$dir/result.yaml" > "$dir/parse.log" 2>&1
+            -o "$dir/check.yaml" > "$dir/parse.log" 2>&1
     fi
     if [ $? -eq 0 ]; then
       okc=$(grep -c 'basis=section ok=True' "$dir/parse.log" 2>/dev/null || echo 0)

@@ -369,6 +369,9 @@ R/t ≈ 31, овал развивается лишь на части ширин�
          `egm/ptk_force.py`, `egm/ptk.py`, `egm/fea.py`, `specs/ptk_input.yaml` целиком.
          Меняет M_w (free ≈ −2 %, pack ≈ −8…10 %), у пограничных исполнений возможна смена ID.
       5. Q13, затем `mono` (CP-136).
+      Статус rev17.1: п. 1–4 выполнены. 1b — патч модели наложен (`k_m` в `ring_unit`, κ = 1.0),
+      M_w free −1.7 %, pack −6.9 %; ID сменились у 87 записей `ptk_configs`. Разбор деки пишется
+      в `check.yaml` (не `result.yaml`: это запись реестра Д-155).
 
 Статус rev17.0: патч 1a наложен (`tools/fea_inp.py`, `tools/fea_parse.py`), деки пересобраны
 (6 шагов), `--self-test`/`--check` — OK; контексты и запросы к модели — только в чат, в репозиторий
@@ -393,8 +396,8 @@ free — шаги 1–4 `ok`, ratio 0.9970; pack — шаги 1–4 `ok`, шаг
        рядом с `job.inp`. Копирования деки в каталог прогона нет.
 16a.3. В корне исполнения — `run_ccx.sh`: обходит все подкаталоги с `job.inp`, гоняет ccx,
        проверяет `Job finished`, `*ERROR`, непустые `.dat`/`.frd`, затем разбирает
-       `fea_parse --inp job.inp --dat job.dat --frd job.frd -o result.yaml` в том же каталоге.
-16a.4. Коммитятся: `job.inp`, `result.yaml`, `job.out`, `RUNS.md` (журнал: номер прогона, дата,
+       `fea_parse --inp job.inp --dat job.dat --frd job.frd -o check.yaml` в том же каталоге (имя `check.yaml`, а не `result.yaml`: `result.yaml` — запись реестра Д-155 с полями run/kind/key/C, её пишет калибровка; диагностический разбор деки в реестр не входит).
+16a.4. Коммитятся: `job.inp`, `check.yaml`, `job.out`, `RUNS.md` (журнал: номер прогона, дата,
        sha256 деки и `.dat`, число `ok`-сверок). `.dat`/`.frd`/`.sta`/`.cvg`/`.12d` — в `.gitignore`:
        воспроизводимы, sha256 в журнале.
 16a.5. Номер прогона — комментарий в шапке `.inp`: `** run: N`. Генератор `tools/fea_inp.py`

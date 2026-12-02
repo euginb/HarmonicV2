@@ -107,6 +107,24 @@ def _ring_tab(n_harm):
     return _RING[key]
 
 
+def k_thick(m, alpha, ks):
+    """CP-139 1b (Д-169, Д-171): поправка толстого кольца к податливости гармоники m ≥ 2:
+    k_m = 1 − α + ks·m²·α, α = t²/(12·R_c²), ks = κ·E/G = κ·2(1 + ν). Растяжение, связь M·N
+    кривого бруса и сдвиг; множитель один для радиальной и касательной нагрузки (прогон 4:
+    m = 2, 4, 6 — κ = 1.0 при ν = 0). Меняет прогиб, не момент. α = ks = 0 — тонкая теория."""
+    return 1.0 - alpha + ks * m * m * alpha
+
+
+def ring_thick(t, Rc, lim, nu=None):
+    """CP-139 1b (Д-171): (α, ks) для ring_unit. κ — limits.ring_kappa, ν — limits.nu
+    (сталь 0.3); nu задаёт ν явно (K-дека — ν = 0). κ = 0 или нет параметра — (0, 0)."""
+    kap = float(getattr(lim, "ring_kappa", 0.0) or 0.0)
+    if kap <= 0 or t <= 0 or Rc <= 0:
+        return 0.0, 0.0
+    v = float(getattr(lim, "nu", 0.3) if nu is None else nu)
+    return t * t / (12.0 * Rc * Rc), kap * 2.0 * (1.0 + v)
+
+
 def ring_loads(n, z, a, R, rows, j):
     """CP-139 (Д-155): силы тел ряда на венец в положении генератора j из K_PHASE — общий
     расчёт ring_unit и экспорта нагрузки МКЭ (egm/fea.py), чтобы K-прогон проверял ту же задачу.
@@ -126,7 +144,7 @@ def ring_loads(n, z, a, R, rows, j):
     return 1000.0 / (rows * mom), loads
 
 
-def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12):
+def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0, ks=0.0):
     """CP-130 (Д-140): отклик венца .01 на 1 Н·м выходного момента пакета (без сечения).
 
     Силы тел как в torque(): R_i = R_max·sin φ_i при 0 < φ_i < π, R_max = 1000/(rows·mom),
@@ -139,11 +157,15 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12):
     m = 0 — растяжение N = ΣF_r/(2π), m = 1 — сдвиг кольца (несёт опора).
     -> {W, Mb, F, N, P}, Н: max|Σ/(m²−1)²|/π, max|Σ/(m²−1)|/π, наибольшая F_r, N, равнодействующая
     ряда; худшее из K_PHASE положений. mode = pack — силы всех рядов (фазы phases) на кольце
-    жёсткостью rows·E·I: гармоники, не кратные числу рядов, гасятся (Д-144, оценка, OQ-51)."""
-    key = (n, z, round(a, 6), round(R, 6), rows, tuple(float(p) for p in phases), mode, n_harm)
+    жёсткостью rows·E·I: гармоники, не кратные числу рядов, гасятся (Д-144, оценка, OQ-51).
+    CP-139 1b (Д-171): alpha, ks — толстое кольцо, в W каждая гармоника × k_thick(m, alpha, ks);
+    Mb, F, N, P не зависят (статически определимы). alpha = ks = 0 — как до 1b."""
+    key = (n, z, round(a, 6), round(R, 6), rows, tuple(float(p) for p in phases), mode, n_harm,
+           round(alpha, 10), round(ks, 6))
     if key in _RING:
         return _RING[key]
     tab = _ring_tab(n_harm)
+    km = [k_thick(m, alpha, ks) for m in range(n_harm + 1)]
     sets = [math.radians(float(p)) for p in phases] if mode == "pack" else [0.0]
     out = {"W": 0.0, "Mb": 0.0, "F": 0.0, "N": 0.0, "P": 0.0}
     jw = jm = 0
@@ -164,7 +186,7 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12):
             w = mb = 0.0
             for m in range(2, n_harm + 1):
                 v = C[m] * row[m][0] + S[m] * row[m][1]
-                w += v / (m * m - 1) ** 2
+                w += km[m] * v / (m * m - 1) ** 2
                 mb += v / (m * m - 1)
             W, Mb = max(W, abs(w)), max(Mb, abs(mb))
         div = math.pi * len(sets)
@@ -533,4 +555,15 @@ def self_test():
     # C-4: шарик — b_H > 0 (радиус площадки), контакт по ядру/слою считается
     c6 = sep_check(100.0, sp, kk, 3.0, 3.0, "ball", 4, 62.25, 1.2, lim2)
     assert c6["b_H"] > 0 and c6["z_tau"] > 0, c6
+    # CP-139 1b (Д-171): k_m — прогон 4: k4 = 1.0665 при ν = 0, κ = 1.0 (α = 2.1373e-3)
+    assert abs(k_thick(4, 2.1373e-3, 2.0) - 1.0663) < 1e-4
+    assert k_thick(6, 0.0, 0.0) == 1.0
+    u0 = ring_unit(32, 33, 1.4, 82.55, 4)
+    u1 = ring_unit(32, 33, 1.4, 82.55, 4, alpha=2.1373e-3, ks=2.6)
+    assert u1["Mb"] == u0["Mb"] and u1["F"] == u0["F"] and u1["N"] == u0["N"], (u0, u1)
+    assert 1.015 < u1["W"] / u0["W"] < 1.03, (u0["W"], u1["W"])
+    assert ring_thick(15.05, 93.975, SimpleNamespace(ring_kappa=0.0, nu=0.3)) == (0.0, 0.0)
+    al, ks = ring_thick(15.05, 93.975, SimpleNamespace(ring_kappa=1.0, nu=0.3))
+    assert abs(al - 2.1373e-3) < 1e-7 and abs(ks - 2.6) < 1e-12, (al, ks)
+    assert ring_thick(15.05, 93.975, SimpleNamespace(ring_kappa=1.0, nu=0.3), nu=0.0)[1] == 2.0
     return True
