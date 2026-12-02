@@ -1,0 +1,431 @@
+case: "K-pack"
+steps:
+  - index: 1
+    t: 1
+    name: "load"
+    w_abs_max: 9.02431e-06
+    w_rad:
+      min: -3.74921e-07
+      max: 8.42201e-06
+      dD: 8.79693e-06
+      at_max: 97
+      theta_max_deg: 135
+    harm:
+      a0: 3.55478e-06
+      1:
+        a: -2.93173e-06
+        b: 2.93172e-06
+        amp: 4.14608e-06
+        phase_deg: 135
+      2:
+        a: -9.22264e-12
+        b: 4.5298e-12
+        amp: 1.0275e-11
+        phase_deg: 153.842
+      3:
+        a: -1.86784e-12
+        b: 3.05865e-14
+        amp: 1.86809e-12
+        phase_deg: 179.062
+      4:
+        a: -6.52856e-07
+        b: 1.02206e-12
+        amp: 6.52856e-07
+        phase_deg: 180
+      5:
+        a: -1.87072e-13
+        b: -1.67344e-14
+        amp: 1.87819e-13
+        phase_deg: -174.888
+      6:
+        a: -1.38258e-13
+        b: 3.71265e-14
+        amp: 1.43156e-13
+        phase_deg: 164.969
+      7:
+        a: -6.15791e-14
+        b: -5.1193e-15
+        amp: 6.17915e-14
+        phase_deg: -175.248
+      8:
+        a: -2.32712e-08
+        b: 2.80778e-13
+        amp: 2.32712e-08
+        phase_deg: 179.999
+      9:
+        a: -2.62859e-14
+        b: -2.8243e-14
+        amp: 3.85826e-14
+        phase_deg: -132.944
+      10:
+        a: -5.52283e-14
+        b: -7.76245e-15
+        amp: 5.57712e-14
+        phase_deg: -171.999
+      11:
+        a: -2.27201e-14
+        b: -1.29116e-14
+        amp: 2.61325e-14
+        phase_deg: -150.391
+      12:
+        a: -4.95062e-09
+        b: 1.81008e-13
+        amp: 4.95062e-09
+        phase_deg: 179.998
+    applied:
+      sum_abs_F: 53.2614
+      sum_Mz: 0.000136292
+      n_loads: 512
+    reaction:
+      max_abs_RF: 1.04537
+      sum_Mz: -2.47235e-05
+      leak: 0.0196272
+      verdict: "returned"
+      n_nodes: 256
+      mom_balance: 0.000111569
+      mom_tol: 5.00524e-05
+      mom_ok: false
+    total_force:
+      - 0.351701
+      - 1.04334
+      - -3.68867e-14
+  - index: 2
+    t: 2
+    name: "two-point"
+    w_abs_max: 2.79694e-05
+    w_rad:
+      min: -2.19459e-05
+      max: 2.32157e-05
+      dD: 4.51616e-05
+      at_max: 165
+      theta_max_deg: -129.375
+    harm:
+      a0: 2.5096e-07
+      1:
+        a: 3.42351e-07
+        b: -1.28068e-05
+        amp: 1.28114e-05
+        phase_deg: -88.4687
+      2:
+        a: 1.7477e-14
+        b: 1.27021e-05
+        amp: 1.27021e-05
+        phase_deg: 90
+      3:
+        a: -5.42602e-14
+        b: -2.98209e-14
+        amp: 6.19149e-14
+        phase_deg: -151.207
+      4:
+        a: -6.56278e-07
+        b: 2.22801e-13
+        amp: 6.56278e-07
+        phase_deg: 180
+      5:
+        a: 4.33098e-14
+        b: -2.01468e-13
+        amp: 2.06071e-13
+        phase_deg: -77.8677
+      6:
+        a: -3.68121e-14
+        b: -1.82337e-07
+        amp: 1.82337e-07
+        phase_deg: -90
+      7:
+        a: -8.96613e-14
+        b: 1.5316e-13
+        amp: 1.77475e-13
+        phase_deg: 120.345
+      8:
+        a: 8.38479e-08
+        b: 4.61877e-14
+        amp: 8.38479e-08
+        phase_deg: 3.15614e-05
+      9:
+        a: 1.2291e-13
+        b: -1.61574e-13
+        amp: 2.03009e-13
+        phase_deg: -52.7396
+      10:
+        a: -2.04423e-13
+        b: 4.7811e-08
+        amp: 4.7811e-08
+        phase_deg: 90.0002
+      11:
+        a: -1.44904e-14
+        b: 1.56952e-13
+        amp: 1.5762e-13
+        phase_deg: 95.2748
+      12:
+        a: -3.07053e-08
+        b: -1.28828e-13
+        amp: 3.07053e-08
+        phase_deg: -180
+    applied:
+      sum_abs_F: 2.82843
+      sum_Mz: 0
+      n_loads: 4
+    reaction:
+      max_abs_RF: 1.04187e-11
+      sum_Mz: -2.98651e-10
+      leak: 3.68355e-12
+      verdict: "ok"
+      n_nodes: 2
+      mom_balance: -2.98651e-10
+      mom_tol: 2.65802e-06
+      mom_ok: true
+    total_force:
+      - 3.52761e-12
+      - -7.29322e-12
+      - 9.75972e-15
+  - index: 3
+    t: 3
+    name: "m2-radial"
+    w_abs_max: 5.85474e-05
+    w_rad:
+      min: -4.18952e-05
+      max: 4.18952e-05
+      dD: 8.37904e-05
+      at_max: 121
+      theta_max_deg: 168.75
+    harm:
+      a0: -4.09032e-19
+      1:
+        a: -1.99524e-05
+        b: 1.99524e-05
+        amp: 2.8217e-05
+        phase_deg: 135
+      2:
+        a: 1.99522e-05
+        b: 5.0557e-21
+        amp: 1.99522e-05
+        phase_deg: 1.45182e-14
+      3:
+        a: 7.53414e-14
+        b: 7.53422e-14
+        amp: 1.06549e-13
+        phase_deg: 45.0003
+      4:
+        a: -8.243e-19
+        b: -7.6627e-14
+        amp: 7.6627e-14
+        phase_deg: -90.0006
+      5:
+        a: -1.33484e-13
+        b: 1.33483e-13
+        amp: 1.88774e-13
+        phase_deg: 135
+      6:
+        a: 6.632e-13
+        b: -3.55288e-22
+        amp: 6.632e-13
+        phase_deg: -3.06944e-08
+      7:
+        a: 2.28495e-14
+        b: 2.28503e-14
+        amp: 3.23146e-14
+        phase_deg: 45.001
+      8:
+        a: -8.23528e-19
+        b: -2.5582e-13
+        amp: 2.5582e-13
+        phase_deg: -90.0002
+      9:
+        a: 4.33767e-14
+        b: -4.33776e-14
+        amp: 6.13446e-14
+        phase_deg: -45.0005
+      10:
+        a: 3.00599e-13
+        b: 5.92694e-22
+        amp: 3.00599e-13
+        phase_deg: 1.12971e-07
+      11:
+        a: -5.00365e-13
+        b: -5.00364e-13
+        amp: 7.07622e-13
+        phase_deg: -135
+      12:
+        a: -8.22514e-19
+        b: 4.53988e-13
+        amp: 4.53988e-13
+        phase_deg: 90.0001
+    applied:
+      sum_abs_F: 4.87427
+      sum_Mz: -4.16334e-17
+      n_loads: 500
+    reaction:
+      max_abs_RF: 0.0245437
+      sum_Mz: 8.22857e-10
+      leak: 0.00503536
+      verdict: "returned"
+      n_nodes: 2
+      mom_balance: 8.22857e-10
+      mom_tol: 4.5806e-06
+      mom_ok: true
+    total_force:
+      - 0.0245437
+      - -0.0245437
+      - -6.07463e-14
+  - index: 4
+    t: 4
+    name: "m2-tangent"
+    w_abs_max: 2.89536e-05
+    w_rad:
+      min: -2.06315e-05
+      max: 2.06315e-05
+      dD: 4.1263e-05
+      at_max: 121
+      theta_max_deg: 168.75
+    harm:
+      a0: 2.03183e-19
+      1:
+        a: 9.82568e-06
+        b: -9.82568e-06
+        amp: 1.38956e-05
+        phase_deg: -45
+      2:
+        a: -9.82569e-06
+        b: -1.13056e-21
+        amp: 9.82569e-06
+        phase_deg: -180
+      3:
+        a: 3.67868e-13
+        b: 3.67867e-13
+        amp: 5.20243e-13
+        phase_deg: 45
+      4:
+        a: 4.08056e-19
+        b: -2.85662e-13
+        amp: 2.85662e-13
+        phase_deg: -89.9999
+      5:
+        a: 1.42761e-13
+        b: -1.4276e-13
+        amp: 2.01894e-13
+        phase_deg: -44.9999
+      6:
+        a: -3.97655e-13
+        b: -2.42054e-22
+        amp: 3.97655e-13
+        phase_deg: -180
+      7:
+        a: -9.79806e-14
+        b: -9.7981e-14
+        amp: 1.38566e-13
+        phase_deg: -135
+      8:
+        a: 4.10565e-19
+        b: -4.15063e-14
+        amp: 4.15063e-14
+        phase_deg: -89.9994
+      9:
+        a: -4.42028e-13
+        b: 4.42028e-13
+        amp: 6.25122e-13
+        phase_deg: 135
+      10:
+        a: 5.45004e-13
+        b: -2.98433e-23
+        amp: 5.45004e-13
+        phase_deg: -3.1374e-09
+      11:
+        a: 9.78384e-14
+        b: 9.7838e-14
+        amp: 1.38364e-13
+        phase_deg: 44.9999
+      12:
+        a: 4.10002e-19
+        b: -4.33127e-13
+        amp: 4.33127e-13
+        phase_deg: -89.9999
+    applied:
+      sum_abs_F: 5.33253
+      sum_Mz: 4.69208e-14
+      n_loads: 504
+    reaction:
+      max_abs_RF: 8.3169e-12
+      sum_Mz: -4.0183e-10
+      leak: 1.55965e-12
+      verdict: "ok"
+      n_nodes: 2
+      mom_balance: -4.01783e-10
+      mom_tol: 5.01125e-06
+      mom_ok: true
+    total_force:
+      - 9.98016e-13
+      - -7.28579e-12
+      - 3.01632e-14
+header:
+  E: 210000
+  E_sect: 223254
+  I: 22725.6
+  I_sect: 21376.4
+  M1: 4.29867
+  N: 256
+  Rc: 93.975
+  b_sect: 75.25
+  case: "K-pack"
+  config: "PTK-032-R7X20-22M6P2-6E6851"
+  expect:
+    M1:
+      kind: "harm"
+      value: 4.29867
+    m2_radial:
+      kind: "harm"
+      value: 1.93223e-05
+    m2_tangent:
+      kind: "harm"
+      value: -9.66117e-06
+    maxw:
+      kind: "point"
+      value: 4.98088e-07
+    two_point:
+      kind: "dD"
+      value: 2.58727e-05
+    w1:
+      kind: "harm"
+      value: 4.98088e-07
+  h: 15.05
+  j: 0
+  k_sect: 1.06312
+  m2_radial_expect: 1.93223e-05
+  m2_tangent_expect: -9.66117e-06
+  n_el: 128
+  rows: 4
+  tags:
+    - "j_W"
+    - "j_M"
+  two_point_expect: 2.58727e-05
+  w1: 4.98088e-07
+  w_ring: 0.000716055
+  width: 80
+compare:
+  2:
+    a2:
+      ref: 1.2301e-05
+      got: 1.27021e-05
+      ratio: 1.03261
+    a2_comp: 1.7477e-14
+    b2_comp: 1.27021e-05
+    sign: "+"
+    dD:
+      ref: 2.58727e-05
+      got: 2.81948e-05
+      ratio: 1.08975
+      nodes:
+        - 33
+        - 161
+    ok: false
+  3:
+    skipped: "returned"
+    leak: 0.00503536
+  4:
+    a2:
+      ref: -9.66112e-06
+      got: 9.82569e-06
+      ratio: -1.01703
+    a2_comp: -9.82569e-06
+    b2_comp: -1.13056e-21
+    sign: "-"
+    ok: false
