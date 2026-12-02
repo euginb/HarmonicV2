@@ -135,7 +135,7 @@ PROFILES["fea"] = {
         "specs/SPEC-04_ARCHITECTURE.md",
         "specs/CODE_PLAN-CP-136_CP-140.md",   # ВРЕМЕННО: распределение ролей, удалить по циклу
     ],
-    "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],          # файл к правке — всегда целиком (INS-91B §3.4)
+    "edit": ["tools/fea_inp.py", "tools/fea_parse.py", "tools/s7_extra.py"],          # файл к правке — всегда целиком (INS-91B §3.4)
     "optional": [
         "tools/fea_parse.py",
         "fea/registry.yaml",
@@ -151,7 +151,7 @@ PROFILES["fea"] = {
 }
 
 PROFILES["cp139"] = {
-    "title": "CP-139 шаг 1d — разбор .dat (fea_parse) и проверка равновесия в fea_inp.check()",
+    "title": "CP-139: разбор S7 (прогон 2), профиль по ширине, compare() v3 — сверка с моделью",
     "whole": [
         "tools/fea_inp.py",      # файл к правке
         "tools/fea_parse.py",    # файл к правке (1d-1/1d-2)
@@ -163,6 +163,12 @@ PROFILES["cp139"] = {
         "fea/registry.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1/load.yaml",
         "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/load.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/АНАЛИЗ-S7.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/ДОП-разбор-S7.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-free/result.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/S7/out/M_ov-1-K-pack/result.yaml",
+        "specs/ЗАПРОС-rev17.0-итоги-S7.md",
+        "tools/s7_extra.py",
     ],
     "edit": ["tools/fea_inp.py", "tools/fea_parse.py"],
     "new": [],
