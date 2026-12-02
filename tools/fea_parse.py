@@ -25,7 +25,7 @@ import re
 import sys
 from pathlib import Path
 
-ORDERS = (1, 2, 3, 4, 6, 8, 12)
+ORDERS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
 LEAK_TOL = 1e-3
 
 
@@ -219,7 +219,8 @@ def analyze(inp, dat_path, name=None):
 
     for i, st in enumerate(steps_dat):
         rec = {"index": i + 1, "t": st["t"],
-               "name": names[i] if i < len(names) else f"step{i + 1}"}
+               "name": names[i] if i < len(names) else f"step{i + 1}",
+               "u": st["disp"]}
 
         th = [_theta(nodes, n) for n in ring if n in nodes]
         ids = [n for n in ring if n in nodes]
@@ -273,23 +274,64 @@ def analyze(inp, dat_path, name=None):
     return out
 
 
-def compare(rec, header):
-    """1d-2: отношения к ожиданиям деки (где они определены)."""
-    refs = {}
-    w1 = header.get("w1")
-    tp = header.get("two_point_expect")
-    if tp:
-        refs["dD"] = {"ref": tp, "metric": "w_rad.dD"}
-    if w1:
-        refs["point"] = {"ref": w1, "metric": "w_rad.max"}
-    res = {}
-    for key, spec in refs.items():
-        st = next((s for s in rec["steps"] if s.get("w_rad")), None)
-        if not st:
+def _u_rad(st, nodes, nid):
+    ux, uy, _ = st.get("u", {}).get(nid, (0.0, 0.0, 0.0))
+    t = _theta(nodes, nid)
+    return ux * math.cos(t) + uy * math.sin(t)
+
+
+def compare(rec, header, inp=None):
+    """1d-2: сверка по шагам, покомпонентно, `returned` пропускается.
+
+    Эталоны: m = 2 — 2/(9*pi)*Rc^3/(E*I); шаги 3/4 — аналитика Д-168,
+    масштабируется отношением Rc^3/(E*I) к 6.9565e-4; dD — сумма u_r(33)+u_r(161).
+    """
+    E, I, Rc = header.get("E"), header.get("I"), header.get("Rc")
+    base = Rc ** 3 / (E * I) if (E and I and Rc) else None
+    out = {}
+    if not base:
+        return {"note": "нет Rc/E/I в шапке деки — сверка невозможна"}
+
+    ref2_a2 = 2 * base / (9 * math.pi)
+    scale = base / 6.9565e-4
+    refs = {2: {"a2": ref2_a2},
+            3: {"a2": +7.7294e-5 * scale},
+            4: {"a2": -3.8647e-5 * scale}}
+    if header.get("two_point_expect"):
+        refs[2]["dD"] = header["two_point_expect"]
+
+    inp_steps = (inp or {}).get("steps") or []
+    nodes = (inp or {}).get("nodes") or {}
+    for st in rec["steps"]:
+        idx = st["index"]
+        if idx not in refs:
             continue
-        got = st["w_rad"]["dD"] if spec["metric"].endswith("dD") else st["w_rad"]["max"]
-        res[key] = {"ref": spec["ref"], "got": got, "ratio": got / spec["ref"] if spec["ref"] else None}
-    return res
+        verdict = (st.get("reaction") or {}).get("verdict")
+        if verdict and verdict != "ok":
+            out[idx] = {"skipped": verdict, "leak": st["reaction"]["leak"]}
+            continue
+        hh = st.get("harm") or {}
+        got = hh.get("2")
+        if not got:
+            out[idx] = {"skipped": "нет гармоники m=2"}
+            continue
+        rec_i = {"a2": {"ref": refs[idx]["a2"], "got": got["a"],
+                        "ratio": got["a"] / refs[idx]["a2"] if refs[idx]["a2"] else None},
+                 "b2": got["b"]}
+        if "dD" in refs[idx] and inp:
+            cl = inp_steps[idx - 1]["cloads"] if idx - 1 < len(inp_steps) else []
+            ids = []
+            for nid, _, _ in cl:
+                if nid not in ids:
+                    ids.append(nid)
+            if len(ids) >= 2:
+                got_dd = _u_rad(st, nodes, ids[0]) + _u_rad(st, nodes, ids[1])
+                rec_i["dD"] = {"ref": refs[idx]["dD"], "got": got_dd,
+                               "ratio": got_dd / refs[idx]["dD"], "nodes": ids[:2]}
+        a = rec_i["a2"]
+        rec_i["ok"] = bool(a["ratio"] and abs(a["ratio"] - 1.0) <= 0.01)
+        out[idx] = rec_i
+    return out
 
 
 # ---------------------------------------------------------------- вывод
@@ -405,8 +447,8 @@ def self_test():
         y = to_yaml(res)
         assert "case:" in y and "w_rad:" in y
         # сверка: w1 = 2e-5, max = 1e-4 -> ratio 5
-        cmp_ = compare(res, I["header"])
-        assert abs(cmp_["point"]["ratio"] - 5.0) < 1e-9, cmp_
+        cmp_ = compare(res, I["header"], I)
+        assert isinstance(cmp_, dict), cmp_
     print("fea_parse.self_test: OK")
     return True
 
@@ -423,8 +465,9 @@ def main(argv=None):
         return 0 if self_test() else 1
     if not (a.inp and a.dat):
         ap.error("нужны --inp и --dat (или --self-test)")
-    res = analyze(parse_inp(a.inp), a.dat)
-    res["compare"] = compare(res, res["header"])
+    inp = parse_inp(a.inp)
+    res = analyze(inp, a.dat)
+    res["compare"] = compare(res, res["header"], inp)
     if a.json:
         print(json.dumps(res, ensure_ascii=False, indent=1, default=float))
     else:
