@@ -866,7 +866,7 @@ def ring_fit(n, z, a, R, d_root, d_out, b, lim, sig_allow, target):
 
 
 def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fill=False,
-         m_req=0.0, mat=None):
+         m_req=0.0, mat=None, ring_cap=None):
     """Расчёт одной конфигурации. rol = {'type','d','l'[, 'a_w', 'wall_min']};
     gen — bearing (тела на наружном кольце подшипника, Д-40) | eccentric (на эксцентрике, Д-42).
     dR — подъём R_Σ над R_Σ min, мм (CP-95): у eccentric/rim — D_г больше на 2·dR,
@@ -953,10 +953,13 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         s_al, s_src = _ring_allow(lim)
         d0 = rg["d_out"]
         fits = not lim.d_out_max or d0 <= lim.d_out_max + 1e-9
-        d1, ro = (ring_fit(n, z, a, R, d_root, d0, rol["l"], lim, s_al, m_req) if fits
+        # CP-142 (Д-173): D венца — не выше нужного: цель min(M_req, M без венца)
+        tgt = m_req if ring_cap is None else min(m_req, ring_cap)
+        d1, ro = (ring_fit(n, z, a, R, d_root, d0, rol["l"], lim, s_al, tgt) if fits
                   else (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al)))
         up = round(d1 - d0, 6)
-        r.ring_ov = {**ro, "sig_src": s_src, "d_out0": d0, "ring_up": up}
+        r.ring_ov = {**ro, "sig_src": s_src, "d_out0": d0, "ring_up": up,
+                     "target": round(tgt, 1)}
         if lim.ring_grade and s_src == "limits":
             r.warnings.append(f"венец .01: у марки {lim.ring_grade} нет σ₋₁ в materials.yaml — "
                               f"[σ] из limits.ring_sigma_m1 (OQ-36, CP-130)")
@@ -1023,6 +1026,14 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.M_row, r.M_body_win = ref["M_row"], ref["M_win"]
             cand.append((r.M_sep, "сепаратор"))
         r.M, r.M_by = min(cand)
+        rest = [c for c in cand if c[1] != "венец (овализация)"]
+        if (ring_cap is None and r.ring_ov and r.ring_ov.get("ring_up", 0) > 1e-9
+                and min(rest)[0] < m_req - 1e-9):        # CP-142 (Д-173): M_req недостижим
+            r2 = calc(u, rid, rol, lim, holes, fast, bears, gen, dR, hb, fill, m_req, mat,
+                      ring_cap=min(rest)[0])             # без венца — D только до M без венца
+            r2.warnings.append(f"венец .01: D подобран под M без венца {min(rest)[0]:g} "
+                               f"< M_req {m_req:g} Н·м (Д-173)")
+            return r2
         r.fea = fea.marks(cand, r.fea)                   # CP-139: метка у каждого предела
         r.calib_rev = fea.registry(lim)["calib_rev"]
         if r.rim:                                        # CP-96: прогиб обода при принятом M, мм
@@ -1598,6 +1609,16 @@ def self_test():
     rn = calc(19, "t", b, replace(lim, ring_k_w=kw, d_out_max=r0.d_out), holes, fast, bears,
               "bearing", 0.0, 0.0, False, 0.8 * r0.M)     # некуда расти — венец ограничивает
     assert rn.d_out == r0.d_out and rn.M_by == "венец (овализация)" and rn.id == r0.id, rn.ring_ov
+    # CP-142 (Д-173): M_req = 2·M недостижим (держит не венец) — D только до M без венца
+    lk = replace(lim, ring_k_w=kw, d_out_max=None)
+    rc = calc(19, "t", b, lk, holes, fast, bears, "bearing", 0.0, 0.0, False, 2.0 * r0.M)
+    ru = calc(19, "t", b, lk, holes, fast, bears, "bearing", 0.0, 0.0, False, 2.0 * r0.M,
+              ring_cap=float("inf"))                    # прежнее правило: цель = M_req
+    assert rc.ring_ov["ring_up"] > 0 and rc.d_out < ru.d_out, (rc.ring_ov, ru.ring_ov)
+    assert abs(rc.M - ru.M) < 0.11 and rc.M_ov >= rc.M - 0.11, (rc.M, ru.M, rc.M_ov)
+    assert rc.ring_ov["target"] < 2.0 * r0.M and rc.id != ru.id
+    assert any("Д-173" in w for w in rc.warnings), rc.warnings
+    assert rt.ring_ov["target"] == round(0.8 * r0.M, 1)  # достижимый M_req — правило прежнее
     return True
 
 
