@@ -281,59 +281,65 @@ def _u_rad(st, nodes, nid):
 
 
 def compare(rec, header, inp=None):
-    """1d-2: сверка по шагам, покомпонентно, `returned` пропускается.
+    """Сверка по шагам: знаковая компонента m=2 и A2 (вместо dD по узлам).
 
-    Эталоны: m = 2 — 2/(9*pi)*Rc^3/(E*I); шаги 3/4 — аналитика Д-168,
-    масштабируется отношением Rc^3/(E*I) к 6.9565e-4; dD — сумма u_r(33)+u_r(161).
+    Ось нагрузки 45° => шаг 2 — синусная компонента (b2), шаги 3/4 — косинусная (a2).
+    `dD` по узлам 33/161 убран: он загрязнён m=1 от двух закреплённых точек;
+    вместо него `dD_m2 = 2*A2` (чисто m=2).
     """
     E, I, Rc = header.get("E"), header.get("I"), header.get("Rc")
     base = Rc ** 3 / (E * I) if (E and I and Rc) else None
-    out = {}
     if not base:
         return {"note": "нет Rc/E/I в шапке деки — сверка невозможна"}
 
     ref2_a2 = 2 * base / (9 * math.pi)
     scale = base / 6.9565e-4
-    refs = {2: {"a2": ref2_a2},
-            3: {"a2": +7.7294e-5 * scale},
-            4: {"a2": -3.8647e-5 * scale}}
+    refs = {2: {"comp": "b", "ref": +ref2_a2, "tol": 0.01},
+            3: {"comp": "a", "ref": +7.7294e-5 * scale, "tol": 0.01},
+            4: {"comp": "a", "ref": -3.8647e-5 * scale, "tol": 0.01}}
     if header.get("two_point_expect"):
         refs[2]["dD"] = header["two_point_expect"]
 
-    inp_steps = (inp or {}).get("steps") or []
-    nodes = (inp or {}).get("nodes") or {}
+    out = {}
     for st in rec["steps"]:
         idx = st["index"]
-        if idx not in refs:
+        r = refs.get(idx)
+        if not r:
             continue
         verdict = (st.get("reaction") or {}).get("verdict")
+        warn = None
         if verdict and verdict != "ok":
-            out[idx] = {"skipped": verdict, "leak": st["reaction"]["leak"]}
-            continue
+            # остаток реакции может быть артефактом набора печати: если *CLOAD
+            # самоуравновешена, шаг не отбрасывается, а помечается
+            cl = ((inp or {}).get("steps") or [])
+            loads = cl[idx - 1]["cloads"] if 0 < idx <= len(cl) else []
+            sa = sum(abs(f) for _, _, f in loads)
+            bal = math.sqrt(sum(sum(f for _, d, f in loads if d == k) ** 2 for k in (1, 2, 3)))
+            if loads and sa > 0 and bal / sa < 1e-6:
+                warn = "print_set"
+            else:
+                out[idx] = {"skipped": verdict, "leak": st["reaction"]["leak"]}
+                continue
         hh = st.get("harm") or {}
-        got = hh.get("2")
-        if not got:
+        got_m = hh.get("2") or hh.get(2)
+        if not got_m:
             out[idx] = {"skipped": "нет гармоники m=2"}
             continue
-        # ось нагрузки задаёт фазу (45° -> sin 2t), поэтому сверяется модуль
-        # компоненты m=2; a2 и b2 печатаются оба — ловится ошибка знака
-        mag = math.hypot(got["a"], got["b"])
-        rec_i = {"a2": {"ref": refs[idx]["a2"], "got": mag,
-                        "ratio": mag / refs[idx]["a2"] if refs[idx]["a2"] else None},
-                 "a2_comp": got["a"], "b2_comp": got["b"],
-                 "sign": "+" if (got["a"] if abs(got["a"]) > abs(got["b"]) else got["b"]) >= 0 else "-"}
-        if "dD" in refs[idx] and inp:
-            cl = inp_steps[idx - 1]["cloads"] if idx - 1 < len(inp_steps) else []
-            ids = []
-            for nid, _, _ in cl:
-                if nid not in ids:
-                    ids.append(nid)
-            if len(ids) >= 2:
-                got_dd = _u_rad(st, nodes, ids[0]) + _u_rad(st, nodes, ids[1])
-                rec_i["dD"] = {"ref": refs[idx]["dD"], "got": got_dd,
-                               "ratio": got_dd / refs[idx]["dD"], "nodes": ids[:2]}
-        a = rec_i["a2"]
-        rec_i["ok"] = bool(a["ratio"] and abs(a["ratio"] - 1.0) <= 0.01)
+        a2, b2 = got_m["a"], got_m["b"]
+        A2 = math.hypot(a2, b2)
+        val = b2 if r["comp"] == "b" else a2
+        ratio = val / r["ref"] if r["ref"] else None
+        rec_i = {"comp": r["comp"], "ref": r["ref"], "got": val, "ratio": ratio,
+                 "A2": A2, "a2_comp": a2, "b2_comp": b2,
+                 "axis_deg": 0.5 * math.degrees(math.atan2(b2, a2)),
+                 "dD_m2": 2 * A2}
+        if "dD" in r:
+            rec_i["dD"] = {"ref": r["dD"], "got": 2 * A2,
+                           "ratio": 2 * A2 / r["dD"], "note": "m=2 filtered (2*A2)"}
+        if warn:
+            rec_i["warn"] = warn
+            rec_i["leak"] = st["reaction"]["leak"]
+        rec_i["ok"] = bool(ratio is not None and abs(ratio - 1.0) <= r["tol"])
         out[idx] = rec_i
     return out
 

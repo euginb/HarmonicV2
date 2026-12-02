@@ -130,6 +130,10 @@ class Deck:
                 kw = f"*NODE PRINT, NSET={nset}"
                 L.append(kw + (", TOTALS=YES" if totals else ""))
                 L.append(qty)
+            # K-деки: результаты по всем узлам модели в .frd (для профилей по ширине)
+            if self.meta.get("two_point_expect") is not None:
+                L.append("*NODE FILE")
+                L.append("U")
             L.append("*END STEP")
         return "\n".join(L) + "\n"
 
