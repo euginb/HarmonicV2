@@ -150,9 +150,63 @@ PROFILES["fea"] = {
     "spec10_neighbours": 3,
 }
 
-PROFILES["cp139b"] = {
-    "title": "CP-139 шаг 1b: k_m в калькуляторе (κ = 1.0), прогон 4 подтвердил закон m²",
+PROFILES["cp142"] = {
+    "title": "rev17.2 + CP-142: цель подбора D венца, приёмка сети, таблица 57 записей",
     "whole": [
+        "egm/ptk.py",
+        "egm/ptk_force.py",
+        "egm/fea.py",
+        "egm/ptk_doc.py",
+        "egm/ptk_parts.py",
+        "specs/ptk_input.yaml",
+        "specs/CODE_PLAN-CP-136_CP-140.md",
+        "specs/CODE_PLAN.md",
+        "tools/fea_inp.py",
+        "tools/fea_parse.py",
+        "docs/Приёмка-ID-rev17.1.md",
+        "docs/МКЭ/МКЭ-в-ПТК-порядок-работы.md",
+        "docs/МКЭ/Сверка-МКЭ-с-балочной-теорией.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/run_ccx.sh",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/RUNS.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/АНАЛИЗ-прогон4.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/check.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/check.yaml",
+    ],
+    "edit": ["egm/ptk.py", "egm/ptk_force.py", "egm/fea.py"],
+    "new": [],
+    "runs": [],
+    "decks": [],
+    "optional": [],
+    "decisions": ["Д-127", "Д-140", "Д-141", "Д-142", "Д-143", "Д-144", "Д-145", "Д-146", "Д-147",
+                  "Д-148", "Д-149", "Д-150", "Д-151", "Д-152", "Д-153", "Д-154", "Д-155",
+                  "Д-169", "Д-170", "Д-171", "Д-172", "Д-173"],
+    "oq": ["OQ-51", "OQ-58", "OQ-63"],
+    "cp_prefix": ["CP-136", "CP-139", "CP-142"],
+    "stock_keys": [],
+    "product_parts": [],
+    "config_ids": [],
+    "main_id": "PTK-032-R7X20-22M6P2-6E6851",
+    "spec10_neighbours": 0,
+    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md", "## 13. Правки rev16.6"]],
+    "absent": [
+        "`egm/cad/ptk_ring.py` в репозитории НЕТ (в `egm/cad/` — ptk_collar, ptk_cover, ptk_ecc, ptk_hub, "
+        "model, assy). Геометрия венца — в `egm/cad/model.py`; если нужна отдельно, скажите.",
+        "`specs/ptk_configs.yaml` (2 МБ) не подаётся целиком: полная таблица 57 записей — "
+        "`docs/Приёмка-ID-rev17.1.md`, там же M_w, M_s, ring_up, target.",
+        "`job.dat`/`job.frd` — не в git (Д-170), числа — в `check.yaml` и `АНАЛИЗ-прогон4.md`.",
+    ],
+}
+
+PROFILES["cp139b"] = {
+    "title": "CP-139 rev17.2: k_m внесён (κ = 1.0), приёмка 8 ID, следующий шаг — Q13/mono",
+    "whole": [
+        "egm/ptk_doc.py",
+        "specs/CODE_PLAN-CP-136_CP-140.md",
+        "specs/CODE_PLAN.md",
+        "docs/МКЭ/МКЭ-в-ПТК-порядок-работы.md",
+        "docs/МКЭ/Сверка-МКЭ-с-балочной-теорией.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/run_ccx.sh",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/RUNS.md",
         "egm/ptk_force.py",
         "egm/ptk.py",
         "egm/fea.py",
@@ -172,7 +226,8 @@ PROFILES["cp139b"] = {
     "runs": [],
     "decks": [],
     "optional": [],
-    "decisions": ["Д-155", "Д-162", "Д-168", "Д-169", "Д-170"],
+    "decisions": ["Д-155", "Д-162", "Д-168", "Д-169", "Д-170", "Д-171"],
+    "oq": ["OQ-63"],
     "oq": [],
     "cp_prefix": ["CP-136", "CP-138", "CP-139", "CP-140"],
     "stock_keys": [],
@@ -252,7 +307,7 @@ def block(rel, data=None):
     h = sha(data.rstrip(b"\n"))
     return (f"### FILE: {rel}\n"
             f"<!-- sha256 {h} | {len(data)} байт | {text.count(chr(10))} строк -->\n"
-            f"```{_lang(rel)}\n{text.rstrip(chr(10))}\n```\n"), h
+            f"~~~~{_lang(rel)}\n{text.rstrip(chr(10))}\n~~~~\n"), h
 
 
 def _lang(rel):
@@ -443,6 +498,18 @@ def build(prof, base, cp, out, allow_missing=False, opt=False):
         doc.append("### FRAGMENT: specs/products.yaml — детали\n"
                    + "\n".join(f"#### parts.{n}\n{_section(prods, repr(n))}" for n in P["product_parts"]) + "\n")
 
+    for rel, marker in P.get("slices", []):
+        try:
+            txt = read(rel).decode()
+        except FileNotFoundError:
+            problems.append(f"нет файла для среза: {rel}")
+            continue
+        i = txt.find(marker)
+        if i < 0:
+            problems.append(f"срез не найден: {rel} / {marker}")
+            continue
+        doc.append(f"### FRAGMENT: {rel} — срез от «{marker}» (полный файл выше)\n~~~~\n{txt[i:]}\n~~~~\n")
+
     for rel in P.get("decks", []):
         try:
             b_, h = block(rel)
@@ -484,7 +551,7 @@ def build(prof, base, cp, out, allow_missing=False, opt=False):
         if f.get("mode") != "whole":
             continue
         rel, h = f["path"], f["sha256"]
-        m = re.search(rf"### FILE: {re.escape(rel)}\n<!-- sha256 ([0-9a-f]{{64}}).*?\n```.*?\n(.*?)\n```",
+        m = re.search(rf"### FILE: {re.escape(rel)}\n<!-- sha256 ([0-9a-f]{{64}}).*?\n~~~~.*?\n(.*?)\n~~~~",
                       text, re.S)
         if not m:
             problems.append(f"блок не найден в собранном тексте: {rel}")
