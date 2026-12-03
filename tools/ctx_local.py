@@ -150,6 +150,53 @@ PROFILES["fea"] = {
     "spec10_neighbours": 3,
 }
 
+PROFILES["cp136"] = {
+    "title": "CP-136 mono: ring_unit(mode=\"mono\"), торцевые зубья, k_mono/k_ring",
+    "whole": [
+        "egm/ptk.py",
+        "egm/ptk_force.py",
+        "egm/fea.py",
+        "egm/ptk_doc.py",
+        "egm/ptk_parts.py",
+        "egm/cad/ptk_ring.py",
+        "egm/cad/model.py",
+        "egm/cad/assy.py",
+        "egm/cad/ptk_sep.py",
+        "egm/cad/ptk_spacer.py",
+        "specs/ptk_input.yaml",
+        "specs/CODE_PLAN-CP-136_CP-140.md",
+        "specs/CODE_PLAN.md",
+        "specs/products.yaml",
+        "tools/fea_inp.py",
+        "tools/fea_parse.py",
+        "docs/МКЭ/МКЭ-в-ПТК-порядок-работы.md",
+        "docs/МКЭ/Сверка-МКЭ-с-балочной-теорией.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/run_ccx.sh",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/RUNS.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/АНАЛИЗ-прогон4.md",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-free/check.yaml",
+        "fea/PTK-032-R7X20-22M6P2-6E6851/M_ov-1-K-pack/check.yaml",
+    ],
+    "extra": [],
+    "edit": ["egm/ptk_force.py", "egm/ptk.py", "egm/fea.py"],
+    "new": [], "runs": [], "decks": [], "optional": [],
+    "decisions": ["Д-127","Д-140","Д-141","Д-142","Д-143","Д-144","Д-145","Д-146","Д-147","Д-148",
+                  "Д-149","Д-150","Д-151","Д-152","Д-153","Д-154","Д-155","Д-169","Д-170","Д-171",
+                  "Д-172","Д-173","Д-174","Д-175"],
+    "oq": ["OQ-51","OQ-58","OQ-63"],
+    "cp_prefix": ["CP-136","CP-139","CP-142"],
+    "stock_keys": [], "product_parts": [], "config_ids": [],
+    "main_id": "PTK-032-R7X20-22M6P2-6E6851", "spec10_neighbours": 0,
+    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md","## 7. R6"],
+               ["egm/cad/assy.py","spacers"],
+               ["egm/cad/ptk_ring.py","def "]],
+    "absent": [
+        "`job.dat`/`job.frd` — не в git (Д-170); числа в `check.yaml` и `АНАЛИЗ-прогон4.md`.",
+        "`specs/ptk_configs.yaml` (2 МБ) не подаётся целиком — выборка строк в `docs/Приёмка-ID-rev17.1.md`.",
+        "`egm/cad/ptk_ring.py` ВКЛЮЧЁН (6.8 КБ) — прежнее сообщение об отсутствии было ошибкой.",
+    ],
+}
+
 PROFILES["cp142"] = {
     "title": "rev17.2 + CP-142: цель подбора D венца, приёмка сети, таблица 57 записей",
     "whole": [
