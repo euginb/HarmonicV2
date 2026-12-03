@@ -853,6 +853,8 @@ def predict_check(deck, tol=0.01):
     he = deck.meta.get("harm_expect") or {}
     rows, errs = [], []
     for st, rec in zip(deck.steps, pr):
+        if not st["name"].startswith("m"):       # Q13: только гармонические шаги (m2/m4/m6)
+            continue
         exp_m = he.get(st["name"]) or {}
         step_scale = max([abs(v) for e in exp_m.values() for v in e.values()] + [1e-30])
         for mm in (2, 4, 6):
