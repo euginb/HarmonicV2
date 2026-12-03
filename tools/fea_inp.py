@@ -752,13 +752,20 @@ def predict(deck):
             L = math.hypot(x1 - x0, y1 - y0)
             c, s = (x1 - x0) / L, (y1 - y0) / L
             ea, ei = E * A / L, E * I
+            nu_ = float(deck.beam.get("nu") or 0.0)          # Q13/Д-175: сдвиг как в B32
+            g_as = E / (2 * (1 + nu_)) * A          # Q13/Д-175: A_s = A — компенсация хордовой идеализации
+            phi = 12 * ei / (g_as * L * L) if g_as > 0 else 0.0
+            k11 = 12 * ei / (L ** 3 * (1 + phi))
+            k12 = 6 * ei / (L ** 2 * (1 + phi))
+            k22 = (4 + phi) * ei / (L * (1 + phi))
+            k23 = (2 - phi) * ei / (L * (1 + phi))
             kl = np.array([
                 [ea, 0, 0, -ea, 0, 0],
-                [0, 12 * ei / L ** 3, 6 * ei / L ** 2, 0, -12 * ei / L ** 3, 6 * ei / L ** 2],
-                [0, 6 * ei / L ** 2, 4 * ei / L, 0, -6 * ei / L ** 2, 2 * ei / L],
+                [0, k11, k12, 0, -k11, k12],
+                [0, k12, k22, 0, -k12, k23],
                 [-ea, 0, 0, ea, 0, 0],
-                [0, -12 * ei / L ** 3, -6 * ei / L ** 2, 0, 12 * ei / L ** 3, -6 * ei / L ** 2],
-                [0, 6 * ei / L ** 2, 2 * ei / L, 0, -6 * ei / L ** 2, 4 * ei / L]])
+                [0, -k11, -k12, 0, k11, -k12],
+                [0, k12, k23, 0, -k12, k22]])
             T = np.array([[c, s, 0, 0, 0, 0], [-s, c, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0],
                           [0, 0, 0, c, s, 0], [0, 0, 0, -s, c, 0], [0, 0, 0, 0, 0, 1]])
             kg = T.T @ kl @ T
@@ -803,16 +810,71 @@ def predict(deck):
         for n in corner:
             a = ang[n]
             wn[a] = u[3 * idx[n]] * math.cos(a) + u[3 * idx[n] + 1] * math.sin(a)
+        fx = sum(v for _, d_, v in st["cload"] if int(d_) == 1)
+        fy = sum(v for _, d_, v in st["cload"] if int(d_) == 2)
+        ax = math.atan2(fy, fx) % (2 * math.pi) if (fx or fy) else None
         dD = dDp = None
-        if 0.0 in wn and math.pi in [k for k in wn]:
-            dD = wn[0.0] + wn[_near(wn, math.pi)]
-        if _near(wn, math.pi / 2) is not None:
-            dDp = wn[_near(wn, math.pi / 2)] + wn[_near(wn, 3 * math.pi / 2)]
+        if ax is not None:                        # Q13/Д-175: ось нагрузки, не захардкоженные 0°/90°
+            r1, r2 = _rad_at(wn, ax), _rad_at(wn, (ax + math.pi) % (2 * math.pi))
+            if r1 is not None and r2 is not None:
+                dD = r1 + r2
+            r1, r2 = _rad_at(wn, (ax + math.pi / 2) % (2 * math.pi)), _rad_at(wn, (ax - math.pi / 2) % (2 * math.pi))
+            if r1 is not None and r2 is not None:
+                dDp = r1 + r2
+        harm = {}                                 # Q13: DFT прогиба по узлам на углах θ_i
+        Nn = len(corner)
+        for mm in (2, 4, 6):
+            harm[mm] = {"a": 2 / Nn * sum(wn[ang[n]] * math.cos(mm * ang[n]) for n in corner),
+                        "b": 2 / Nn * sum(wn[ang[n]] * math.sin(mm * ang[n]) for n in corner)}
         out.append({"step": st["name"], "w_max": max(abs(v) for v in wn.values()),
-                    "M_max": mmax, "dD": dD, "dD_perp": dDp,
+                    "M_max": mmax, "dD": dD, "dD_perp": dDp, "harm": harm,
                     "rf": max((abs(x) for i, x in enumerate(R) if i in fixed), default=0.0),
                     "load": tot})
     return out
+
+
+def _rad_at(wn, a, tol=None):
+    """Прогиб в узле, ближайшем к углу a (Q13: ось нагрузки может не совпадать с 0°/90°)."""
+    if not wn:
+        return None
+    step = 2 * math.pi / len(wn)
+    tol = tol if tol is not None else step / 2 + 1e-9
+    best = min(wn, key=lambda k: abs((k - a + math.pi) % (2 * math.pi) - math.pi))
+    d = abs((best - a + math.pi) % (2 * math.pi) - math.pi)
+    return wn[best] if d <= tol else None
+
+
+def predict_check(deck, tol=0.01):
+    """Q13 (Д-175): балочная МКЭ `predict` против аналитики по гармоникам шагов.
+
+    Сравниваются a_m, b_m прогиба (DFT по узлам) с `harm_expect` — ожиданием из тех же сил
+    (k_m, Д-169). Критерий шагов m = 2 — ± 1 % (Д-163/Д-168), m = 4, 6 — ± 1 %."""
+    pr = predict(deck)
+    he = deck.meta.get("harm_expect") or {}
+    rows, errs = [], []
+    for st, rec in zip(deck.steps, pr):
+        exp_m = he.get(st["name"]) or {}
+        step_scale = max([abs(v) for e in exp_m.values() for v in e.values()] + [1e-30])
+        for mm in (2, 4, 6):
+            exp = exp_m.get(str(mm))
+            if not exp:
+                continue
+            got = rec["harm"][mm]
+            scale = step_scale
+            for key in ("a", "b"):
+                base = exp.get(key) or 0.0
+                if abs(base) < 1e-7 * scale:
+                    ok = abs(got[key]) <= 1e-5 * scale
+                    rows.append((st["name"], mm, key, base, got[key], None, ok))
+                    if not ok:
+                        errs.append(f"{st['name']} m={mm} {key}: {got[key]:.3e} при нулевом ожидании")
+                    continue
+                rel = got[key] / base - 1.0
+                ok = abs(rel) <= tol
+                rows.append((st["name"], mm, key, base, got[key], rel, ok))
+                if not ok:
+                    errs.append(f"{st['name']} m={mm} {key}: {got[key]:+.6e} против {base:+.6e} ({rel:+.3%})")
+    return errs, rows
 
 
 def _near(wn, a, tol=1e-6):
@@ -906,6 +968,8 @@ def self_test():
         assert abs(he["m2-tangent"]["2"]["a"] / k.meta["m2_tangent_expect"] - 1) < 1e-9
         assert abs(he["m4-radial"]["4"]["a"] / k.meta["expect"]["m4_radial"]["value"] - 1) < 1e-9
         assert abs(he["two-point"]["2"]["a"]) < 1e-12 * abs(he["two-point"]["2"]["b"])
+        e13, _ = predict_check(k)                     # Q13/Д-175: ± 1 % по гармоникам
+        assert not e13, e13
         if (FEA / cids[0] / "M_ov-1-K-pack" / "load.yaml").exists():
             kp = build("K-pack", cids[0])
             assert not check(kp), check(kp)
@@ -923,10 +987,26 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="проверить записанные .inp")
     ap.add_argument("--run", type=int, metavar="N", help="номер прогона для шапки .inp (Д-170)")
 
+    ap.add_argument("--predict-check", metavar="ID", help="Q13: predict (DFT) против аналитики шагов")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     global RUN_NO
     RUN_NO = a.run
+    if a.predict_check:
+        cid = a.predict_check
+        bad = 0
+        for case in ("K-free", "K-pack"):
+            sub = "M_ov-1" if case == "K-free" else "M_ov-1-K-pack"
+            if not (FEA / cid / sub / "load.yaml").exists():
+                continue
+            dk = build(case, cid)
+            errs, rows = predict_check(dk)
+            print(f"{case} ({cid}):")
+            for name, mm, key, base, got, rel, ok in rows:
+                print(f"  {name:11s} m={mm} {key}: predict {got:+.6e}  аналитика {base:+.6e}  "
+                      + (f"{rel:+.3%}" if rel is not None else "ноль") + ("" if ok else "  <-- ПРОВАЛ"))
+            bad += len(errs)
+        return 0 if bad == 0 else 1
     if a.self_test:
         print(self_test())
         return 0
