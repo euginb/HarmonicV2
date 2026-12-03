@@ -144,7 +144,128 @@ def ring_loads(n, z, a, R, rows, j):
     return 1000.0 / (rows * mom), loads
 
 
-def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0, ks=0.0):
+def _band_solve(A, rhs, hb=3):
+    """CP-136: симметричная ленточная система (полуширина hb), Гаусс без выбора ведущего —
+    матрица положительно определена (основание k_m > 0). A портится; -> решения для rhs."""
+    n = len(A)
+    X = [list(x) for x in rhs]
+    for i in range(n):
+        piv = A[i][i]
+        for r in range(i + 1, min(n, i + hb + 1)):
+            f = A[r][i] / piv
+            if f == 0.0:
+                continue
+            for c in range(i, min(n, i + hb + 1)):
+                A[r][c] -= f * A[i][c]
+            for x in X:
+                x[r] -= f * x[i]
+    for x in X:
+        for i in range(n - 1, -1, -1):
+            s = x[i] - sum(A[i][c] * x[c] for c in range(i + 1, min(n, i + hb + 1)))
+            x[i] = s / A[i][i]
+    return X
+
+
+def mono_infl(m, shell, rows, km=1.0, memb=1.0, h_max=2.0):
+    """CP-136 (Д-176): венец-монолит — оболочка длиной B, гармоника m >= 2 (Власов):
+    EI_m*w'''' + k*w = q, EI_m = t*Rc**2/m**4 (мембрана вдоль оси),
+    k = t**3*(m**2-1)**2/(12*Rc**4*km); E = 1 — сокращается. shell = (t, Rc, l, шаг ряда,
+    зазор, N зубьев). Полоса ряда k — ширина l в центре ряда, суммарная нагрузка 1. Торец
+    z = 0 (ряд 1): N зубьев держат m, если N не делит 2m (Д-152) — w = 0 (шарнир); иначе и
+    второй торец свободны. -> r[i][k]: средний прогиб полосы i от полосы k относительно
+    свободного кольца ширины l (free — единичная матрица). Эрмитовы элементы балки на
+    основании, узлы на кромках полос, h <= h_max."""
+    t, Rc, l, pitch, gap, nt = shell
+    key = ("mono", m, tuple(round(float(x), 6) for x in shell), rows, round(km, 8), memb, h_max)
+    if key in _RING:
+        return _RING[key]
+    L = rows * pitch + (rows + 1) * gap
+    zc = [gap + pitch / 2 + k * (pitch + gap) for k in range(rows)]
+    bands = [(max(0.0, z - l / 2), min(L, z + l / 2)) for z in zc]
+    pts = sorted({0.0, L, *[e for b in bands for e in b]})
+    nodes = [0.0]
+    for a0, a1 in zip(pts, pts[1:]):
+        ne = max(1, math.ceil((a1 - a0) / h_max - 1e-9))
+        nodes += [a0 + (a1 - a0) * (q + 1) / ne for q in range(ne)]
+    nd = 2 * len(nodes)
+    kf = t ** 3 / 12.0 * (m * m - 1) ** 2 / (Rc ** 4 * km)
+    EIm = memb * t * Rc ** 2 / m ** 4
+    A = [[0.0] * nd for _ in range(nd)]
+    for e in range(len(nodes) - 1):
+        h = nodes[e + 1] - nodes[e]
+        Ke = ((12, 6 * h, -12, 6 * h), (6 * h, 4 * h * h, -6 * h, 2 * h * h),
+              (-12, -6 * h, 12, -6 * h), (6 * h, 2 * h * h, -6 * h, 4 * h * h))
+        Me = ((156, 22 * h, 54, -13 * h), (22 * h, 4 * h * h, 13 * h, -3 * h * h),
+              (54, 13 * h, 156, -22 * h), (-13 * h, -3 * h * h, -22 * h, 4 * h * h))
+        for p_ in range(4):
+            for q_ in range(4):
+                A[2 * e + p_][2 * e + q_] += EIm * Ke[p_][q_] / h ** 3 + kf * h * Me[p_][q_] / 420.0
+
+    def inside(e, b0, b1):
+        return nodes[e] >= b0 - 1e-9 and nodes[e + 1] <= b1 + 1e-9
+
+    rhs = []
+    for b0, b1 in bands:
+        f, q = [0.0] * nd, 1.0 / (b1 - b0)
+        for e in range(len(nodes) - 1):
+            if inside(e, b0, b1):
+                h = nodes[e + 1] - nodes[e]
+                for p_, v in enumerate((h / 2, h * h / 12, h / 2, -h * h / 12)):
+                    f[2 * e + p_] += q * v
+        rhs.append(f)
+    if nt > 0 and (2 * m) % int(nt) != 0:              # Д-152: N не делит 2m — зубья держат
+        for c in range(nd):
+            A[0][c] = A[c][0] = 0.0
+        A[0][0] = 1.0
+        for f in rhs:
+            f[0] = 0.0
+    X = _band_solve(A, rhs)
+
+    def avg(x, b0, b1):
+        s = 0.0
+        for e in range(len(nodes) - 1):
+            if inside(e, b0, b1):
+                h = nodes[e + 1] - nodes[e]
+                s += h * (x[2 * e] + x[2 * e + 2]) / 2 + h * h * (x[2 * e + 1] - x[2 * e + 3]) / 12
+        return s / (b1 - b0)
+
+    r = [[avg(X[k], *bands[i]) * kf * (bands[k][1] - bands[k][0]) for k in range(rows)]
+         for i in range(rows)]
+    _RING[key] = r
+    return r
+
+
+def _mono_wm(loads, k, phr, infl, km, tab, n_harm):
+    """CP-136 (Д-176): max|w|, max|M| по рядам и окружности для mono — гармоники ряда kk
+    (поворот m*phi_kk) x r_m[i][kk]; нормировка как у свободного кольца ширины l."""
+    nr = len(phr)
+    Ck = [[0.0] * (n_harm + 1) for _ in range(nr)]
+    Sk = [[0.0] * (n_harm + 1) for _ in range(nr)]
+    for ir, ph in enumerate(phr):
+        for p_, fr, ft in loads:
+            q = p_ + ph
+            for m in range(2, n_harm + 1):
+                c, si = math.cos(m * q), math.sin(m * q)
+                Ck[ir][m] += k * (fr * c - ft * si / m)
+                Sk[ir][m] += k * (fr * si + ft * c / m)
+    W = Mb = 0.0
+    for i in range(nr):
+        Ce, Se = [0.0] * (n_harm + 1), [0.0] * (n_harm + 1)
+        for m in range(2, n_harm + 1):
+            Ce[m] = sum(infl[m][i][kk] * Ck[kk][m] for kk in range(nr))
+            Se[m] = sum(infl[m][i][kk] * Sk[kk][m] for kk in range(nr))
+        for row in tab:
+            w = mb = 0.0
+            for m in range(2, n_harm + 1):
+                v = Ce[m] * row[m][0] + Se[m] * row[m][1]
+                w += km[m] * v / (m * m - 1) ** 2
+                mb += v / (m * m - 1)
+            W, Mb = max(W, abs(w)), max(Mb, abs(mb))
+    return W, Mb, math.pi
+
+
+def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0, ks=0.0,
+              shell=None, memb=1.0):
     """CP-130 (Д-140): отклик венца .01 на 1 Н·м выходного момента пакета (без сечения).
 
     Силы тел как в torque(): R_i = R_max·sin φ_i при 0 < φ_i < π, R_max = 1000/(rows·mom),
@@ -159,13 +280,31 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0
     ряда; худшее из K_PHASE положений. mode = pack — силы всех рядов (фазы phases) на кольце
     жёсткостью rows·E·I: гармоники, не кратные числу рядов, гасятся (Д-144, оценка, OQ-51).
     CP-139 1b (Д-171): alpha, ks — толстое кольцо, в W каждая гармоника × k_thick(m, alpha, ks);
-    Mb, F, N, P не зависят (статически определимы). alpha = ks = 0 — как до 1b."""
+    Mb, F, N, P не зависят (статически определимы). alpha = ks = 0 — как до 1b.
+    CP-136 (Д-176): mode = mono — монолит-оболочка (mono_infl, shell обязателен); rho[m] —
+    податливость гармоники m для фаз рядов относительно free (k_mono/k_ring)."""
     key = (n, z, round(a, 6), round(R, 6), rows, tuple(float(p) for p in phases), mode, n_harm,
-           round(alpha, 10), round(ks, 6))
+           round(alpha, 10), round(ks, 6),
+           tuple(round(float(x), 6) for x in shell) if shell else None, memb)
     if key in _RING:
         return _RING[key]
     tab = _ring_tab(n_harm)
     km = [k_thick(m, alpha, ks) for m in range(n_harm + 1)]
+    phr = [math.radians(float(p)) for p in phases]
+    mono = mode == "mono"
+    if mono:
+        if not shell:
+            raise ValueError("ring_unit: mode = mono требует shell = (t, Rc, l, шаг, зазор, N) "
+                             "(CP-136); экспорт K-mono — CP-136c")
+        infl = {m: mono_infl(m, shell, len(phr), km[m], memb) for m in range(2, n_harm + 1)}
+        rho = {m: max(abs(sum(infl[m][i][kk] * complex(math.cos(m * phr[kk]), math.sin(m * phr[kk]))
+                              for kk in range(len(phr)))) for i in range(len(phr)))
+               for m in range(2, n_harm + 1)}
+    elif mode == "pack":
+        rho = {m: abs(sum(complex(math.cos(m * f), math.sin(m * f)) for f in phr)) / len(phr)
+               for m in range(2, n_harm + 1)}
+    else:
+        rho = {m: 1.0 for m in range(2, n_harm + 1)}
     sets = [math.radians(float(p)) for p in phases] if mode == "pack" else [0.0]
     out = {"W": 0.0, "Mb": 0.0, "F": 0.0, "N": 0.0, "P": 0.0}
     jw = jm = 0
@@ -190,6 +329,8 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0
                 mb += v / (m * m - 1)
             W, Mb = max(W, abs(w)), max(Mb, abs(mb))
         div = math.pi * len(sets)
+        if mono:                                       # CP-136: связь рядов через оболочку
+            W, Mb, div = _mono_wm(loads, k, phr, infl, km, tab, n_harm)
         px = k * sum(fr * math.cos(p) for p, fr, _ in loads)
         py = k * sum(fr * math.sin(p) for p, fr, _ in loads)
         cur = {"W": W / div, "Mb": Mb / div, "F": k * max(fr for _, fr, _ in loads),
@@ -197,7 +338,7 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0
         jw = j if cur["W"] > out["W"] else jw
         jm = j if cur["Mb"] > out["Mb"] else jm
         out = {kk: max(out[kk], cur[kk]) for kk in out}
-    out = {**out, "j_W": jw, "j_M": jm}       # CP-139: положения генератора для экспорта
+    out = {**out, "j_W": jw, "j_M": jm, "rho": rho}   # CP-139: положения генератора; CP-136: rho
     _RING[key] = out
     return out
 
