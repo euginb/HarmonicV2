@@ -1025,7 +1025,7 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             ref = ptk_force.sep_refs(*sep_in)            # CP-98: M_row, M_win
             r.M_row, r.M_body_win = ref["M_row"], ref["M_win"]
             cand.append((r.M_sep, "сепаратор"))
-        r.M, r.M_by = min(cand)
+        r.M, r.M_by = min(cand, key=lambda c: (c[0], c[1] == "венец (овализация)"))  # CP-142: при равенстве венец не ограничитель
         rest = [c for c in cand if c[1] != "венец (овализация)"]
         if (ring_cap is None and r.ring_ov and r.ring_ov.get("ring_up", 0) > 1e-9
                 and min(rest)[0] < m_req - 1e-9):        # CP-142 (Д-173): M_req недостижим
