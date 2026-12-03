@@ -197,6 +197,36 @@ PROFILES["cp136"] = {
     ],
 }
 
+PROFILES["cp136b"] = {
+    "title": "CP-136b: ring_joint bolts|mono, код ID MONO/T8, t_hold по Д-152, ring_fit до Ø194",
+    "whole": PROFILES["cp136"]["whole"] + [
+        "egm/cad/ptk_hub.py",
+        "egm/cad/techdraw.py",
+        "egm/cad/techdraw_sheet.py",
+        "egm/cad/step.py",
+        "egm/cad/svg.py",
+    ],
+    "extra": [],
+    "edit": ["egm/ptk.py", "egm/ptk_force.py", "egm/ptk_parts.py"],
+    "new": [], "runs": [], "decks": [], "optional": [],
+    "decisions": ["Д-127","Д-140","Д-141","Д-142","Д-143","Д-144","Д-145","Д-146","Д-147","Д-148",
+                  "Д-149","Д-150","Д-151","Д-152","Д-153","Д-154","Д-155","Д-169","Д-170","Д-171",
+                  "Д-172","Д-173","Д-174","Д-175","Д-176","Д-177"],
+    "oq": ["OQ-51","OQ-58","OQ-63"],
+    "cp_prefix": ["CP-134","CP-136","CP-139","CP-142"],
+    "stock_keys": [], "product_parts": [], "config_ids": [],
+    "main_id": "PTK-032-R7X20-22M6P2-6E6851", "spec10_neighbours": 0,
+    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md","## 7. R6"],
+               ["specs/CODE_PLAN-CP-136_CP-140.md","## Статус CP-136 (rev17.5)"],
+               ["egm/ptk.py","def ring("],
+               ["egm/cad/ptk_hub.py","def "]],
+    "absent": [
+        "`job.dat`/`job.frd` — не в git (Д-170); числа в `check.yaml` и `АНАЛИЗ-прогон4.md`.",
+        "`specs/ptk_configs.yaml` (2 МБ) не подаётся целиком — таблица в `docs/Приёмка-ID-rev17.1.md`.",
+        "`docs/Приёмка-ID-rev17.1.md` — справочный: приёмка ID не ведётся (Д-177).",
+    ],
+}
+
 PROFILES["cp142"] = {
     "title": "rev17.2 + CP-142: цель подбора D венца, приёмка сети, таблица 57 записей",
     "whole": [
