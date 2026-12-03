@@ -100,6 +100,8 @@ class PtkLimits:
     ring_ov_mode: str = "free"    # CP-130 (Д-140): овализация венца .01 — free | pack | off
     ring_k_w: float = 0.05        # CP-130: допустимый прогиб венца / a_ω (OQ-51, оценка до МКЭ)
     ring_harm: int = 12           # CP-130: гармоник ряда Фурье кольца (m = 2…ring_harm)
+    ring_teeth: int = 8           # CP-136 (Д-152, Д-176): торцевых зубьев венец–крышка (торец
+                                  #   ряда 1); mono: держат m, если N не делит 2m; 0 — без опоры; не в ID
     ring_kappa: float = 1.0       # CP-139 1b (Д-171): сдвиг толстого кольца, k_m; 0 — тонкая теория
     ring_grade: str = ""          # CP-130: марка венца (σ₋₁ ядра из materials.yaml); "" — ниже
     ring_sigma_m1: float = 509.0  # CP-130: σ₋₁ венца, МПа, при пустом ring_grade (40Х)
@@ -471,9 +473,11 @@ def load_config(cfg):
     bad = [g for g in lim.gen_types if g not in GEN_TYPES]
     if bad or not lim.gen_types:
         raise ValueError(f"limits.gen_types: {list(lim.gen_types)} — допустимы {GEN_TYPES} (Д-42)")
-    if lim.ring_ov_mode not in ("free", "pack", "off"):
-        raise ValueError(f"limits.ring_ov_mode = {lim.ring_ov_mode!r}: допустимы free | pack | off "
-                         f"(CP-130, Д-140)")
+    if lim.ring_ov_mode not in ("free", "pack", "mono", "off"):
+        raise ValueError(f"limits.ring_ov_mode = {lim.ring_ov_mode!r}: допустимы free | pack | mono | "
+                         f"off (CP-130, CP-136)")
+    if lim.ring_teeth < 0:
+        raise ValueError("limits.ring_teeth >= 0 (CP-136)")
     if lim.ring_harm < 2 or lim.ring_k_w <= 0:
         raise ValueError("limits.ring_harm ≥ 2 и ring_k_w > 0 (CP-130)")
     for where, prm in u_params(lim):                    # CP-101: имена креплений — из ring_mounts
@@ -822,7 +826,7 @@ def _ring_allow(lim):
     return m1 / (lim.ring_K * lim.ring_S), src
 
 
-def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow):
+def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow, pitch=None):
     """CP-130 (Д-140): овализация венца .01 — прогиб и напряжение на 1 Н·м, предел M_ov.
 
     Сечение сплошное b × t: t = (D − D_В)/2 (зубья не учитываются — запас), R_c = (D_В + D)/4,
@@ -831,11 +835,18 @@ def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow):
     σ1 = Mb1/(b·t²/6) + N/(b·t). M_w = ring_k_w·a_ω/w1 (жёсткость), M_s = [σ]/σ1 (прочность),
     M_ov = min. k_ov = w1·E·I/(P·R_c³) — эквивалент rim_k_ov (OQ-48). w_k, s_k — на 1 кН·м.
     CP-139 1b (Д-171): W — с поправкой толстого кольца k_m (ring_kappa, ν = limits.nu); M_s не
-    меняется. k2 — множитель гармоники m = 2 (справка)."""
+    меняется. k2 — множитель гармоники m = 2 (справка).
+    CP-136 (Д-176): mono — оболочка длиной B = rows*pitch + (rows+1)*row_gap, полосы ширины b;
+    k_mono — податливость гармоник 2…6 относительно free (справка, калибрует K-mono)."""
     t, Rc = (d_out - d_root) / 2, (d_root + d_out) / 4
     al, ks = ptk_force.ring_thick(t, Rc, lim)
-    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, lim.ring_ov_mode, lim.ring_harm,
-                             al, ks)
+    mode = lim.ring_ov_mode if (lim.ring_ov_mode != "mono" or (t > 0 and b > 0)) else "free"
+    pz = pitch or b
+    L = lim.rows * pz + (lim.rows + 1) * lim.row_gap
+    shell = ((round(t, 6), round(Rc, 6), b, pz, lim.row_gap, int(lim.ring_teeth))
+             if mode == "mono" else None)
+    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm,
+                             al, ks, shell)
     I, A, Ws = b * t ** 3 / 12, b * t, b * t ** 2 / 6
     ok = t > 0 and b > 0
     w1 = Rc ** 3 * u1["W"] / (lim.E_mod * I) if ok else math.inf
@@ -851,17 +862,20 @@ def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow):
             "sig_allow": round(sig_allow, 1), "M_w": fl(Mw), "M_s": fl(Ms), "M_ov": fl(M_ov),
             "by": by, "P1": round(u1["P"], 4),
             "k_ov": round(w1 * lim.E_mod * I / (u1["P"] * Rc ** 3), 5) if ok and u1["P"] else 0.0,
-            "kappa": float(lim.ring_kappa), "k2": round(ptk_force.k_thick(2, al, ks), 5)}
+            "kappa": float(lim.ring_kappa), "k2": round(ptk_force.k_thick(2, al, ks), 5),
+            "k_mono": {str(m): round(u1["rho"][m], 4) for m in range(2, min(6, lim.ring_harm) + 1)},
+            "teeth": int(lim.ring_teeth) if mode == "mono" else 0,
+            "L": round(L, 2) if mode == "mono" else 0.0}
 
 
-def ring_fit(n, z, a, R, d_root, d_out, b, lim, sig_allow, target):
+def ring_fit(n, z, a, R, d_root, d_out, b, lim, sig_allow, target, pitch=None):
     """CP-130 (Д-140): подбор сечения под M_req, а не отбраковка — наименьший D с шагом
     d_out_step, при котором M_ov ≥ target; не выше d_out_max (без предела — до 1.5·D)."""
-    o = ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow)
+    o = ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow, pitch)
     top, step, d = lim.d_out_max or 1.5 * d_out, lim.d_out_step or 1.0, d_out
     while target > 0 and o["M_ov"] < target - 1e-9 and d + step <= top + 1e-9:
         d = round(d + step, 6)
-        o = ring_ov(n, z, a, R, d_root, d, b, lim, sig_allow)
+        o = ring_ov(n, z, a, R, d_root, d, b, lim, sig_allow, pitch)
     return d, o
 
 
@@ -955,8 +969,9 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         fits = not lim.d_out_max or d0 <= lim.d_out_max + 1e-9
         # CP-142 (Д-173): D венца — не выше нужного: цель min(M_req, M без венца)
         tgt = m_req if ring_cap is None else min(m_req, ring_cap)
-        d1, ro = (ring_fit(n, z, a, R, d_root, d0, rol["l"], lim, s_al, tgt) if fits
-                  else (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al)))
+        pz = (max(rol["l"], brg["B"]) if brg else rol["l"]) + hb   # CP-136: шаг ряда для mono
+        d1, ro = (ring_fit(n, z, a, R, d_root, d0, rol["l"], lim, s_al, tgt, pz) if fits
+                  else (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al, pz)))
         up = round(d1 - d0, 6)
         r.ring_ov = {**ro, "sig_src": s_src, "d_out0": d0, "ring_up": up,
                      "target": round(tgt, 1)}
@@ -966,6 +981,10 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         if lim.ring_ov_mode == "pack":
             r.warnings.append("венец .01: схема pack — венцы связаны на радиальный сдвиг; верно "
                               "только при торцевых зубьях (Д-144, CP-134), оценка до МКЭ (OQ-51)")
+        if lim.ring_ov_mode == "mono":
+            r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
+                              f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
+                              f"(CP-136c, OQ-51); D и крепёж — по болтам до CP-136b")
         if up > 1e-9:                                   # Д-80: другой D — другой ID
             rg["d_out"] = d1
             r.id, r.geom = config_id(u, rol, lim, holes, fast, brg, gen, dR, hb, fill, mat,
@@ -1595,6 +1614,26 @@ def self_test():
     op0 = ring_ov(32, 33, 1.4, 82.55, 174.9, 202.0, 20.0,
                   replace(lim, ring_ov_mode="pack", ring_kappa=0.0), sa)
     assert 1.04 < op0["M_w"] / op["M_w"] < 1.13 and op0["M_s"] == op["M_s"], (op0, op)
+    # CP-136 (Д-176): mono — предельные случаи оболочки и порядок free < mono < pack
+    sh = (13.55, 94.225, 20.0, 25.0, 1.0, 0)
+    L4 = 4 * 25.0 + 5 * 1.0
+    one = ptk_force.mono_infl(2, (13.55, 94.225, 20.0, 20.0, 0.0, 0), 1)
+    assert abs(one[0][0] - 1.0) < 1e-6, one              # одна полоса на всю длину — кольцо
+    m4 = ptk_force.mono_infl(4, sh, 4)
+    assert all(0.9 < sum(m4[i]) / (4 * 20.0 / L4) < 1.1 for i in range(4)), m4   # ≈ кольцо ширины B
+    assert ptk_force.mono_infl(4, sh[:5] + (8,), 4) == m4  # N = 8 пропускает m = 4 (Д-152)
+    m0 = ptk_force.mono_infl(2, sh, 4, memb=1e-9, h_max=0.5)
+    assert all(abs(m0[i][i] - 1) < 0.05 for i in range(4)), m0   # без мембраны — free
+    m2, m2p = ptk_force.mono_infl(2, sh, 4), ptk_force.mono_infl(2, sh[:5] + (8,), 4)
+    assert all(m2p[i][i] < m2[i][i] for i in range(4)), (m2, m2p)  # зубья держат m = 2
+    om = ring_ov(32, 33, 1.4, 82.55, 174.9, 202.0, 20.0, replace(lim, ring_ov_mode="mono"), sa, 25.0)
+    assert o["M_w"] < om["M_w"] < op["M_w"] and 1.5 < om["M_w"] / o["M_w"] < 6.0, (o, om, op)
+    km_ = om["k_mono"]
+    assert km_["2"] < km_["3"] < km_["4"] and 0.9 < km_["4"] / (4 * 20.0 / L4) < 1.1, km_
+    o0t = ring_ov(32, 33, 1.4, 82.55, 174.9, 202.0, 20.0,
+                  replace(lim, ring_ov_mode="mono", ring_teeth=0), sa, 25.0)
+    assert o0t["k_mono"]["2"] > km_["2"] and o0t["M_w"] < om["M_w"], (o0t, om)
+    assert om["M_s"] > o["M_s"] and om["teeth"] == 8 and om["L"] == L4, om
     r0 = c(19)                                            # положительный: M_ov в строке, M ≤ M_ov
     assert r0.ring_ov and r0.M_ov > 0 and r0.M <= r0.M_ov + 0.1, r0.ring_ov
     assert r0.ring_ov["ring_up"] == 0 and "ring_up" not in r0.geom
