@@ -120,15 +120,16 @@ def plan(cfg):
     pitch = max(rol["l"], brg["B"]) if brg else rol["l"]
     by = {(_nn(p["id"]), r): p for p in cfg["parts"] for r in p["rows"]}
     ball = rol.get("type") == "ball"
+    mono = bool(g.get("ring_joint"))          # CP-136d: монолит — один экземпляр .01 у корня
     rows = []
     for k, ph in enumerate(cfg["phasing"]):
         rk, phi, sk = ph["row"], ph["phi"], ph["s"]
         zc = gap + k * (pitch + gap) + pitch / 2
         ex, ey = a * math.cos(math.radians(phi)), a * math.sin(math.radians(phi))
-        inst = [{"id": by[("01", rk)]["id"], "nn": "01", "x": 0.0, "y": 0.0,
-                 "z": zc - rol["l"] / 2, "ang": -sk},
-                {"id": by[("03", rk)]["id"], "nn": "03", "x": 0.0, "y": 0.0,
-                 "z": zc - cfg["ecc"]["t"] / 2, "ang": phi}]
+        inst = ([] if mono else [{"id": by[("01", rk)]["id"], "nn": "01", "x": 0.0, "y": 0.0,
+                                  "z": zc - rol["l"] / 2, "ang": -sk}])
+        inst.append({"id": by[("03", rk)]["id"], "nn": "03", "x": 0.0, "y": 0.0,
+                     "z": zc - cfg["ecc"]["t"] / 2, "ang": phi})
         if brg:
             inst.append({"id": f"{cid}.08", "nn": "08", "x": ex, "y": ey,
                          "z": zc - brg["B"] / 2, "ang": 0.0})
@@ -139,6 +140,9 @@ def plan(cfg):
         rows.append({"row": rk, "phi": phi, "s": sk, "zc": zc, "ecc": (ex, ey), "inst": inst})
     root = [{"id": by[("02", rows[0]["row"])]["id"], "nn": "02",
              "x": 0.0, "y": 0.0, "z": 0.0, "ang": 0.0}]
+    if mono:                                  # CP-136d: монолит от z = 0 на длину пакета
+        root.append({"id": by[("01", rows[0]["row"])]["id"], "nn": "01",
+                     "x": 0.0, "y": 0.0, "z": 0.0, "ang": 0.0})
     for x in (cfg.get("spacer") or {}).get("pos", []):      # Д-53: шайбы пакета венцов
         root.append({"id": f"{cid}.05{x['variant']}", "nn": "05", "x": 0.0, "y": 0.0,
                      "z": x["z"], "ang": 0.0})
@@ -176,8 +180,14 @@ def item_meta(cfg, prods, pid, nn):
     m = {"id": pid, "name": it.get("name", "вал (примитив)"), "kind": it.get("kind", "ref")}
     g = cfg["geom"]
     if nn == "01":
+        mono = bool(g.get("ring_joint"))      # CP-136d: монолит — длина пакета, пазы
         m.update(d_root=cfg["d_root"], d_tip=cfg["d_tip"], d_out=cfg["d_out"],
-                 B=g["roller"]["l"], holes=cfg["holes"])
+                 B=(cfg.get("width") or cfg["sep"]["length"]) if mono else g["roller"]["l"],
+                 holes=cfg["holes"])
+        if mono:
+            j = cfg.get("joint") or {}
+            m.update(joint=cfg.get("mount"), band=f"r {j.get('r_in')}…{j.get('r_out')}",
+                     turned=j.get("turned"), mass=j.get("m"))
     elif nn == "02":
         s = cfg["sep"]
         m.update(Dc=round(2 * s["r_out"], 3), dc=round(2 * s["r_in"], 3), B=s["length"],
@@ -369,6 +379,9 @@ def part_model(cfg, pid, nn):
         return ptk_shaft.build(cfg, part or {"id": pid})
     if nn not in _GEN or part is None:
         return None
+    if nn == "07" and cfg["geom"].get("ring_joint"):   # CP-136d-2: крышка с зубьями (Д-152)
+        raise ValueError(f"{pid}: крышка монолита с торцевыми зубьями — CP-136d-2; "
+                         f"сборка mono пока без .07")
     if nn in ("01", "02"):
         return _GEN[nn](cfg, part, part["rows"][0])
     return _GEN[nn](cfg, part)
