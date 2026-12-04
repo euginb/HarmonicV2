@@ -80,6 +80,9 @@ GLOSSARY = {
               "mono — пропускная способность торцевых зубьев M_z (CP-136b).",
     "joint": "CP-136b (Д-178): торцевые зубья венец–крышка (mono): N, пояс r_in…r_out, Δr, "
              "грань A = h_z·Δr, M_c (смятие), M_t (срез), M_z = min, by.",
+    "ring_joint": "Тип соединения венца: bolts — стопка на крепеже (.05); mono — монолит .01A на торцевых зубьях (Д-178). В ID: holes_code | MT<N>.",
+    "ring_joint.mono": "mono: ring_ov_mode обязан быть mono (Д-176); D — mono_fit; в ID MT<ring_teeth>, блок geom.ring_joint в хэше.",
+    "ring_joint.code": "Код в ID: bolts — <n><болт>[P<штифты>] (10M5P2); mono — MT<N> (MT8).",
     "joint.M_z": "Предел выходного M по зубьям, Н·м: N·r_m·h_z·Δr·[σ_см]/K·u/(u+1).",
     "joint.m": "Масса монолита без зубьев профиля, кг: ρ·π/4·(D² − D_В²)·B (CP-136d).",
     "joint.turned": "Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).",
