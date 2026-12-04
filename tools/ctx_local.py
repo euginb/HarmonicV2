@@ -197,6 +197,23 @@ PROFILES["cp136"] = {
     ],
 }
 
+PROFILES["cp136b_slim"] = {
+    "title": "CP-136b slim: только код соединения и зубьев (по замечанию модели)",
+    "whole": ["egm/ptk.py","egm/ptk_force.py","egm/ptk_parts.py","egm/ptk_doc.py","egm/products.py",
+              "egm/cad/ptk_ring.py","egm/cad/assy.py","specs/ptk_input.yaml","specs/DECISIONS.md"],
+    "extra": [], "edit": ["egm/ptk.py","egm/ptk_parts.py"], "new": [], "runs": [], "decks": [],
+    "optional": [],
+    "decisions": [],
+    "oq": [],
+    "cp_prefix": ["CP-136"],
+    "stock_keys": [], "product_parts": [], "config_ids": [],
+    "main_id": "PTK-032-R7X20-22M5P2-507B63", "spec10_neighbours": 0,
+    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md","## Статус CP-136 (rev17.5)"]],
+    "absent": ["`job.dat`/`job.frd` — не в git (Д-170).",
+               "`specs/ptk_configs.yaml` (2 МБ) — только выписка при необходимости.",
+               "`egm/cad/*`, `fea_*`, деки, статьи МКЭ — нужны в CP-136c/d, не здесь."],
+}
+
 PROFILES["cp136b"] = {
     "title": "CP-136b: ring_joint bolts|mono, код ID MONO/T8, t_hold по Д-152, ring_fit до Ø194",
     "whole": PROFILES["cp136"]["whole"] + [
@@ -376,6 +393,10 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 def read(rel):
     with open(os.path.join(ROOT, rel), "rb") as f:
         return f.read()
+
+
+for _p in PROFILES.values():                # дедуп целых файлов во всех профилях
+    _p["whole"] = list(dict.fromkeys(_p.get("whole") or []))
 
 
 def block(rel, data=None):
@@ -576,6 +597,8 @@ def build(prof, base, cp, out, allow_missing=False, opt=False):
                    + "\n".join(f"#### parts.{n}\n{_section(prods, repr(n))}" for n in P["product_parts"]) + "\n")
 
     for rel, marker in P.get("slices", []):
+        if rel in P.get("whole", []):      # дедуп: файл уже подан целиком
+            continue
         try:
             txt = read(rel).decode()
         except FileNotFoundError:

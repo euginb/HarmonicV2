@@ -103,6 +103,16 @@ class PtkLimits:
     ring_teeth: int = 8           # CP-136 (Д-152, Д-176): торцевых зубьев венец–крышка (торец
                                   #   ряда 1); mono: держат m, если N не делит 2m; 0 — без опоры; не в ID
     ring_kappa: float = 1.0       # CP-139 1b (Д-171): сдвиг толстого кольца, k_m; 0 — тонкая теория
+    ring_joint: str = "bolts"     # CP-136b (Д-178): bolts — венцы на крепеже (стопка, шайбы .05);
+                                  #   mono — монолит (Д-151), момент через торцевые зубья (Д-152)
+    ring_t_min: float = 9.55      # CP-136b (Д-151): наименьшая стенка монолита (D - D_В)/2, мм
+    ring_z_h: float = 6.0         # CP-136b (Д-152): осевая высота торцевого зуба (грань смятия), мм
+    ring_z_b: float = 20.0        #   окружная ширина зуба (срез), мм
+    ring_z_c_in: float = 2.0      #   пояс зуба: от D_В/2 наружу, мм
+    ring_z_c_out: float = 4.5     #   пояс зуба: от D/2 внутрь, мм
+    ring_z_sig: float = 100.0     #   [σ_см] грани, МПа (крышка 40Х 28…32 HRC, реверс; OQ-64)
+    ring_z_tau: float = 60.0      #   [τ] зуба, МПа (OQ-64)
+    ring_z_K: float = 2.0         #   неравномерность по зубьям (посадка 0…5 мкм, шаг ≤ 5 мкм)
     ring_grade: str = ""          # CP-130: марка венца (σ₋₁ ядра из materials.yaml); "" — ниже
     ring_sigma_m1: float = 509.0  # CP-130: σ₋₁ венца, МПа, при пустом ring_grade (40Х)
     ring_K: float = 2.0           # CP-130: концентрация (отверстия у нейтрали, зубья) — сверить
@@ -198,6 +208,7 @@ class PtkResult:
     spacer: dict = field(default_factory=dict)    # шайбы .05 (Д-53)
     rim: dict = field(default_factory=dict)       # обод .18 при gen = rim (CP-96)
     ring_ov: dict = field(default_factory=dict)   # CP-130: овализация венца .01 (Д-140)
+    joint: dict = field(default_factory=dict)     # CP-136b (Д-178): торцевые зубья венец–крышка
     fea: dict = field(default_factory=dict)       # CP-139 (Д-155): МКЭ-метки пределов
     calib_rev: str = ""                           # CP-139: ревизия калибровки (fea/*/result.yaml)
 
@@ -373,6 +384,8 @@ def _scope(prm, rollers, mounts, lim, where):
         raise ValueError(f"{where}: после ограничения перечней не осталось вариантов расчёта "
                          f"(тел {len(rs)}, креплений {len(ms)}, генераторов {len(gs)}) — "
                          f"проверьте mounts / rollers / gen_types (CP-101)")
+    if getattr(lim, "ring_joint", "bolts") == "mono":   # CP-136b: крепёж не участвует —
+        ms = {joint_code(lim): next(iter(ms.values()))}  # одна строка вместо строки на крепление
     return rs, ms, gs
 
 
@@ -478,6 +491,17 @@ def load_config(cfg):
                          f"off (CP-130, CP-136)")
     if lim.ring_teeth < 0:
         raise ValueError("limits.ring_teeth >= 0 (CP-136)")
+    if lim.ring_joint not in JOINTS:
+        raise ValueError(f"limits.ring_joint = {lim.ring_joint!r}: допустимы {JOINTS} (CP-136b)")
+    if lim.ring_joint == "mono" and lim.ring_ov_mode != "mono":
+        raise ValueError("limits.ring_joint: mono требует ring_ov_mode: mono (CP-136b, Д-178)")
+    if lim.ring_joint == "bolts" and lim.ring_ov_mode == "mono":
+        raise ValueError("limits.ring_ov_mode: mono — только при ring_joint: mono (CP-136b, Д-178)")
+    if lim.ring_joint == "mono":
+        if lim.ring_teeth < 2 or lim.ring_teeth % 2:
+            raise ValueError("limits.ring_teeth: чётное ≥ 2 — рез проволокой по диаметру (Д-152)")
+        if lim.ring_t_min <= lim.ring_z_c_in + lim.ring_z_c_out:
+            raise ValueError("limits.ring_t_min > ring_z_c_in + ring_z_c_out — нет пояса зуба (CP-136b)")
     if lim.ring_harm < 2 or lim.ring_k_w <= 0:
         raise ValueError("limits.ring_harm ≥ 2 и ring_k_w > 0 (CP-130)")
     for where, prm in u_params(lim):                    # CP-101: имена креплений — из ring_mounts
@@ -541,6 +565,7 @@ def phasing(z, n_rol, holes, lim):
     повёрнута на s = (−φk) mod g, g = 360°/НОК(z, N). Равные s — один вариант венца.
     Окна сепаратора ряда k повёрнуты на (−s·z − φk)/n mod (360/n) (Д-46, Д-53, OQ-13)."""
     order = pattern_order(holes)
+    mono = getattr(lim, "ring_joint", "bolts") == "mono"   # CP-136b (Д-144): венец — одна деталь, s = 0
     g = Fraction(360, z * order // math.gcd(z, order))
     p = Fraction(360, z)
     q = Fraction(360, max(n_rol, 1))
@@ -549,7 +574,7 @@ def phasing(z, n_rol, holes, lim):
     rows, labels = [], {}
     for k, ph in enumerate(phases):
         phi = (ph - base) % 360
-        s = (-phi) % g
+        s = Fraction(0) if mono else (-phi) % g
         var = labels.setdefault(s, chr(ord("A") + len(labels)))
         rows.append({"row": k + 1, "phi": _deg(phi), "delta_p": _deg((phi % p) / p),
                      "s": _deg(s), "cage": _deg(((-s * z - phi) / max(n_rol, 1)) % q),
@@ -711,6 +736,60 @@ def holes_code(holes):
     return f"{holes.n}{holes.bolt}" + (f"P{holes.pins}" if holes.pins else "")
 
 
+JOINTS = ("bolts", "mono")                 # CP-136b (Д-178)
+RING_BY = ("венец (овализация)", "зубья венца")   # пределы, зависящие от D венца (CP-142)
+
+
+def joint_code(lim):
+    """CP-136b (Д-178): код соединения в ID вместо holes_code — MT<N>: монолит, N торцевых
+    зубьев (стопка на зубьях Д-153 получит ST<N>)."""
+    return f"MT{int(lim.ring_teeth)}"
+
+
+def teeth(d_root, d_out, u, lim):
+    """CP-136b (Д-152, Д-178): пропускная способность торцевых зубьев венец–крышка.
+
+    Пояс зуба r_in = D_В/2 + ring_z_c_in … r_out = D/2 - ring_z_c_out, Δr = r_out - r_in;
+    грань смятия A = ring_z_h·Δr, срез — ring_z_b·Δr. Через зубья идёт M_R = M·(u+1)/u
+    (Д-152), сила зуба F = K·M_R/(N·r_m). M_z — предел выходного M, Н·м (= t_hold)."""
+    N = int(lim.ring_teeth)
+    r_in, r_out = d_root / 2 + lim.ring_z_c_in, d_out / 2 - lim.ring_z_c_out
+    dr = r_out - r_in
+    out = {"N": N, "r_in": round(r_in, 3), "r_out": round(r_out, 3), "dr": round(dr, 3)}
+    if N < 1 or dr <= 0:
+        return {**out, "A": 0.0, "M_c": 0.0, "M_t": 0.0, "M_z": 0.0, "by": "нет пояса"}
+    rm, k = (r_in + r_out) / 2, u / (u + 1)
+    Mc = N * rm * lim.ring_z_h * dr * lim.ring_z_sig / lim.ring_z_K * k / 1000
+    Mt = N * rm * lim.ring_z_b * dr * lim.ring_z_tau / lim.ring_z_K * k / 1000
+    M, by = min((Mc, "смятие"), (Mt, "срез"))
+    fl = lambda x: math.floor(10 * x) / 10
+    return {**out, "rm": round(rm, 3), "A": round(lim.ring_z_h * dr, 2), "M_c": fl(Mc),
+            "M_t": fl(Mt), "M_z": fl(M), "by": by}
+
+
+def joint_self_test():
+    """CP-136b (Д-178): зубья, код ID, хэш bolts без ring_joint, фазировка s = 0."""
+    lim = replace(PtkLimits(), ring_joint="mono", ring_ov_mode="mono")
+    tz = teeth(174.9, 203.0, 32, lim)
+    assert abs(tz["dr"] - 7.55) < 1e-9 and abs(tz["M_z"] - 1638.0) < 0.2 and tz["by"] == "смятие", tz
+    assert abs(teeth(174.9, 194.0, 32, lim)["M_z"] - 645.7) < 0.2
+    assert teeth(174.9, 186.0, 32, lim)["M_z"] == 0.0
+    rol = {"type": "roller", "d": 7.0, "l": 20.0}
+    h = RingHoles(bolt="M5", n=22, pins=2, pin_d=5.0)
+    fast = {"M5": {"d_clear": 5.5, "dk": 8.5, "F_M": 6.6}}
+    cb, gb = config_id(32, rol, PtkLimits(), h, fast)
+    cm, gm = config_id(32, rol, lim, h, fast)
+    assert "-22M5P2-" in cb and "-MT8-" in cm, (cb, cm)
+    assert "ring_joint" not in gb and "ring_holes" not in gm and gm["ring_joint"]["teeth"] == 8
+    assert config_id(32, rol, replace(lim, ring_teeth=12), h, fast)[0] != cm
+    ph = phasing(33, 32, h, lim)
+    assert ph["variants"] == 1 and all(x["s"] == 0 for x in ph["rows"])
+    assert [x["cage"] for x in ph["rows"]] == [0.0, 8.4375, 5.625, 2.8125], ph["rows"]
+    return True
+
+
+
+
 def geom_params(u, rol, lim, holes, fast, brg=None, gen="bearing", dR=0.0, hb=0.0, fill=False,
                 mat=None, ring_up=0.0):
     """Все параметры, определяющие геометрию исполнения (вход хэша и CAD).
@@ -724,6 +803,11 @@ def geom_params(u, rol, lim, holes, fast, brg=None, gen="bearing", dR=0.0, hb=0.
          "limits": {k: getattr(lim, k) for k in GEOM_LIMITS},
          "ring_holes": {k: getattr(holes, k) for k in GEOM_HOLES},
          "fastener": {k: f.get(k) for k in ("d_clear", "dk")}}
+    if getattr(lim, "ring_joint", "bolts") == "mono":   # CP-136b (Д-178): крепежа нет — зубья
+        del g["ring_holes"], g["fastener"]
+        g["ring_joint"] = {"type": "mono", "teeth": int(lim.ring_teeth), "t_min": lim.ring_t_min,
+                           "z_h": lim.ring_z_h, "z_b": lim.ring_z_b,
+                           "z_c_in": lim.ring_z_c_in, "z_c_out": lim.ring_z_c_out}
     if dR > 1e-9 and gen != "bearing":                  # CP-95: D_г обода/эксцентрика задан dR
         g["dR"] = dR
     if hb > 1e-9:                                       # CP-95b: шаг ряда, пакет, шайбы — другие
@@ -743,7 +827,9 @@ def config_id(u, rol, lim, holes, fast, brg=None, gen="bearing", dR=0.0, hb=0.0,
     g = geom_params(u, rol, lim, holes, fast, brg, gen, dR, hb, fill, mat, ring_up)
     raw = json.dumps(g, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
     h = hashlib.sha1(raw.encode("ascii")).hexdigest()[:6].upper()
-    return f"PTK-{u:03d}-{roller_code(rol)}-{holes_code(holes)}-{h}", g
+    code = (joint_code(lim) if getattr(lim, "ring_joint", "bolts") == "mono"
+            else holes_code(holes))                     # CP-136b (Д-178)
+    return f"PTK-{u:03d}-{roller_code(rol)}-{code}-{h}", g
 
 
 def ring_parts(cid, ph):
@@ -879,6 +965,21 @@ def ring_fit(n, z, a, R, d_root, d_out, b, lim, sig_allow, target, pitch=None):
     return d, o
 
 
+def mono_fit(n, z, a, R, d_root, u, b, lim, sig_allow, target, pitch):
+    """CP-136b (Д-178): D монолита — наименьший с шагом d_out_step от D_min = D_В + 2·ring_t_min
+    до d_out_max, при котором min(M_ov, M_z) >= target; target 0 — D_min (легчайший).
+    -> (D_min, D, ring_ov, teeth). Не дотянул до d_out_max — D = d_out_max, предел в строке."""
+    lo = _ceil(d_root + 2 * lim.ring_t_min, lim.d_out_step)
+    top, step, d = lim.d_out_max or 1.5 * lo, lim.d_out_step or 1.0, lo
+    while True:
+        o = ring_ov(n, z, a, R, d_root, d, b, lim, sig_allow, pitch)
+        tz = teeth(d_root, d, u, lim)
+        if (target <= 0 or min(o["M_ov"], tz["M_z"]) >= target - 1e-9
+                or d + step > top + 1e-9):
+            return lo, d, o, tz
+        d = round(d + step, 6)
+
+
 def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fill=False,
          m_req=0.0, mat=None, ring_cap=None):
     """Расчёт одной конфигурации. rol = {'type','d','l'[, 'a_w', 'wall_min']};
@@ -954,7 +1055,13 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
     r.alpha_max = round(ptk_profile.alpha_max(a, R, z), 1)
     r.r_tip = round(min(rho_k, 1e3) - D / 2, 3)
     r.sep_web = round(2 * (R - SEP_K * a) * math.sin(math.pi / n) - D, 2)
-    rg, rerr = ring(d_root, holes, fast, lim, wall)
+    mono = lim.ring_joint == "mono"                     # CP-136b (Д-178): монолит на зубьях
+    if mono:
+        rg, rerr = {"d_bc": 0.0, "d_out": _ceil(d_root + 2 * lim.ring_t_min, lim.d_out_step),
+                    "t_hold": 0.0, "label": f"{int(lim.ring_teeth)} торц. зубьев"}, []
+        band = lim.ring_t_min / 2                       # Drol_max: 4·band = 2·ring_t_min
+    else:
+        rg, rerr = ring(d_root, holes, fast, lim, wall)
     r.errors += rerr
     band = _band(holes, fast, wall)
     if lim.d_out_max:                                   # None / 0 — без предела габарита (Д-43)
@@ -970,8 +1077,15 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         # CP-142 (Д-173): D венца — не выше нужного: цель min(M_req, M без венца)
         tgt = m_req if ring_cap is None else min(m_req, ring_cap)
         pz = (max(rol["l"], brg["B"]) if brg else rol["l"]) + hb   # CP-136: шаг ряда для mono
-        d1, ro = (ring_fit(n, z, a, R, d_root, d0, rol["l"], lim, s_al, tgt, pz) if fits
-                  else (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al, pz)))
+        if mono:                                        # CP-136b (Д-178): D от ring_t_min вверх
+            d1, ro, r.joint = (mono_fit(n, z, a, R, d_root, u, rol["l"], lim, s_al, tgt, pz)[1:]
+                               if fits else
+                               (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al, pz),
+                                teeth(d_root, d0, u, lim)))
+            rg["t_hold"] = r.joint["M_z"]
+        else:
+            d1, ro = (ring_fit(n, z, a, R, d_root, d0, rol["l"], lim, s_al, tgt, pz) if fits
+                      else (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al, pz)))
         up = round(d1 - d0, 6)
         r.ring_ov = {**ro, "sig_src": s_src, "d_out0": d0, "ring_up": up,
                      "target": round(tgt, 1)}
@@ -984,7 +1098,11 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         if lim.ring_ov_mode == "mono":
             r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
                               f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
-                              f"(CP-136c, OQ-51); D и крепёж — по болтам до CP-136b")
+                              f"(CP-136c, OQ-51); CAD .01/.07 монолита — CP-136d")
+            if mono and lim.d_out_max and d1 < lim.d_out_max - 1e-9:
+                r.warnings.append(f"венец .01: D {d1:g} < {lim.d_out_max:g} — наружный Ø точится, "
+                                  f"стенка {(d1 - d_root) / 2:.2f} мм; тонкая стенка — после Р-2, "
+                                  f"n_τ ≥ 2 (Д-151, OQ-51)")
         if up > 1e-9:                                   # Д-80: другой D — другой ID
             rg["d_out"] = d1
             r.id, r.geom = config_id(u, rol, lim, holes, fast, brg, gen, dR, hb, fill, mat,
@@ -1016,10 +1134,11 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         if r.rim:                                        # CP-96: обод .18 — по одному на ряд
             r.parts.append({"id": f"{r.id}.18", "name": "обод генератора", "variant": "",
                             "rows": list(range(1, lim.rows + 1))})
-        r.spacer = ptk_parts.spacers(d_root, r.d_out, r.d_bc, r.geom["fastener"]["d_clear"],
-                                     rol["l"], pitch, lim.rows, lim)
-        r.warnings += r.spacer.pop("warnings")
-        r.parts += ptk_parts.spacer_parts(r.id, r.spacer, lim.rows)
+        if not mono:                                    # CP-136b: у монолита шайб .05 нет (Д-151)
+            r.spacer = ptk_parts.spacers(d_root, r.d_out, r.d_bc, r.geom["fastener"]["d_clear"],
+                                         rol["l"], pitch, lim.rows, lim)
+            r.warnings += r.spacer.pop("warnings")
+            r.parts += ptk_parts.spacer_parts(r.id, r.spacer, lim.rows)
     if (brg is not None or gen == "eccentric") and not r.errors:
         bt = {**brg, "B": rol["l"]} if gen == "rim" else brg       # CP-96: дорожка обода = l
         t = ptk_force.torque(n, z, a, R, D, rol["l"], rol.get("type", "roller"), bt, lim,
@@ -1027,7 +1146,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         r.M_H, r.M_B = t["M_H"], t["M_B"] or 0.0
         r.k_sep = t["k_sep"]
         r.M_body_gen, r.M_body_ring = t["M_g"], t["M_v"]             # CP-98
-        cand = [(r.M_H, "контакт"), (round(r.t_hold / holes.safety, 1), "крепление")]
+        cand = [(r.M_H, "контакт"), ((r.t_hold, "зубья венца") if mono      # CP-136b: K в M_z
+                                     else (round(r.t_hold / holes.safety, 1), "крепление"))]
         if brg is not None:
             cand.append((r.M_B, "подшипник"))
         if r.rim:                                        # CP-96: овализация обода — свой предел
@@ -1044,8 +1164,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             ref = ptk_force.sep_refs(*sep_in)            # CP-98: M_row, M_win
             r.M_row, r.M_body_win = ref["M_row"], ref["M_win"]
             cand.append((r.M_sep, "сепаратор"))
-        r.M, r.M_by = min(cand, key=lambda c: (c[0], c[1] == "венец (овализация)"))  # CP-142: при равенстве венец не ограничитель
-        rest = [c for c in cand if c[1] != "венец (овализация)"]
+        r.M, r.M_by = min(cand, key=lambda c: (c[0], c[1] in RING_BY))  # CP-142: при равенстве венец не ограничитель
+        rest = [c for c in cand if c[1] not in RING_BY]   # CP-136b: зубья тоже зависят от D
         if (ring_cap is None and r.ring_ov and r.ring_ov.get("ring_up", 0) > 1e-9
                 and min(rest)[0] < m_req - 1e-9):        # CP-142 (Д-173): M_req недостижим
             r2 = calc(u, rid, rol, lim, holes, fast, bears, gen, dR, hb, fill, m_req, mat,
@@ -1120,11 +1240,13 @@ def solve(u, rid, rol, gen, bears, lim, mounts, fast, m_req, mat=None):
     if best is not None:
         return best
     top = top or first
-    sf = mounts[top.mount].safety if top.mount in mounts else 1.0
+    mono = lim.ring_joint == "mono"                     # CP-136b: у зубьев запас внутри M_z
+    sf = 1.0 if mono or top.mount not in mounts else mounts[top.mount].safety
     tops = ", ".join(f"{k} {v:g}" for k, v in by_mount.items() if v) or "нет реализуемых"
     top.errors.append(f"M_req {M_req:g} Н·м не достигнут: наибольший M {top.M:g} ({top.M_by or '—'}); "
                       f"потолки — контакт M_H {top.M_H:g}, тело/окно M_win {top.M_body_win:g}, "
-                      f"крепление {top.t_hold / sf:.1f}, подшипник {top.M_B:g} Н·м "
+                      f"{'зубья' if mono else 'крепление'} {top.t_hold / sf:.1f}, "
+                      f"венец M_ov {top.M_ov:g}, подшипник {top.M_B:g} Н·м "
                       f"(dR ≤ {lim.r_up_max:g}, hb ≤ {max(lim.band_h_list or (0.0,)):g} мм, "
                       f"по креплениям наибольший M: {tops} Н·м; CP-95b, CP-115)")
     top.ok = False
@@ -1634,6 +1756,7 @@ def self_test():
                   replace(lim, ring_ov_mode="mono", ring_teeth=0), sa, 25.0)
     assert o0t["k_mono"]["2"] > km_["2"] and o0t["M_w"] < om["M_w"], (o0t, om)
     assert om["M_s"] > o["M_s"] and om["teeth"] == 8 and om["L"] == L4, om
+    assert joint_self_test()
     r0 = c(19)                                            # положительный: M_ov в строке, M ≤ M_ov
     assert r0.ring_ov and r0.M_ov > 0 and r0.M <= r0.M_ov + 0.1, r0.ring_ov
     assert r0.ring_ov["ring_up"] == 0 and "ring_up" not in r0.geom
