@@ -1,0 +1,39 @@
+run: PTK-032-R7X20-MT8-0BD052__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-032-R7X20-MT8-0BD052
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.4
+    R_sum: 83.55
+    d_root: 176.9
+    t: 13.05
+    b: 20.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.1374
+    b_Rc: 0.21058
+    n: 32
+    depth_t: 0.21456
+  cat:
+    mode: mono
+    N: null
+  hash: 5abec6f27d
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-032-R7X20-MT8-0BD052
+  u: 32
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 1102.9
+  M_by: сепаратор

@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:35
+  case: PTK-032-R7X8-22M6P2-3AAB23
+  steps: 6
+  deck_sha: 6783f13a50b08971d9b4978cb12f83874d64cc5add627ca10bf52871d7833ba0
+  dat_sha: 83ab545e3c06fda0217fee6a8911e0e4d623c4b5886c6be9d1950bb9e60fb8fd
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-032-R7X8-22M6P2-3AAB23
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.4
+    R_sum: 76.55
+    d_root: 162.9
+    t: 19.55
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.21431
+    b_Rc: 0.0877
+    n: 32
+    depth_t: 0.14322
+  cat:
+    mode: free
+    N: null
+  hash: 21323809a9
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-032-R7X8-22M6P2-3AAB23
+  u: 32
+  roller: R_D7x8
+  D: null
+  B: null
+  M: 992.7
+  M_by: сепаратор

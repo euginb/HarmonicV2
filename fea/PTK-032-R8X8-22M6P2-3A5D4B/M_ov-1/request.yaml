@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:35
+  case: PTK-032-R8X8-22M6P2-3A5D4B
+  steps: 6
+  deck_sha: f0ff842626872cdbfd6aaea837731c979afe3870375f957c3e6d6b3cb56375fa
+  dat_sha: c13a322d5c018b2b4a4193530eba756c176984890b8bd692d919ce679ea2675d
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-032-R8X8-22M6P2-3A5D4B
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.6
+    R_sum: 82.8
+    d_root: 176.8
+    t: 14.6
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.15256
+    b_Rc: 0.08359
+    n: 32
+    depth_t: 0.21918
+  cat:
+    mode: free
+    N: null
+  hash: 81f7d19077
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-032-R8X8-22M6P2-3A5D4B
+  u: 32
+  roller: R_D8x8
+  D: null
+  B: null
+  M: 0.0
+  M_by: ''

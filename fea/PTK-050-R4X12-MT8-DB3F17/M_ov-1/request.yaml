@@ -1,0 +1,39 @@
+run: PTK-050-R4X12-MT8-DB3F17__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-050-R4X12-MT8-DB3F17
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 0.8
+    R_sum: 71.7
+    d_root: 149.0
+    t: 10.0
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.12579
+    b_Rc: 0.15094
+    n: 50
+    depth_t: 0.16
+  cat:
+    mode: mono
+    N: null
+  hash: 1982534f5e
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-050-R4X12-MT8-DB3F17
+  u: 50
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 400.2
+  M_by: сепаратор

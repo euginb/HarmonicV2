@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:36
+  case: PTK-040-R8X16-22M6P2-15DA56
+  steps: 6
+  deck_sha: d394a7fe0fbb2009f647ae31aa77bca68813f2a99a56ef7d13bbe494bef63092
+  dat_sha: 0553a5b6fc06d0d910b0d0072b1a8429a51864def6623fcede3f335d8769bb6d
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-040-R8X16-22M6P2-15DA56
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 40
+    z: 41
+    a_w: 1.6
+    R_sum: 103.2
+    d_root: 217.6
+    t: 14.7
+    b: 16.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.12656
+    b_Rc: 0.13775
+    n: 40
+    depth_t: 0.21769
+  cat:
+    mode: free
+    N: null
+  hash: 26c1b4ce32
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-040-R8X16-22M6P2-15DA56
+  u: 40
+  roller: R_D8x16
+  D: null
+  B: null
+  M: 0.0
+  M_by: ''

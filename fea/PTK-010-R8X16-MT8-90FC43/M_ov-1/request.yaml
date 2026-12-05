@@ -1,0 +1,39 @@
+run: PTK-010-R8X16-MT8-90FC43__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-010-R8X16-MT8-90FC43
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.6
+    R_sum: 66.85
+    d_root: 144.9
+    t: 9.55
+    b: 16.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.12366
+    b_Rc: 0.20719
+    n: 10
+    depth_t: 0.33508
+  cat:
+    mode: mono
+    N: null
+  hash: 4fb391023b
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-010-R8X16-MT8-90FC43
+  u: 10
+  roller: R_D8x16
+  D: null
+  B: null
+  M: 230.0
+  M_by: сепаратор

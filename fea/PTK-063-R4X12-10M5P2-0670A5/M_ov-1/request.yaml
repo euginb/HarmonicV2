@@ -1,0 +1,39 @@
+run: PTK-063-R4X12-10M5P2-0670A5__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-063-R4X12-10M5P2-0670A5
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 63
+    z: 64
+    a_w: 0.8
+    R_sum: 81.35
+    d_root: 168.3
+    t: 13.85
+    b: 12.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.15207
+    b_Rc: 0.13176
+    n: 63
+    depth_t: 0.11552
+  cat:
+    mode: free
+    N: null
+  hash: 129363b67e
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-063-R4X12-10M5P2-0670A5
+  u: 63
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 359.2
+  M_by: венец (овализация)

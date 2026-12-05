@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:33
+  case: PTK-010-R8X16-10M5P2-53162A
+  steps: 6
+  deck_sha: 1136fcd1d17818bc92771aa2d8eb3cd25a7a0dec01bd10addc8307c795f6876e
+  dat_sha: f60eb3dabcd01c730adb4db4d73c0d7a00c9f7eeada518bc379260d574337f35
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-010-R8X16-10M5P2-53162A
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.6
+    R_sum: 66.85
+    d_root: 144.9
+    t: 13.55
+    b: 16.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.17103
+    b_Rc: 0.20196
+    n: 10
+    depth_t: 0.23616
+  cat:
+    mode: free
+    N: null
+  hash: bc7ce06b3b
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-010-R8X16-10M5P2-53162A
+  u: 10
+  roller: R_D8x16
+  D: null
+  B: null
+  M: 230.0
+  M_by: сепаратор

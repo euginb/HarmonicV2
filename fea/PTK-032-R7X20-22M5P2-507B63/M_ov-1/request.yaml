@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:35
+  case: PTK-032-R7X20-22M5P2-507B63
+  steps: 6
+  deck_sha: 63418c8f0ca9bf1daa229a1ddb0af0ef69b8ddafdf9752fd2a80cfe67590f3e6
+  dat_sha: b90461f43eec4124099c2bf60fbd0c62b3765ae9e9fd576d50722c16a3b8decd
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-032-R7X20-22M5P2-507B63
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.4
+    R_sum: 81.55
+    d_root: 172.9
+    t: 14.55
+    b: 20.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.15524
+    b_Rc: 0.21339
+    n: 32
+    depth_t: 0.19244
+  cat:
+    mode: free
+    N: null
+  hash: 673c925d8e
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-032-R7X20-22M5P2-507B63
+  u: 32
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 973.6
+  M_by: сепаратор

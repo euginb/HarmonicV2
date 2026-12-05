@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:37
+  case: PTK-050-R8X16-22M6P2-CA05D4
+  steps: 6
+  deck_sha: 4936636be449950608595e9a95db1cb3cd943603b189691a68375c1fb972a9ba
+  dat_sha: b84e1b94cc1fe220f785c3de6033d2c7182e612d2e6024f87eec61011c59cd5a
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-050-R8X16-22M6P2-CA05D4
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 1.6
+    R_sum: 128.65
+    d_root: 268.5
+    t: 14.75
+    b: 16.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.10415
+    b_Rc: 0.11297
+    n: 50
+    depth_t: 0.21695
+  cat:
+    mode: free
+    N: null
+  hash: 17fa6c24ba
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-050-R8X16-22M6P2-CA05D4
+  u: 50
+  roller: R_D8x16
+  D: null
+  B: null
+  M: 0.0
+  M_by: ''

@@ -1,0 +1,39 @@
+run: PTK-040-R7X20-MT8-928337__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-040-R7X20-MT8-928337
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 40
+    z: 41
+    a_w: 1.4
+    R_sum: 90.35
+    d_root: 190.5
+    t: 9.75
+    b: 20.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.09738
+    b_Rc: 0.19975
+    n: 40
+    depth_t: 0.28718
+  cat:
+    mode: mono
+    N: null
+  hash: 96eee7007d
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-040-R7X20-MT8-928337
+  u: 40
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 0.0
+  M_by: ''

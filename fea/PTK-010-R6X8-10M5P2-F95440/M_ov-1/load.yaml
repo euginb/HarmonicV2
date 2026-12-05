@@ -1,0 +1,94 @@
+form: M_ov/1
+config: PTK-010-R6X8-10M5P2-F95440
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.2
+    R_sum: 60.15
+    d_root: 128.7
+    t: 13.65
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.19178
+    b_Rc: 0.1124
+    n: 10
+    depth_t: 0.17582
+  cat:
+    mode: free
+    N: null
+  hash: ad05a1857d
+unit: Н на 1 Н·м; мм; МПа
+E: 210000.0
+mode: free
+ring:
+  Rc: 71.175
+  t: 13.65
+  b: 8.0
+  I: 1695.5
+rows:
+- row: 1
+  phase: 0.0
+  z_c: 6.0
+- row: 2
+  phase: 90.0
+  z_c: 17.0
+- row: 3
+  phase: 180.0
+  z_c: 28.0
+- row: 4
+  phase: 270.0
+  z_c: 39.0
+formula:
+  w1: 0.00036913041344125656
+  s1: 0.4970059807359219
+  W: 0.36452170374968995
+  Mb: 1.1612557092142806
+  M1: 82.65237510332642
+  M1_ring: 82.65237510332642
+  beam_k: 1
+  w1_k: 0.0003663838977646563
+  w1_thin: 0.00035832711464158184
+  kappa: 1.0
+cases:
+- j: 0
+  tags:
+  - j_W
+  - j_M
+  F_x: -3.889759
+  F_y: 20.831259
+  sum_F_t: 4.57269
+  harm:
+    A_r0: 4.081953
+    A_r1: 0.0
+    B_r1: 6.631456
+    A_t0: 0.727766
+    A_t1: -0.00066
+    B_t1: 1.238149
+  bodies:
+  - row: 1
+    z_c: 6.0
+    phi: 36.0
+    F_r: 4.898605
+    F_t: 0.631007
+  - row: 1
+    z_c: 6.0
+    phi: 72.0
+    F_r: 7.925227
+    F_t: 1.653482
+  - row: 1
+    z_c: 6.0
+    phi: 108.0
+    F_r: 7.925227
+    F_t: 1.655338
+  - row: 1
+    z_c: 6.0
+    phi: 144.0
+    F_r: 4.898605
+    F_t: 0.632862

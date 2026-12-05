@@ -1,0 +1,39 @@
+run: PTK-010-R6X8-MT8-909B2B__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-010-R6X8-MT8-909B2B
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.2
+    R_sum: 60.15
+    d_root: 128.7
+    t: 9.65
+    b: 8.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.1395
+    b_Rc: 0.11565
+    n: 10
+    depth_t: 0.2487
+  cat:
+    mode: mono
+    N: null
+  hash: c05e3a400f
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-010-R6X8-MT8-909B2B
+  u: 10
+  roller: R_D6x8
+  D: null
+  B: null
+  M: 77.6
+  M_by: сепаратор

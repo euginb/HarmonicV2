@@ -1,0 +1,39 @@
+run: PTK-010-R7X20-MT8-4A60F4__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-010-R7X20-MT8-4A60F4
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.4
+    R_sum: 63.5
+    d_root: 136.8
+    t: 9.6
+    b: 20.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.13115
+    b_Rc: 0.27322
+    n: 10
+    depth_t: 0.29167
+  cat:
+    mode: mono
+    N: null
+  hash: f1d2d014ad
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-010-R7X20-MT8-4A60F4
+  u: 10
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 239.0
+  M_by: сепаратор

@@ -1,0 +1,39 @@
+run: PTK-032-R4X12-MT8-9B0605__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-032-R4X12-MT8-9B0605
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 0.8
+    R_sum: 81.65
+    d_root: 168.9
+    t: 9.55
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.10703
+    b_Rc: 0.13449
+    n: 32
+    depth_t: 0.16754
+  cat:
+    mode: mono
+    N: null
+  hash: 8e17f7a4f1
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-032-R4X12-MT8-9B0605
+  u: 32
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 337.2
+  M_by: сепаратор

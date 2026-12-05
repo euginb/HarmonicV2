@@ -1,0 +1,39 @@
+run: PTK-032-R5X5-MT8-E9C9A7__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-032-R5X5-MT8-E9C9A7
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.0
+    R_sum: 87.95
+    d_root: 182.9
+    t: 10.05
+    b: 5.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.10417
+    b_Rc: 0.05183
+    n: 32
+    depth_t: 0.199
+  cat:
+    mode: mono
+    N: null
+  hash: f2d0985f56
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-032-R5X5-MT8-E9C9A7
+  u: 32
+  roller: R_D5x5
+  D: null
+  B: null
+  M: 509.2
+  M_by: сепаратор

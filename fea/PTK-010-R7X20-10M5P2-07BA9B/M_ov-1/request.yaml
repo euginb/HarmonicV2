@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:33
+  case: PTK-010-R7X20-10M5P2-07BA9B
+  steps: 6
+  deck_sha: c726964eee605d92e20470cb1c52d51f3d0b44be7a7ece8f85f50ffe9084430a
+  dat_sha: 84202d0a9a0727befe5070052de8ab4b320bb62e90644252cc16183d7262cc39
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-010-R7X20-10M5P2-07BA9B
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.4
+    R_sum: 63.5
+    d_root: 136.8
+    t: 13.6
+    b: 20.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.18085
+    b_Rc: 0.26596
+    n: 10
+    depth_t: 0.20588
+  cat:
+    mode: free
+    N: null
+  hash: dba97e3d94
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-010-R7X20-10M5P2-07BA9B
+  u: 10
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 239.0
+  M_by: сепаратор

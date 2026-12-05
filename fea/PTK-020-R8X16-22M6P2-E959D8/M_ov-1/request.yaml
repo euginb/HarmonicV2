@@ -1,0 +1,47 @@
+run:
+  date: 2026-12-05 23:34
+  case: PTK-020-R8X16-22M6P2-E959D8
+  steps: 6
+  deck_sha: 3e7be22ba421069b928661f3aedb10eaafa11936cdebb0710536fd2e179de753
+  dat_sha: 110c9f34efbcc790ce6cd2c8ede876c5a08c4049efcb630377612b6d957514a5
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-020-R8X16-22M6P2-E959D8
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 20
+    z: 21
+    a_w: 1.6
+    R_sum: 81.25
+    d_root: 173.7
+    t: 14.65
+    b: 16.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.15556
+    b_Rc: 0.1699
+    n: 20
+    depth_t: 0.21843
+  cat:
+    mode: free
+    N: null
+  hash: c21a5ba3d6
+status: done
+created: '2026-12-05'
+exec:
+  id: PTK-020-R8X16-22M6P2-E959D8
+  u: 20
+  roller: R_D8x16
+  D: null
+  B: null
+  M: 559.2
+  M_by: сепаратор
