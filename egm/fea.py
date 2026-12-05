@@ -106,10 +106,17 @@ def check_run(d):
     if key.get("hash") != _hash(d["form"], key.get("params")):
         err.append("key.hash не совпадает с key.params — ключ правлен руками")
     qty = (QTY_K if d["kind"] == "K" else QTY if d["kind"] == "C" else {}).get(d["form"], ())
+    # Д-185: C собирается по тем величинам, что есть в постановке (дека без *EL FILE S даёт
+    # только w1); s1 тогда не входит ни в formula, ни в results, apply_ring берёт 1.0.
+    if d["kind"] in ("K", "C") and not (d["formula"] or {}):
+        err.append("formula пуста — нечего сверять")
     for q in qty:
-        f, m = (d["formula"] or {}).get(q), (d["results"] or {}).get(q)
-        if not f or m is None:
-            err.append(f"нет {q} в results/formula")
+        f = (d["formula"] or {}).get(q)
+        if f is None:
+            continue
+        m = (d["results"] or {}).get(q)
+        if m is None:
+            err.append(f"нет {q} в results (в formula есть)")
             continue
         c = (d.get("C") or {}).get(q)
         if c is None or abs(c - m / f) > 1e-3 * max(1.0, abs(m / f)):

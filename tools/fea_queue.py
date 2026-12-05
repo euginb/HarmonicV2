@@ -157,7 +157,7 @@ def main(argv):
         rc = subprocess.call(cmd)
         bad += rc != 0
     print(f"готово: {len(todo) - bad}, с ошибкой: {bad}")
-    print("дальше: check.yaml рядом с заявкой; сборка result.yaml — Д-184 (следующий шаг)")
+    print("дальше: check.yaml и result.yaml рядом с заявкой, fea/registry.yaml пересобран (Д-185)")
     return 1 if bad else 0
 
 

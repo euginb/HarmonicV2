@@ -1,5 +1,841 @@
 # fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
 # python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
 rev: 1
-calib_rev: '0'
-runs: []
+calib_rev: d55aa3cf
+runs:
+- run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
+  path: PTK-010-R6X8-10M5P2-F95440/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-010-R6X8-10M5P2-F95440
+  hash: ad05a1857d
+  coords:
+    t_Rc: 0.19178
+    b_Rc: 0.1124
+    n: 10
+    depth_t: 0.17582
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.005466
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-010-R7X20-10M5P2-07BA9B/M_ov-1
+  path: PTK-010-R7X20-10M5P2-07BA9B/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-010-R7X20-10M5P2-07BA9B
+  hash: dba97e3d94
+  coords:
+    t_Rc: 0.18085
+    b_Rc: 0.26596
+    n: 10
+    depth_t: 0.20588
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.000201
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-010-R8X16-10M5P2-53162A/M_ov-1
+  path: PTK-010-R8X16-10M5P2-53162A/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-010-R8X16-10M5P2-53162A
+  hash: bc7ce06b3b
+  coords:
+    t_Rc: 0.17103
+    b_Rc: 0.20196
+    n: 10
+    depth_t: 0.23616
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.995999
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
+  path: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-010-R8X8-10M5P2-D12AFA
+  hash: 252ff11796
+  coords:
+    t_Rc: 0.17103
+    b_Rc: 0.10098
+    n: 10
+    depth_t: 0.23616
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.996027
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-020-R5X8-10M5P2-F099ED/M_ov-1
+  path: PTK-020-R5X8-10M5P2-F099ED/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R5X8-10M5P2-F099ED
+  hash: 5631048ae4
+  coords:
+    t_Rc: 0.17026
+    b_Rc: 0.09592
+    n: 20
+    depth_t: 0.14085
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.99964
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-020-R6X8-22M6P2-AC5456/M_ov-1
+  path: PTK-020-R6X8-22M6P2-AC5456/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R6X8-22M6P2-AC5456
+  hash: d1b50ccd29
+  coords:
+    t_Rc: 0.16484
+    b_Rc: 0.08791
+    n: 20
+    depth_t: 0.16
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.99747
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-020-R7X20-22M6P2-4F9B10/M_ov-1
+  path: PTK-020-R7X20-22M6P2-4F9B10/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R7X20-22M6P2-4F9B10
+  hash: 0807acc482
+  coords:
+    t_Rc: 0.1871
+    b_Rc: 0.25284
+    n: 20
+    depth_t: 0.18919
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.004707
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-020-R7X20-22M6P2-C93C63/M_ov-1
+  path: PTK-020-R7X20-22M6P2-C93C63/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R7X20-22M6P2-C93C63
+  hash: f263c8d081
+  coords:
+    t_Rc: 0.15728
+    b_Rc: 0.21254
+    n: 20
+    depth_t: 0.18919
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.995065
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
+  path: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R8X16-22M6P2-E959D8
+  hash: c21a5ba3d6
+  coords:
+    t_Rc: 0.15556
+    b_Rc: 0.1699
+    n: 20
+    depth_t: 0.21843
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.9949
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
+  path: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R8X8-10M5P2-7F8C53
+  hash: 0d184e0396
+  coords:
+    t_Rc: 0.15065
+    b_Rc: 0.08517
+    n: 20
+    depth_t: 0.22615
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.993747
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R3X8-22M6P2-D03D30/M_ov-1
+  path: PTK-032-R3X8-22M6P2-D03D30/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R3X8-22M6P2-D03D30
+  hash: 4cff28736a
+  coords:
+    t_Rc: 0.19632
+    b_Rc: 0.09816
+    n: 32
+    depth_t: 0.075
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.009945
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R4X12-22M6P2-36DB3F/M_ov-1
+  path: PTK-032-R4X12-22M6P2-36DB3F/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R4X12-22M6P2-36DB3F
+  hash: fe9cd0b401
+  coords:
+    t_Rc: 0.18538
+    b_Rc: 0.13047
+    n: 32
+    depth_t: 0.09384
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.004664
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R5X5-22M6P2-014972/M_ov-1
+  path: PTK-032-R5X5-22M6P2-014972/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R5X5-22M6P2-014972
+  hash: ed3b5fb3f0
+  coords:
+    t_Rc: 0.23885
+    b_Rc: 0.05542
+    n: 32
+    depth_t: 0.09281
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.029757
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R5X5-22M6P2-9DFBF2/M_ov-1
+  path: PTK-032-R5X5-22M6P2-9DFBF2/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R5X5-22M6P2-9DFBF2
+  hash: 922c5375e9
+  coords:
+    t_Rc: 0.17848
+    b_Rc: 0.05392
+    n: 32
+    depth_t: 0.12085
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.002212
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R5X5-22M6P2-AF75BA/M_ov-1
+  path: PTK-032-R5X5-22M6P2-AF75BA/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R5X5-22M6P2-AF75BA
+  hash: d60bfaf3f0
+  coords:
+    t_Rc: 0.1717
+    b_Rc: 0.05349
+    n: 32
+    depth_t: 0.12461
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.000053
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R5X5-22M6P2-C91FBA/M_ov-1
+  path: PTK-032-R5X5-22M6P2-C91FBA/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R5X5-22M6P2-C91FBA
+  hash: 922c5375e9
+  coords:
+    t_Rc: 0.17848
+    b_Rc: 0.05392
+    n: 32
+    depth_t: 0.12085
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.002212
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
+  path: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R6X6-22M6P2-8CAD32
+  hash: 57c7c8d59d
+  coords:
+    t_Rc: 0.16187
+    b_Rc: 0.06453
+    n: 32
+    depth_t: 0.15947
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.999256
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R6X8-22M6P2-2B11E9/M_ov-1
+  path: PTK-032-R6X8-22M6P2-2B11E9/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R6X8-22M6P2-2B11E9
+  hash: 2f079d8e21
+  coords:
+    t_Rc: 0.1717
+    b_Rc: 0.08558
+    n: 32
+    depth_t: 0.14953
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.001961
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R6X8-22M6P2-6D1B73/M_ov-1
+  path: PTK-032-R6X8-22M6P2-6D1B73/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R6X8-22M6P2-6D1B73
+  hash: 048ab23235
+  coords:
+    t_Rc: 0.22651
+    b_Rc: 0.08818
+    n: 32
+    depth_t: 0.11679
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.022565
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R6X8-22M6P2-8CF6E9/M_ov-1
+  path: PTK-032-R6X8-22M6P2-8CF6E9/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R6X8-22M6P2-8CF6E9
+  hash: de8bc20008
+  coords:
+    t_Rc: 0.16187
+    b_Rc: 0.08604
+    n: 32
+    depth_t: 0.15947
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.999228
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R6X8-22M6P2-91DFD9/M_ov-1
+  path: PTK-032-R6X8-22M6P2-91DFD9/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R6X8-22M6P2-91DFD9
+  hash: 2f079d8e21
+  coords:
+    t_Rc: 0.1717
+    b_Rc: 0.08558
+    n: 32
+    depth_t: 0.14953
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.001961
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
+  path: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X20-10M5P2-BCC6E4
+  hash: cbfb9e58c5
+  coords:
+    t_Rc: 0.16088
+    b_Rc: 0.23746
+    n: 32
+    depth_t: 0.20664
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.994009
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R7X20-22M5P2-178443/M_ov-1
+  path: PTK-032-R7X20-22M5P2-178443/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X20-22M5P2-178443
+  hash: 673c925d8e
+  coords:
+    t_Rc: 0.15524
+    b_Rc: 0.21339
+    n: 32
+    depth_t: 0.19244
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.994311
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R7X20-22M5P2-507B63/M_ov-1
+  path: PTK-032-R7X20-22M5P2-507B63/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X20-22M5P2-507B63
+  hash: 673c925d8e
+  coords:
+    t_Rc: 0.15524
+    b_Rc: 0.21339
+    n: 32
+    depth_t: 0.19244
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.994311
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R7X20-22M5P2-63DB2F/M_ov-1
+  path: PTK-032-R7X20-22M5P2-63DB2F/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X20-22M5P2-63DB2F
+  hash: 118ff331fb
+  coords:
+    t_Rc: 0.15358
+    b_Rc: 0.22669
+    n: 32
+    depth_t: 0.20664
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.992925
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R7X20-22M5P2-CDAEFF/M_ov-1
+  path: PTK-032-R7X20-22M5P2-CDAEFF/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X20-22M5P2-CDAEFF
+  hash: 1285b62ea0
+  coords:
+    t_Rc: 0.1438
+    b_Rc: 0.21226
+    n: 32
+    depth_t: 0.20664
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.992133
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
+  path: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X8-22M6P2-3AAB23
+  hash: 21323809a9
+  coords:
+    t_Rc: 0.21431
+    b_Rc: 0.0877
+    n: 32
+    depth_t: 0.14322
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.013086
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R8X16-22M6P2-02C321/M_ov-1
+  path: PTK-032-R8X16-22M6P2-02C321/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X16-22M6P2-02C321
+  hash: b24fd5f9b0
+  coords:
+    t_Rc: 0.15256
+    b_Rc: 0.16719
+    n: 32
+    depth_t: 0.21918
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.992123
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R8X16-22M6P2-91BD3A/M_ov-1
+  path: PTK-032-R8X16-22M6P2-91BD3A/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X16-22M6P2-91BD3A
+  hash: b24fd5f9b0
+  coords:
+    t_Rc: 0.15256
+    b_Rc: 0.16719
+    n: 32
+    depth_t: 0.21918
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.992123
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R8X16-22M6P2-BE178B/M_ov-1
+  path: PTK-032-R8X16-22M6P2-BE178B/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X16-22M6P2-BE178B
+  hash: b24fd5f9b0
+  coords:
+    t_Rc: 0.15256
+    b_Rc: 0.16719
+    n: 32
+    depth_t: 0.21918
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.992123
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R8X16-22M6P2-BE2CBC/M_ov-1
+  path: PTK-032-R8X16-22M6P2-BE2CBC/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X16-22M6P2-BE2CBC
+  hash: b24fd5f9b0
+  coords:
+    t_Rc: 0.15256
+    b_Rc: 0.16719
+    n: 32
+    depth_t: 0.21918
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.992123
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
+  path: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X8-22M6P2-3A5D4B
+  hash: 81f7d19077
+  coords:
+    t_Rc: 0.15256
+    b_Rc: 0.08359
+    n: 32
+    depth_t: 0.21918
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.992097
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
+  path: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R5X5-22M6P2-EB78F5
+  hash: e22ce71967
+  coords:
+    t_Rc: 0.17403
+    b_Rc: 0.05355
+    n: 40
+    depth_t: 0.12308
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.002118
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
+  path: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R6X6-22M6P2-6A2755
+  hash: 9597556a39
+  coords:
+    t_Rc: 0.16332
+    b_Rc: 0.06426
+    n: 40
+    depth_t: 0.15738
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.995301
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-040-R6X8-22M6P2-668383/M_ov-1
+  path: PTK-040-R6X8-22M6P2-668383/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R6X8-22M6P2-668383
+  hash: 51fb7d2cff
+  coords:
+    t_Rc: 0.16332
+    b_Rc: 0.08568
+    n: 40
+    depth_t: 0.15738
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.995303
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-040-R7X20-22M6P2-3C457F/M_ov-1
+  path: PTK-040-R7X20-22M6P2-3C457F/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R7X20-22M6P2-3C457F
+  hash: 558a7cd874
+  coords:
+    t_Rc: 0.14373
+    b_Rc: 0.19488
+    n: 40
+    depth_t: 0.18983
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.990489
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-040-R8X16-22M6P2-15DA56/M_ov-1
+  path: PTK-040-R8X16-22M6P2-15DA56/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R8X16-22M6P2-15DA56
+  hash: 26c1b4ce32
+  coords:
+    t_Rc: 0.12656
+    b_Rc: 0.13775
+    n: 40
+    depth_t: 0.21769
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.987772
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-040-R8X8-22M6P2-2183F6/M_ov-1
+  path: PTK-040-R8X8-22M6P2-2183F6/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R8X8-22M6P2-2183F6
+  hash: 647aa202ef
+  coords:
+    t_Rc: 0.12656
+    b_Rc: 0.06888
+    n: 40
+    depth_t: 0.21769
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.987772
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-050-R3X8-22M6P2-BCC211/M_ov-1
+  path: PTK-050-R3X8-22M6P2-BCC211/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R3X8-22M6P2-BCC211
+  hash: 3386719a9e
+  coords:
+    t_Rc: 0.20233
+    b_Rc: 0.08679
+    n: 50
+    depth_t: 0.06434
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 1.011269
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
+  path: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R4X12-10M5P2-565A3F
+  hash: 6d9878af1d
+  coords:
+    t_Rc: 0.17178
+    b_Rc: 0.14724
+    n: 50
+    depth_t: 0.11429
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.998577
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
+  path: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R5X5-22M6P2-FE2A32
+  hash: 419a0f92fe
+  coords:
+    t_Rc: 0.17461
+    b_Rc: 0.05356
+    n: 50
+    depth_t: 0.1227
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.997994
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
+  path: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R6X6-22M6P2-7EF678
+  hash: fa918f15cd
+  coords:
+    t_Rc: 0.13543
+    b_Rc: 0.05547
+    n: 50
+    depth_t: 0.16382
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.989153
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-050-R7X20-22M6P2-77C438/M_ov-1
+  path: PTK-050-R7X20-22M6P2-77C438/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R7X20-22M6P2-77C438
+  hash: 33dae7487e
+  coords:
+    t_Rc: 0.11958
+    b_Rc: 0.15997
+    n: 50
+    depth_t: 0.18729
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.98701
+  status: accepted
+  usable: true
+  why: ''
+- run: PTK-050-R8X16-22M6P2-CA05D4/M_ov-1
+  path: PTK-050-R8X16-22M6P2-CA05D4/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R8X16-22M6P2-CA05D4
+  hash: 17fa6c24ba
+  coords:
+    t_Rc: 0.10415
+    b_Rc: 0.11297
+    n: 50
+    depth_t: 0.21695
+  cat:
+    mode: free
+    N: null
+  C:
+    w1: 0.985572
+  status: accepted
+  usable: true
+  why: ''

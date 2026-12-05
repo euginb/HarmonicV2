@@ -1,0 +1,38 @@
+run: PTK-040-R7X20-22M6P2-3C457F/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-040-R7X20-22M6P2-3C457F
+geom_sha: 558a7cd874
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 40
+    z: 41
+    a_w: 1.4
+    R_sum: 90.35
+    d_root: 190.5
+    t: 14.75
+    b: 20.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.14373
+    b_Rc: 0.19488
+    n: 40
+    depth_t: 0.18983
+  cat:
+    mode: free
+    N: null
+  hash: 558a7cd874
+results:
+  w1: 7.0817e-05
+formula:
+  w1: 7.1497028e-05
+C:
+  w1: 0.990489
+status: accepted
+note: C по w1; s1 не входит в постановку (нет *EL FILE S)
+date: '2026-12-05'

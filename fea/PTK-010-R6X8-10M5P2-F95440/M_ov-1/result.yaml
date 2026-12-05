@@ -1,0 +1,38 @@
+run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-010-R6X8-10M5P2-F95440
+geom_sha: ad05a1857d
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.2
+    R_sum: 60.15
+    d_root: 128.7
+    t: 13.65
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.19178
+    b_Rc: 0.1124
+    n: 10
+    depth_t: 0.17582
+  cat:
+    mode: free
+    N: null
+  hash: ad05a1857d
+results:
+  w1: 0.000371148
+formula:
+  w1: 0.000369130413
+C:
+  w1: 1.005466
+status: accepted
+note: C по w1; s1 не входит в постановку (нет *EL FILE S)
+date: '2026-12-05'

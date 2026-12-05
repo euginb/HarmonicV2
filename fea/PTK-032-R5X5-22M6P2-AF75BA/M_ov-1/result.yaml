@@ -1,0 +1,38 @@
+run: PTK-032-R5X5-22M6P2-AF75BA/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-032-R5X5-22M6P2-AF75BA
+geom_sha: d60bfaf3f0
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.0
+    R_sum: 81.95
+    d_root: 170.9
+    t: 16.05
+    b: 5.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.1717
+    b_Rc: 0.05349
+    n: 32
+    depth_t: 0.12461
+  cat:
+    mode: free
+    N: null
+  hash: d60bfaf3f0
+results:
+  w1: 0.0002851
+formula:
+  w1: 0.000285084895
+C:
+  w1: 1.000053
+status: accepted
+note: C по w1; s1 не входит в постановку (нет *EL FILE S)
+date: '2026-12-05'
