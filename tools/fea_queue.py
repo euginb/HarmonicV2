@@ -72,7 +72,7 @@ def planned(rows, lim, reg, dry=False):
         if key["hash"] in done:
             skip_done += 1
             continue
-        p = QUEUE / rid / ("_" + FORM.replace("/", "_")) / REQ
+        p = QUEUE / rid / FORM.replace("/", "-") / REQ   # как у run_ccx.sh: M_ov-1
         if p.exists() or p in seen:
             skip_queue += 1
             continue
