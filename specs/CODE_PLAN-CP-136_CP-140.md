@@ -435,3 +435,6 @@ CP-136 разбит на три части (Д-176):
 > **CP-136d (после 136c).** CAD монолита: `ptk_ring.build` и `assy.item_meta` для `.07`
 > при `ring_joint: mono` — крышка с торцевыми зубьями, без `ring_holes`/`d_bc`; сейчас там
 > осознанная ошибка «CAD монолита — CP-136d». Точение наружного Ø — Д-179.
+
+- CP-136d-1 (rev17.8): монолит в CAD — build_mono, m.slots как данные, сборка без .05, .07 — отказ CP-136d-2; запас «на трубу» ring_d_keep (Д-180), joint.m/turned/alt.
+- CP-136d-2: step.solid по m.slots, крышка .07A с зубьями (Д-181 — вариант паза), ptk_layout/ptk_design без d_bc, листы TechDraw без «Dотв»; контекст cp136d.

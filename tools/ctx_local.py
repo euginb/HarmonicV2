@@ -214,6 +214,12 @@ PROFILES["cp136b_slim"] = {
                "`egm/cad/*`, `fea_*`, деки, статьи МКЭ — нужны в CP-136c/d, не здесь."],
 }
 
+PROFILES["cp136d"] = {**PROFILES["cp136b_slim"],
+    "title": "CP-136d-1: монолит в CAD, запас на трубу",
+    "whole": ['egm/ptk.py', 'egm/ptk_force.py', 'egm/ptk_parts.py', 'egm/ptk_doc.py', 'egm/cad/ptk_ring.py', 'egm/cad/assy.py', 'egm/cad/model.py', 'egm/cad/step.py', 'egm/cad/ptk_cover.py', 'tools/freecad_techdraw.py', 'specs/ptk_input.yaml', 'specs/DECISIONS.md'],
+    "slices": [], "decisions": [], "oq": []}
+
+
 PROFILES["cp136b"] = {
     "title": "CP-136b: ring_joint bolts|mono, код ID MONO/T8, t_hold по Д-152, ring_fit до Ø194",
     "whole": PROFILES["cp136"]["whole"] + [

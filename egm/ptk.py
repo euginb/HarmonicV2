@@ -113,6 +113,8 @@ class PtkLimits:
     ring_z_sig: float = 100.0     #   [σ_см] грани, МПа (крышка 40Х 28…32 HRC, реверс; OQ-64)
     ring_z_tau: float = 60.0      #   [τ] зуба, МПа (OQ-64)
     ring_z_K: float = 2.0         #   неравномерность по зубьям (посадка 0…5 мкм, шаг ≤ 5 мкм)
+    ring_d_keep: float = 2.0      # CP-136d (Д-180): не точить наружный Ø, если d_out_max − D ≤ этого,
+                                  #   мм (черновой 1 мм на сторону) — бесплатный запас; не в ID
     ring_grade: str = ""          # CP-130: марка венца (σ₋₁ ядра из materials.yaml); "" — ниже
     ring_sigma_m1: float = 509.0  # CP-130: σ₋₁ венца, МПа, при пустом ring_grade (40Х)
     ring_K: float = 2.0           # CP-130: концентрация (отверстия у нейтрали, зубья) — сверить
@@ -767,6 +769,18 @@ def teeth(d_root, d_out, u, lim):
             "M_t": fl(Mt), "M_z": fl(M), "by": by}
 
 
+def _keep(d, lim):
+    """CP-136d (Д-180): труба d_out_max — заготовка всегда; если подобранный D отличается
+    от неё не больше ring_d_keep, наружный Ø не точится (D = d_out_max), иначе — точится до D."""
+    top = lim.d_out_max
+    return top if top and d < top - 1e-9 and top - d <= lim.ring_d_keep + 1e-9 else d
+
+
+def _ring_mass(d_out, d_root, L, lim):
+    """CP-136d: масса монолита без зубьев профиля (кольцо D_В…D), кг — оценка снизу."""
+    return round(lim.rho * math.pi / 4 * (d_out ** 2 - d_root ** 2) * L * 1e-9, 2)
+
+
 def joint_self_test():
     """CP-136b (Д-178): зубья, код ID, хэш bolts без ring_joint, фазировка s = 0."""
     lim = replace(PtkLimits(), ring_joint="mono", ring_ov_mode="mono")
@@ -785,6 +799,11 @@ def joint_self_test():
     ph = phasing(33, 32, h, lim)
     assert ph["variants"] == 1 and all(x["s"] == 0 for x in ph["rows"])
     assert [x["cage"] for x in ph["rows"]] == [0.0, 8.4375, 5.625, 2.8125], ph["rows"]
+    lk = replace(lim, d_out_max=203.0)                  # CP-136d (Д-180)
+    assert _keep(201.0, lk) == 203.0 and _keep(199.0, lk) == 199.0 and _keep(203.0, lk) == 203.0
+    assert _keep(202.0, replace(lk, ring_d_keep=0.0)) == 202.0
+    assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - 7.66) < 0.01
+    assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - _ring_mass(194.0, 174.9, 117.0, lim) - 2.58) < 0.01
     return True
 
 
@@ -968,7 +987,8 @@ def ring_fit(n, z, a, R, d_root, d_out, b, lim, sig_allow, target, pitch=None):
 def mono_fit(n, z, a, R, d_root, u, b, lim, sig_allow, target, pitch):
     """CP-136b (Д-178): D монолита — наименьший с шагом d_out_step от D_min = D_В + 2·ring_t_min
     до d_out_max, при котором min(M_ov, M_z) >= target; target 0 — D_min (легчайший).
-    -> (D_min, D, ring_ov, teeth). Не дотянул до d_out_max — D = d_out_max, предел в строке."""
+    -> (D_min, D, ring_ov, teeth). Не дотянул до d_out_max — D = d_out_max, предел в строке.
+    CP-136d (Д-180): D в пределах ring_d_keep от d_out_max — не точится (D = d_out_max)."""
     lo = _ceil(d_root + 2 * lim.ring_t_min, lim.d_out_step)
     top, step, d = lim.d_out_max or 1.5 * lo, lim.d_out_step or 1.0, lo
     while True:
@@ -976,8 +996,14 @@ def mono_fit(n, z, a, R, d_root, u, b, lim, sig_allow, target, pitch):
         tz = teeth(d_root, d, u, lim)
         if (target <= 0 or min(o["M_ov"], tz["M_z"]) >= target - 1e-9
                 or d + step > top + 1e-9):
-            return lo, d, o, tz
+            break
         d = round(d + step, 6)
+    dk = _keep(d, lim)
+    if dk != d:
+        d = dk
+        o = ring_ov(n, z, a, R, d_root, d, b, lim, sig_allow, pitch)
+        tz = teeth(d_root, d, u, lim)
+    return lo, d, o, tz
 
 
 def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fill=False,
@@ -1062,8 +1088,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         band = lim.ring_t_min / 2                       # Drol_max: 4·band = 2·ring_t_min
     else:
         rg, rerr = ring(d_root, holes, fast, lim, wall)
+        band = _band(holes, fast, wall)                 # CP-136d: только для bolts
     r.errors += rerr
-    band = _band(holes, fast, wall)
     if lim.d_out_max:                                   # None / 0 — без предела габарита (Д-43)
         r.Drol_max = math.floor((lim.d_out_max - 4 * band) / (d_root / D) * 100) / 100
         if rg["d_out"] > lim.d_out_max:
@@ -1083,6 +1109,15 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
                                (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al, pz),
                                 teeth(d_root, d0, u, lim)))
             rg["t_hold"] = r.joint["M_z"]
+            Lm = lim.rows * pz + (lim.rows + 1) * lim.row_gap      # длина монолита = B пакета
+            r.joint["m"] = _ring_mass(d1, d_root, Lm, lim)          # CP-136d (Д-180)
+            r.joint["turned"] = bool(lim.d_out_max and d1 < lim.d_out_max - 1e-9)
+            if fits and r.joint["turned"]:                          # Д-179: оба варианта в строке
+                top = lim.d_out_max
+                oa = ring_ov(n, z, a, R, d_root, top, rol["l"], lim, s_al, pz)
+                r.joint["alt"] = {"D": top, "M_ov": oa["M_ov"],
+                                  "M_z": teeth(d_root, top, u, lim)["M_z"],
+                                  "dm": round(_ring_mass(top, d_root, Lm, lim) - r.joint["m"], 2)}
         else:
             d1, ro = (ring_fit(n, z, a, R, d_root, d0, rol["l"], lim, s_al, tgt, pz) if fits
                       else (d0, ring_ov(n, z, a, R, d_root, d0, rol["l"], lim, s_al, pz)))
