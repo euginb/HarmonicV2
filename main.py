@@ -152,7 +152,9 @@ def run_ptk(prices):
         phasing=phasing,
         mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim),
         calib_rev=fea.build_registry()["calib_rev"],
-        fea_apply=str(bool(lim.fea_apply)).lower())   # CP-95
+        fea_apply=str(bool(lim.fea_apply)).lower(),  # CP-95
+        ring_joint=getattr(lim, "ring_joint", "bolts"),
+        ring_ov_mode=getattr(lim, "ring_ov_mode", "free"))   # CP-136b: подсказка в шапке
     write("specs", "SPEC-10_PTK_CALC.md", text)
     bad = [f"SPEC-10: в шаблоне нет полей {missing}"] if missing else []
     bad += _table_check(text)          # CP-106: таблицы, где разделитель не совпал с шапкой
