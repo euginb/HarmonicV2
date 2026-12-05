@@ -1,4 +1,12 @@
-run: PTK-032-R5X5-22M6P2-014972__M_ov_1
+run:
+  date: 2026-12-05 23:34
+  case: PTK-032-R5X5-22M6P2-014972
+  steps: 6
+  deck_sha: 08825534e7e4fcac9fe7da3aa620679f7caeba2459b5404443df75d3892533f7
+  dat_sha: eb70d5e7ea77e9b6f14da38f43d723dfdcce662435b30b217e822688e136af21
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-032-R5X5-22M6P2-014972
@@ -27,7 +35,7 @@ key:
     mode: free
     N: null
   hash: ed3b5fb3f0
-status: pending
+status: done
 created: '2026-12-05'
 exec:
   id: PTK-032-R5X5-22M6P2-014972

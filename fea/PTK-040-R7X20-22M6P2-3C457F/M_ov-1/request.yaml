@@ -1,4 +1,12 @@
-run: PTK-040-R7X20-22M6P2-3C457F__M_ov_1
+run:
+  date: 2026-12-05 23:36
+  case: PTK-040-R7X20-22M6P2-3C457F
+  steps: 6
+  deck_sha: d36593d337dd0f6be69be6d9096fa2ea016e137e4c67d0249638d7a0a350c66d
+  dat_sha: d4f1ffe21e58502365efb8d0cc710c403c62d8189e50150385710c8d2a49abaa
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-040-R7X20-22M6P2-3C457F
@@ -27,7 +35,7 @@ key:
     mode: free
     N: null
   hash: 558a7cd874
-status: pending
+status: done
 created: '2026-12-05'
 exec:
   id: PTK-040-R7X20-22M6P2-3C457F

@@ -1,4 +1,12 @@
-run: PTK-020-R5X8-10M5P2-F099ED__M_ov_1
+run:
+  date: 2026-12-05 23:33
+  case: PTK-020-R5X8-10M5P2-F099ED
+  steps: 6
+  deck_sha: 7233765a0f90b874a8dcef92138cdcf95514844c60b22d600cd6cb87b6447bf6
+  dat_sha: b3c773fb825ed3833bd793db1713a6ccb04735dd2d8a5016d6285b550d0b0b2a
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-020-R5X8-10M5P2-F099ED
@@ -27,7 +35,7 @@ key:
     mode: free
     N: null
   hash: 5631048ae4
-status: pending
+status: done
 created: '2026-12-05'
 exec:
   id: PTK-020-R5X8-10M5P2-F099ED

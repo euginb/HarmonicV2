@@ -176,7 +176,7 @@ c — расстояние от впадин до оси отверстия и �
 ```
 python fea/run_queue.py --list                  # что в очереди (ничего не запускает)
 python fea/run_queue.py --limit 2 --dry-run     # план по первым двум
-python fea/run_queue.py --ccx /путь/к/ccx       # прогон ccx по всей очереди
+python fea/run_queue.py --ccx /путь/к/ccx       # прогон ccx по всей очереди. /путь/к/ccx - команда запуска, напр: "ccx"
 ```
 
 Без ccx (`--ccx`, `CCX=` или PATH) очередь не запускается и заявки остаются `pending`.

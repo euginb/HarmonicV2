@@ -1,4 +1,12 @@
-run: PTK-040-R8X8-22M6P2-2183F6__M_ov_1
+run:
+  date: 2026-12-05 23:36
+  case: PTK-040-R8X8-22M6P2-2183F6
+  steps: 6
+  deck_sha: 25212d1ca49d24aaacf6cf4e025cae8595a6454ccac6bb903f854d2310d272c1
+  dat_sha: 0b235b429d946382c31b4b9e2fbdab99a8f8b43ce8529fa65d5b43ff164f1d33
+  ccx_rc: 0
+  parse_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-040-R8X8-22M6P2-2183F6
@@ -27,7 +35,7 @@ key:
     mode: free
     N: null
   hash: 647aa202ef
-status: pending
+status: done
 created: '2026-12-05'
 exec:
   id: PTK-040-R8X8-22M6P2-2183F6
