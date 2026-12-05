@@ -134,8 +134,9 @@ def run_ptk(prices):
         errs += [tag + e for e in r["errors"]]
         warns += [tag + w for w in r["warnings"]]
     tpl = (TPL / "SPEC-10_PTK_CALC.md.tmpl").read_text(encoding="utf-8")
+    used = {r["mount"] for r in rows if not r["excluded"] and r.get("mount")}
     phasing = "\n\n".join(f"### Крепление `{k}`\n\n" + ptk.phasing_table(lim, h)
-                          for k, h in mounts.items())
+                          for k, h in mounts.items() if k in used)   # CP-136e, Д-182
     text, missing = fill(
         tpl,
         rows="\n".join(table),
