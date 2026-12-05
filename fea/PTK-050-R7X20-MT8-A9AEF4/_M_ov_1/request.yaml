@@ -1,0 +1,39 @@
+run: PTK-050-R7X20-MT8-A9AEF4__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-050-R7X20-MT8-A9AEF4
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 1.4
+    R_sum: 112.65
+    d_root: 235.1
+    t: 9.95
+    b: 20.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.08121
+    b_Rc: 0.16323
+    n: 50
+    depth_t: 0.28141
+  cat:
+    mode: mono
+    N: null
+  hash: d0c6787f3b
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-050-R7X20-MT8-A9AEF4
+  u: 50
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 0.0
+  M_by: ''

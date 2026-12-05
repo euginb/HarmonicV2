@@ -1136,3 +1136,12 @@ DFT прогиба по узлам кольца (m = 2, 4, 6) и `predict_check(
 о состоянии калибровки (`calib_rev`, `fea_apply`): при `calib_rev = 0` и `fea_apply: false`
 поправки C не применены ни к одной позиции, у всех строк `[н/п]`. Ссылка — INS-10 §3.5
 (порядок внесения прогона: `fea_dir`, `build_registry()`, `fea_apply`).
+
+### Д-184. Очередь МКЭ одной командой
+
+`python tools/fea_queue.py`: собирает `fea/registry.yaml`, если его нет; по текущим
+строкам `specs/ptk_configs.yaml` создаёт заявки `fea/<ID>/_M_ov_1/request.yaml` с ключом
+`egm.fea.ring_key` (params/coords/cat/hash), пропуская уже посчитанные (принятый прогон C
+с тем же hash) и уже стоящие в очереди; генерирует `fea/run_queue.py` — один запуск на всю
+очередь через `tools/fea_run_one.py` (точка подключения решателя, схема `result.yaml` —
+`egm/fea.py`). Повторный запуск идемпотентен.

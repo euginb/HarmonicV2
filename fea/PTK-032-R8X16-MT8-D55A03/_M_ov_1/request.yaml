@@ -1,0 +1,39 @@
+run: PTK-032-R8X16-MT8-D55A03__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-032-R8X16-MT8-D55A03
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.6
+    R_sum: 84.8
+    d_root: 180.8
+    t: 11.1
+    b: 16.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.11569
+    b_Rc: 0.16675
+    n: 32
+    depth_t: 0.28829
+  cat:
+    mode: mono
+    N: null
+  hash: 0f9de2c9a1
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-032-R8X16-MT8-D55A03
+  u: 32
+  roller: R_D8x16
+  D: null
+  B: null
+  M: 936.2
+  M_by: сепаратор

@@ -1,0 +1,39 @@
+run: PTK-063-R4X12-MT8-1A29B3__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-063-R4X12-MT8-1A29B3
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 63
+    z: 64
+    a_w: 0.8
+    R_sum: 81.35
+    d_root: 168.3
+    t: 9.85
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.11058
+    b_Rc: 0.13472
+    n: 63
+    depth_t: 0.16244
+  cat:
+    mode: mono
+    N: null
+  hash: 394214cc3c
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-063-R4X12-MT8-1A29B3
+  u: 63
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 384.7
+  M_by: сепаратор

@@ -1,0 +1,39 @@
+run: PTK-032-R3X8-MT8-E18B25__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-032-R3X8-MT8-E18B25
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 0.6
+    R_sum: 71.4
+    d_root: 147.0
+    t: 10.0
+    b: 8.0
+    mode: mono
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.12739
+    b_Rc: 0.10191
+    n: 32
+    depth_t: 0.12
+  cat:
+    mode: mono
+    N: null
+  hash: 9c517dbf19
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-032-R3X8-MT8-E18B25
+  u: 32
+  roller: R_D3x8
+  D: null
+  B: null
+  M: 147.4
+  M_by: сепаратор

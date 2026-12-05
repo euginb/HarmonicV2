@@ -170,6 +170,9 @@ c — расстояние от впадин до оси отверстия и �
 3) включить `limits.fea_apply: true`; 4) `python main.py calc --publish` — метки,
 `calib_rev` и M с поправкой C обновятся (поправка в ID не входит).
 
+Очередь целиком — одной командой: `python tools/fea_queue.py` (реестр + заявки под текущие
+исполнения + `fea/run_queue.py`); запуск — `python fea/run_queue.py`.
+
 ## 4. Шаг 2 — «Проработка» (`python main.py design`)
 
 ### Вход
