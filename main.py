@@ -89,6 +89,10 @@ def _table_check(text, name="SPEC-10"):
     return bad
 
 
+_PH_HEAD = '## Фазировка рядов и сверловка венцов (Д-19)\n\n'
+_PH_TAIL = '\n| Колонка | Поле `phasing[]` | Смысл |\n|---|---|---|\n| p | — | шаг впадин венца, 360°/z |\n| g | — | 360°/НОК(z, N): наименьший поворот, при котором профиль и сверловка одновременно совпадают сами с собой; сдвиги считаются по модулю g |\n| Венцов | `ring_variants` | число разных венцов в пакете |\n| Ряд, φ | `row`, `phi` | номер ряда и фаза эксцентрика генератора относительно ряда 1 |\n| δ/p | `delta_p` | сдвиг профиля ряда относительно ряда 1 в долях шага впадин, (φ mod p)/p |\n| s | `s` | поворот сверловки относительно профиля венца (впадина 0 на 0°) в сторону φ — по нему сверлить; `s_arc_mm` — то же по дуге Ø окр. отв., мм |\n| Сепаратор | `cage` | смещение гнёзд ряда в сепараторе, φ mod 360°/n |\n| Вариант | `variant` | буква венца — группа равного сдвига сверловки s по порядку рядов (§6.4 INS-10): одинаковые буквы — одинаковые детали (одна УП, один номер) |\n\nУгловая фаза передаётся штифтами H7; болты в отверстиях с зазором фазу не держат.\n\n'
+
+
 def run_ptk(prices):
     """SPEC-10: калькулятор ПТК по входу шага 1 (application.yaml → products.PTK, Д-79)."""
     try:
@@ -134,8 +138,10 @@ def run_ptk(prices):
         errs += [tag + e for e in r["errors"]]
         warns += [tag + w for w in r["warnings"]]
     tpl = (TPL / "SPEC-10_PTK_CALC.md.tmpl").read_text(encoding="utf-8")
-    phasing = "\n\n".join(f"### Крепление `{k}`\n\n" + ptk.phasing_table(lim, h)
-                          for k, h in mounts.items())
+    used = {r["mount"] for r in rows if not r["excluded"] and r.get("mount")}
+    subs = "\n\n".join(f"### Крепление `{k}`\n\n" + ptk.phasing_table(lim, h)
+                        for k, h in mounts.items() if k in used)   # CP-136e, Д-182
+    phasing = (_PH_HEAD + subs + _PH_TAIL) if subs else ""   # Д-182: у монолита (mount = MT8) раздела нет
     text, missing = fill(
         tpl,
         rows="\n".join(table),
@@ -150,7 +156,7 @@ def run_ptk(prices):
         excluded=("| ID | u | Тело | Генератор | Код |\n|---|---|---|---|---|\n" + "\n".join(excl))
                  if excl else "нет",
         phasing=phasing,
-        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim),
+        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim, mark=fea.mark), # Д-183
         calib_rev=fea.build_registry()["calib_rev"],
         fea_apply=str(bool(lim.fea_apply)).lower(),  # CP-95
         ring_joint=getattr(lim, "ring_joint", "bolts"),

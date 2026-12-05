@@ -1499,7 +1499,7 @@ def to_rows(results, mounts):
     return [asdict(r) for r in results]
 
 
-def mreq_table(rows, lim):
+def mreq_table(rows, lim, mark=None):
     """CP-95, CP-99: решение под M_req по вариантам (u, M_req) — наименьший (D, B, −M) среди
     реализуемых строк; варианты — limits.u_calc → u → M_req."""
     pairs = sorted({(r["u"], round(float(r["M_req"]), 6)) for r in rows if r.get("M_req")})
@@ -1507,18 +1507,19 @@ def mreq_table(rows, lim):
         return ("не задано (`limits.u_calc` без вариантов `M_req`) — прямая постановка: M есть "
                 "следствие габарита, а не вход.")
     t = ["| u | M_req, Н·м | ID | Тело | Генератор | Сепаратор | dR, мм | $R_\\Sigma$ | D | B | "
-         "M, Н·м (огр.) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+         "M, Н·м (огр.) | МКЭ |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for u, m in pairs:
         ok = [r for r in rows if r["u"] == u and r["ok"] and not r["excluded"]
               and abs(float(r["M_req"]) - m) < 1e-9]
         if not ok:
-            t.append(f"| {u} | {m:g} | нет решения | — | — | — | — | — | — | — | — |")
+            t.append(f"| {u} | {m:g} | нет решения | — | — | — | — | — | — | — | — | — |")
             continue
         b = min(ok, key=lambda r: (r["d_out"], r["width"], -r["M"]))
         gen = (b["bearing"] + (" + обод" if b["gen"] == "rim" else "")
                if b["gen"] in ("bearing", "rim") else "эксцентрик")
         t.append(f"| {u} | {m:g} | `{b['id']}` | {b['roller']} | {gen} | {(b.get('sep_mat') or {}).get('ref') or '—'} | {b['dR']:g} | "
-                 f"{b['R_sum']:g} | {b['d_out']:g} | {b['width']:g} | {b['M']:g} ({b['M_by']}) |")
+                 f"{b['R_sum']:g} | {b['d_out']:g} | {b['width']:g} | {b['M']:g} ({b['M_by']}) | "
+                 f"{(mark(b) if mark else '').strip() or '—'} |")
     return "\n".join(t)
 
 
