@@ -53,17 +53,21 @@ def main(argv):
     a = ap.parse_args(argv)
     ids = [a.id] if a.id else sorted(p.parent.parent.name
                                      for p in (ROOT / "fea").glob("*/M_ov-1/request.yaml"))
-    made, skip, bad = 0, 0, 0
+    made, skip, bad, mono = 0, 0, 0, 0
     for cid in ids:
         try:
             p = build(cid, a.force)
-        except SystemExit as e:
+        except (SystemExit, ValueError) as e:
+            if "mode = mono" in str(e):
+                mono += 1; continue
             print(f" ! {cid}: {e}"); bad += 1; continue
         if p:
             n = p.read_text(encoding="utf-8").count("*STEP")
             print(f" {cid}: {p.relative_to(ROOT)} ({n} шагов)"); made += 1
         else:
             skip += 1
+    if mono:
+        print(f" mono: {mono} заявок — экспорт нагрузки mono не готов (CP-136c)")
     print(f"дек собрано {made}, уже были {skip}, ошибок {bad}")
     return 1 if bad else 0
 
