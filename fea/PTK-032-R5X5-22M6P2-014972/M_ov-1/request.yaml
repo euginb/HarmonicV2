@@ -1,0 +1,39 @@
+run: PTK-032-R5X5-22M6P2-014972__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-032-R5X5-22M6P2-014972
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.0
+    R_sum: 75.95
+    d_root: 158.9
+    t: 21.55
+    b: 5.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.23885
+    b_Rc: 0.05542
+    n: 32
+    depth_t: 0.09281
+  cat:
+    mode: free
+    N: null
+  hash: ed3b5fb3f0
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-032-R5X5-22M6P2-014972
+  u: 32
+  roller: R_D5x5
+  D: null
+  B: null
+  M: 439.7
+  M_by: сепаратор

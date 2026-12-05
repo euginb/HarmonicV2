@@ -1,0 +1,39 @@
+run: PTK-063-R3X8-22M6P2-2C3D52__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-063-R3X8-22M6P2-2C3D52
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 63
+    z: 64
+    a_w: 0.6
+    R_sum: 80.25
+    d_root: 164.7
+    t: 18.65
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.20344
+    b_Rc: 0.08726
+    n: 63
+    depth_t: 0.06434
+  cat:
+    mode: free
+    N: null
+  hash: 34be62a996
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-063-R3X8-22M6P2-2C3D52
+  u: 63
+  roller: R_D3x8
+  D: null
+  B: null
+  M: 326.2
+  M_by: сепаратор

@@ -1,0 +1,39 @@
+run: PTK-010-R6X8-10M5P2-F95440__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-010-R6X8-10M5P2-F95440
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 10
+    z: 11
+    a_w: 1.2
+    R_sum: 60.15
+    d_root: 128.7
+    t: 13.65
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.19178
+    b_Rc: 0.1124
+    n: 10
+    depth_t: 0.17582
+  cat:
+    mode: free
+    N: null
+  hash: ad05a1857d
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-010-R6X8-10M5P2-F95440
+  u: 10
+  roller: R_D6x8
+  D: null
+  B: null
+  M: 77.6
+  M_by: сепаратор

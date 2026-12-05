@@ -1,0 +1,39 @@
+run: PTK-050-R6X6-22M6P2-7EF678__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-050-R6X6-22M6P2-7EF678
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 1.2
+    R_sum: 96.65
+    d_root: 201.7
+    t: 14.65
+    b: 6.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.13543
+    b_Rc: 0.05547
+    n: 50
+    depth_t: 0.16382
+  cat:
+    mode: free
+    N: null
+  hash: fa918f15cd
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-050-R6X6-22M6P2-7EF678
+  u: 50
+  roller: R_D6x6
+  D: null
+  B: null
+  M: 0.0
+  M_by: ''

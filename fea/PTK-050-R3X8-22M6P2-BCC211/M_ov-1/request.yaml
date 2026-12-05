@@ -1,0 +1,39 @@
+run: PTK-050-R3X8-22M6P2-BCC211__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-050-R3X8-22M6P2-BCC211
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 0.6
+    R_sum: 80.75
+    d_root: 165.7
+    t: 18.65
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.20233
+    b_Rc: 0.08679
+    n: 50
+    depth_t: 0.06434
+  cat:
+    mode: free
+    N: null
+  hash: 3386719a9e
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-050-R3X8-22M6P2-BCC211
+  u: 50
+  roller: R_D3x8
+  D: null
+  B: null
+  M: 258.1
+  M_by: венец (овализация)

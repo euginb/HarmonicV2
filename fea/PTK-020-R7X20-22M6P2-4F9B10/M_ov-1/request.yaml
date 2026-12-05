@@ -1,0 +1,39 @@
+run: PTK-020-R7X20-22M6P2-4F9B10__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-020-R7X20-22M6P2-4F9B10
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 20
+    z: 21
+    a_w: 1.4
+    R_sum: 66.8
+    d_root: 143.4
+    t: 14.8
+    b: 20.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.1871
+    b_Rc: 0.25284
+    n: 20
+    depth_t: 0.18919
+  cat:
+    mode: free
+    N: null
+  hash: 0807acc482
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-020-R7X20-22M6P2-4F9B10
+  u: 20
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 502.8
+  M_by: сепаратор

@@ -1,0 +1,39 @@
+run: PTK-050-R4X12-10M5P2-565A3F__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-050-R4X12-10M5P2-565A3F
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 0.8
+    R_sum: 71.7
+    d_root: 149.0
+    t: 14.0
+    b: 12.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.17178
+    b_Rc: 0.14724
+    n: 50
+    depth_t: 0.11429
+  cat:
+    mode: free
+    N: null
+  hash: 6d9878af1d
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-050-R4X12-10M5P2-565A3F
+  u: 50
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 400.2
+  M_by: сепаратор

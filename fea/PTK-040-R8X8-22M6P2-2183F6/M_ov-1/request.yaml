@@ -1,0 +1,39 @@
+run: PTK-040-R8X8-22M6P2-2183F6__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-040-R8X8-22M6P2-2183F6
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 40
+    z: 41
+    a_w: 1.6
+    R_sum: 103.2
+    d_root: 217.6
+    t: 14.7
+    b: 8.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.12656
+    b_Rc: 0.06888
+    n: 40
+    depth_t: 0.21769
+  cat:
+    mode: free
+    N: null
+  hash: 647aa202ef
+status: pending
+created: '2026-12-05'
+exec:
+  id: PTK-040-R8X8-22M6P2-2183F6
+  u: 40
+  roller: R_D8x8
+  D: null
+  B: null
+  M: 0.0
+  M_by: ''
