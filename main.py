@@ -156,7 +156,7 @@ def run_ptk(prices):
         excluded=("| ID | u | Тело | Генератор | Код |\n|---|---|---|---|---|\n" + "\n".join(excl))
                  if excl else "нет",
         phasing=phasing,
-        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim),
+        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim, mark=fea.mark), # Д-183
         calib_rev=fea.build_registry()["calib_rev"],
         fea_apply=str(bool(lim.fea_apply)).lower(),  # CP-95
         ring_joint=getattr(lim, "ring_joint", "bolts"),
