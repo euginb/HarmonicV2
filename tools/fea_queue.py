@@ -197,6 +197,9 @@ def main(argv):
     reg = fea.build_registry(QUEUE)
     items, sd, sq, errs = planned(rows, lim, reg, a.dry_run)
     made = write_all(items, a.dry_run)
+    if not a.dry_run:
+        import subprocess
+        subprocess.call([sys.executable, str(ROOT / "tools/fea_decks.py"), "--all"])
     print(msg)
     print(f"строк {len(rows)}: в очередь {made}, уже посчитано {sd}, уже в очереди {sq}, ошибок {len(errs)}")
     for e in errs[:5]:

@@ -68,8 +68,10 @@ def main(argv):
     case = dirp.parent.name
     print(f"заявка {req.get('config')} · {req.get('form')} · hash {req.get('key', {}).get('hash')}")
     if not deck.exists():
-        print(f" ! нет деки {deck.relative_to(ROOT)}: сначала генератор .inp "
-              "(tools/fea_inp.py) в этой папке")
+        print(" деки нет — собираю tools/fea_decks.py --id", case)
+        subprocess.call([sys.executable, str(ROOT / "tools/fea_decks.py"), "--id", case])
+    if not deck.exists():
+        print(f" ! нет деки {deck.relative_to(ROOT)}: генератор её не собрал")
         return 2
     txt = deck.read_text(encoding="utf-8", errors="replace")
     if "** fea_inp " not in txt:
