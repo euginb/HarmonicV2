@@ -258,6 +258,23 @@ def mark(r):
     return " " + MARK.get(d.get("status"), MARK[ST_NO])
 
 
+def mark_code(r, code):
+    """Метка предела по коду (M_sep, M_ov, …) независимо от M_by строки."""
+    d = (_g(r, "fea") or {}).get(code) or {}
+    return " " + MARK.get(d.get("status"), MARK[ST_NO])
+
+
+def ov_cell(r):
+    """Ячейка «ограничение M по венцу»: M_ov, Н·м + метка МКЭ."""
+    v = (_g(r, "ring_ov") or {}).get("M_ov")
+    return (f"{float(v):g}" if v else "—") + mark_code(r, "M_ov")
+
+
+def cells(r):
+    """Пара ячеек для SPEC-10: (M_sep — огр. сепаратора, M_ov — огр. венца)."""
+    return (mark_code(r, "M_sep").strip() or "—", ov_cell(r))
+
+
 def marks(cand, have=None):
     """Метка у каждого предела из cand [(M, метка M_by)]; без постановки — «не проверено»."""
     out = {}

@@ -131,7 +131,8 @@ def run_ptk(prices):
                      f"{r['alpha_max'] or '—'} | "
                      f"{(r['holes'] + ' (' + r['mount'] + ')') if r['holes'] else '—'} | "
                      f"{r['ring_variants'] or '—'} | {r['d_bc']} | {r['d_out']} | "
-                     f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m}{fea.mark(r)} | {sep} | "
+                     f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m} | "
+                     f"{fea.cells(r)[0]} | {fea.cells(r)[1]} | {sep} | "
                      f"{r['M_req'] or '—'} | {r['t_hold']} | "
                      f"{(r['sep_mat'] or {}).get('ref') or '—'} | {st} |")
         tag = f"- u={r['u']}, {r['roller']}, {r['gen']}: "
@@ -156,7 +157,7 @@ def run_ptk(prices):
         excluded=("| ID | u | Тело | Генератор | Код |\n|---|---|---|---|---|\n" + "\n".join(excl))
                  if excl else "нет",
         phasing=phasing,
-        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim, mark=fea.mark), # Д-183
+        mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim, cells=fea.cells), # Д-183/Д-186
         calib_rev=fea.build_registry()["calib_rev"],
         fea_apply=str(bool(lim.fea_apply)).lower(),  # CP-95
         ring_joint=getattr(lim, "ring_joint", "bolts"),
