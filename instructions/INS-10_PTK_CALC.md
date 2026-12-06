@@ -180,7 +180,8 @@ python fea/run_queue.py --ccx /путь/к/ccx       # прогон ccx по в�
 ```
 
 Без ccx (`--ccx`, `CCX=` или PATH) очередь не запускается и заявки остаются `pending`.
-Итог каждого расчёта — `check.yaml` рядом с заявкой и строка в `fea/RUNS-QUEUE.md`.
+Итог каждого расчёта — `check.yaml` и `result.yaml` (C = МКЭ/формула, Д-185) рядом с заявкой,
+строка в `fea/RUNS-QUEUE.md` и пересобранный `fea/registry.yaml`.
 
 ## 4. Шаг 2 — «Проработка» (`python main.py design`)
 

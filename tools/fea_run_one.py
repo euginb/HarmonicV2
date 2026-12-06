@@ -6,8 +6,9 @@
 
 Дека `job.inp` лежит рядом с заявкой; прогон идёт там же (ccx -i job → job.dat/frd/out).
 Проверки как в run_ccx.sh: rc, *ERROR в job.out, «Job finished», непустой job.dat;
-разбор — tools/fea_parse.py → check.yaml. Итог пишется в заявку (status/rc/check) и в
-журнал fea/RUNS-QUEUE.md. Сборка result.yaml (C = МКЭ/формула) — следующий шаг Д-184.
+разбор — tools/fea_parse.py → check.yaml, затем tools/fea_result.py → result.yaml
+(C = МКЭ/формула, Д-185) и пересборка fea/registry.yaml. Итог пишется в заявку
+(status/rc/check) и в журнал fea/RUNS-QUEUE.md.
 """
 import argparse
 import hashlib
@@ -108,15 +109,21 @@ def main(argv):
         why = "job.dat пуст или отсутствует"
     ok = not why
     parsed = None
+    res_rc = None
     if ok and not a.no_parse:
         parsed = parse(dirp, deck)
         if parsed != 0:
             why, ok = "fea_parse упал (см. parse.log)", False
+        else:
+            res_rc = subprocess.call([sys.executable, str(ROOT / "tools/fea_result.py"),
+                                      "--request", str(req_p)])
+            if res_rc != 0:
+                why, ok = "fea_result не собрал result.yaml (см. вывод выше)", False
     ddat = sha(dirp / "job.dat") if (dirp / "job.dat").exists() else "—"
     req["status"] = "done" if ok else "failed"
     req["run"] = {"date": datetime.now().strftime("%Y-%m-%d %H:%M"), "case": case,
                   "steps": steps, "deck_sha": dsha, "dat_sha": ddat, "ccx_rc": rc,
-                  "parse_rc": parsed, "why": why}
+                  "parse_rc": parsed, "result_rc": res_rc, "why": why}
     req_p.write_text(yaml.safe_dump(req, allow_unicode=True, sort_keys=False), encoding="utf-8")
     if not JOURNAL.exists():
         JOURNAL.write_text("# Журнал очереди МКЭ (tools/fea_run_one.py, Д-184)\n\n"

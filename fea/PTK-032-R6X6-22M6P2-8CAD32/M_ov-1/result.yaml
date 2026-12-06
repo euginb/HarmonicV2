@@ -1,0 +1,38 @@
+run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-032-R6X6-22M6P2-8CAD32
+geom_sha: 57c7c8d59d
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.2
+    R_sum: 81.25
+    d_root: 170.9
+    t: 15.05
+    b: 6.0
+    mode: free
+    rows: 4
+    phases: []
+    N: null
+  coords:
+    t_Rc: 0.16187
+    b_Rc: 0.06453
+    n: 32
+    depth_t: 0.15947
+  cat:
+    mode: free
+    N: null
+  hash: 57c7c8d59d
+results:
+  w1: 0.00023778
+formula:
+  w1: 0.000237956978
+C:
+  w1: 0.999256
+status: accepted
+note: C по w1; s1 не входит в постановку (нет *EL FILE S)
+date: '2026-12-06'
