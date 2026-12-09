@@ -75,6 +75,14 @@ def _cover(cfg, part):
         what = (f"карман Ø{pD:g}×{pH:g} под дно .02, гнездо .09 {b09.get('id', '—')} "
                 f"Ø{b09.get('D', 0):g}×{b09.get('B', 0):g}{gtxt}")
     m = PartModel(part["id"], t, c["D"], _circle(r_h), holes=holes, bands=bands)
+    jt, pk = (cfg.get("geom") or {}).get("ring_joint"), ""
+    if jt and sd == "A":                     # Д-189: карманы под зубья венца, открыты наружу
+        j, N = cfg.get("joint") or {}, int(jt["teeth"])
+        da = math.degrees(jt["z_b"] / j["rm"])
+        hp, r0 = float(jt["z_h"]) + c.get("tooth_ax", 0.2), cfg["d_tip"] / 2 - 0.5
+        m.slots = [{"a": i * 360 / N, "da": round(da, 4), "r_in": round(r0, 3),
+                    "r_out": round(c["D"] / 2 + 1.0, 3), "h": hp, "face": "B"} for i in range(N)]
+        pk = f"{N} карманов под зубья венца {da:.2f}° × {hp:g}, r ≥ {r0:g}, открыты наружу (Д-189)"
     d_bc = float(cfg.get("d_bc") or 0.0)
     m.axes = ([Circle(d_bc / 2)] if d_bc else []) + [Circle(b.r_out) for b in bands]
     m.dims = ([Dim(c["D"], "D")] + ([Dim(d_bc, "Dотв")] if d_bc else [])
@@ -83,7 +91,7 @@ def _cover(cfg, part):
     M = bolt_m(cfg["id"])
     fast = ((f"болты M{M}: резьба, Ø{dh:g} под резьбу" if sd == "B" else
              f"болты M{M}: сквозные Ø{dh:g}") + "; отверстия как у венцов (Д-19)") if d_bc else \
-        "без крепежа: удерживается зубьями в пазах венца (Д-152, Д-188)"
+        (pk or "без крепежа: момент и центрирование — зубья венца в карманах .07A (Д-189)")
     m.notes = [f"крышка {'входа' if sd == 'A' else 'выхода'} .07{sd}, t = {t:g} мм; {what}",
                f"буртик {lip:g} мм; отверстие {'вала' if sd == 'A' else 'ступицы .02'} Ø{2 * r_h:g}",
                fast]
@@ -96,6 +104,9 @@ def _cover(cfg, part):
                  ("буртик", round(lip, 2), "lip, мм")]
     if sd == "B":
         m.legend.append(("карман", f"Ø{c['pocket'][0]:g}×{c['pocket'][1]:g}", "под дно стакана .02"))
+    if pk:
+        m.legend.append(("карманы", f"{len(m.slots)} × {m.slots[0]['da']:g}° × {m.slots[0]['h']:g}",
+                         "под зубья венца .01A, натяг по граням (Д-144, Д-189)"))
     return m
 
 
@@ -132,6 +143,12 @@ def self_test():
     mono = {**cfg, "d_bc": 0.0, "geom": {}}
     mb = build(mono, {"id": "PTK-T.07B-M", "side": "B", "rows": [1]})
     assert not mb.holes and all("Dотв" not in str(d) for d in mb.dims) and "без крепежа" in mb.notes[-1], (mb.holes, mb.dims)
+    ma = build({**mono, "d_tip": 171.3, "joint": {"rm": 94.975},
+                "geom": {"ring_joint": {"teeth": 8, "z_h": 6.0, "z_b": 20.0}},
+                "layout": {**lay, "covers": {**lay["covers"], "D": 203.0, "tA": 9.2}}},
+               {"id": "PTK-T.07A-M", "side": "A", "rows": [1]})
+    assert len(ma.slots) == 8 and abs(ma.slots[0]["h"] - 6.2) < 1e-9 and ma.slots[0]["face"] == "B"
+    assert abs(ma.slots[0]["da"] - 12.0655) < 1e-3 and "карманов" in ma.notes[-1]
     assert {h.d for h in a.holes if h.kind == "bolt"} == {4.5}, "сквозные в .07A"
     assert {h.d for h in b.holes if h.kind == "bolt"} == {3.3}, "резьба M4 в .07B"
     assert [(x.z0, x.h) for x in a.bands] == [(1.0, 6.0)], a.bands

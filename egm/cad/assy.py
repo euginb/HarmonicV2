@@ -140,9 +140,9 @@ def plan(cfg):
         rows.append({"row": rk, "phi": phi, "s": sk, "zc": zc, "ecc": (ex, ey), "inst": inst})
     root = [{"id": by[("02", rows[0]["row"])]["id"], "nn": "02",
              "x": 0.0, "y": 0.0, "z": 0.0, "ang": 0.0}]
-    if mono:                                  # CP-136d: монолит от z = 0 на длину пакета
+    if mono:                                  # Д-189: зубья венца на z −h…0, пакет от z = 0
         root.append({"id": by[("01", rows[0]["row"])]["id"], "nn": "01",
-                     "x": 0.0, "y": 0.0, "z": 0.0, "ang": 0.0})
+                     "x": 0.0, "y": 0.0, "z": -float(cfg["geom"]["ring_joint"]["z_h"]), "ang": 0.0})
     for x in (cfg.get("spacer") or {}).get("pos", []):      # Д-53: шайбы пакета венцов
         root.append({"id": f"{cid}.05{x['variant']}", "nn": "05", "x": 0.0, "y": 0.0,
                      "z": x["z"], "ang": 0.0})
@@ -182,7 +182,8 @@ def item_meta(cfg, prods, pid, nn):
     if nn == "01":
         mono = bool(g.get("ring_joint"))      # CP-136d: монолит — длина пакета, пазы
         m.update(d_root=cfg["d_root"], d_tip=cfg["d_tip"], d_out=cfg["d_out"],
-                 B=(cfg.get("width") or cfg["sep"]["length"]) if mono else g["roller"]["l"],
+                 B=((cfg.get("width") or cfg["sep"]["length"]) + float(g["ring_joint"]["z_h"]))
+                 if mono else g["roller"]["l"],                      # Д-189: L .01 = B + h
                  holes=cfg["holes"])
         if mono:
             j = cfg.get("joint") or {}
@@ -207,6 +208,9 @@ def item_meta(cfg, prods, pid, nn):
     elif nn == "07":
         c, sd = cfg["layout"]["covers"], pid.split(".", 1)[1][2]
         m.update(side=sd, t=c["t" + sd], D=c["D"], seat=c["seat_" + sd], d_bc=cfg["d_bc"])
+        if sd == "A" and g.get("ring_joint"):                       # Д-189
+            m.update(pockets=int(g["ring_joint"]["teeth"]), pocket_h=float(g["ring_joint"]["z_h"])
+                     + c.get("tooth_ax", 0.2))
         if sd == "B":
             m.update(pocket=f"Ø{c['pocket'][0]:g}×{c['pocket'][1]:g}")
     elif nn == "11":
@@ -379,9 +383,6 @@ def part_model(cfg, pid, nn):
         return ptk_shaft.build(cfg, part or {"id": pid})
     if nn not in _GEN or part is None:
         return None
-    if nn == "07" and cfg["geom"].get("ring_joint"):   # CP-136d-2: крышка с зубьями (Д-152)
-        raise ValueError(f"{pid}: крышка монолита с торцевыми зубьями — CP-136d-2; "
-                         f"сборка mono пока без .07")
     if nn in ("01", "02"):
         return _GEN[nn](cfg, part, part["rows"][0])
     return _GEN[nn](cfg, part)
@@ -487,22 +488,13 @@ def export(cfg, prods, path, mode="spline", tag=None):
 
     defs = {}
     for pid, nn in items(p):
-        try:
-            sh = _shape(cq, cfg, pid, nn, mode)
-        except ValueError as e:            # CP-136d-2, Д-188: крышек с зубьями ещё нет
-            if "сборка mono пока без .07" not in str(e):
-                raise
-            print(f"предупреждение: {e} — деталь пропущена")
-            continue
-        lab = st.AddShape(sh.wrapped, False)
+        lab = st.AddShape(_shape(cq, cfg, pid, nn, mode).wrapped, False)
         name(lab, label(cfg, pid, nn))
         ct.SetColor(lab, cq.Color(*COLORS[nn]).wrapped, XCAFDoc_ColorGen)
         lt.SetLayer(lab, layer[nn])
         defs[pid] = lab
 
     def put(parent, x, text):
-        if x["id"] not in defs:            # деталь пропущена (Д-188): .07 mono без зубьев
-            return
         loc = cq.Location(cq.Vector(x["x"], x["y"], x["z"]), cq.Vector(0, 0, 1), x["ang"])
         name(st.AddComponent(parent, defs[x["id"]], loc.wrapped), text)
 

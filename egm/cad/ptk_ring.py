@@ -63,31 +63,35 @@ def build_mono(cfg, part, row=None):
     rows = {r["row"]: r for r in cfg["phasing"]}
     k = part["rows"][0] if row is None else row
     rw = rows[k]
-    B = cfg.get("width") or cfg["sep"]["length"]
-    m = PartModel(part["id"], B, cfg["d_out"], Contour(ptk_profile.profile_points(a, R, D, z)))
+    B, h = cfg.get("width") or cfg["sep"]["length"], float(jt["z_h"])
+    # Д-189: деталь B + h; зубья — локальная z 0…h (торец A), пакет — z h…B + h
+    m = PartModel(part["id"], B + h, cfg["d_out"], Contour(ptk_profile.profile_points(a, R, D, z)))
     m.cut_mode = "poly"      # Д-188: сплайн через 792 точки с зубьями переусердствует на углах —
                              # тело «spline» даёт V 843 773 вместо 952 554 и ломает булевы (пазы)
     m.holes = []
     da = math.degrees(jt["z_b"] / j["rm"])
-    m.slots = [{"a": i * 360 / N, "da": round(da, 4), "r_in": j["r_in"], "r_out": j["r_out"],
-                "h": jt["z_h"], "face": "A"} for i in range(N)]
+    gap = 360 / N - da                     # Д-189: впадины между зубьями — на всю стенку
+    m.slots = [{"a": (i + 0.5) * 360 / N, "da": round(gap, 4),
+                "r_in": round(cfg["d_tip"] / 2 - 1.0, 3), "r_out": round(cfg["d_out"] / 2 + 1.0, 3),
+                "h": h, "face": "A"} for i in range(N)]
     m.axes = [Circle(R), Circle(j["r_in"]), Circle(j["r_out"])]
     m.dims = [Dim(cfg["d_out"], "D"), Dim(cfg["d_root"], "DВ"), Dim(cfg["d_tip"], "Dверш")]
     m.marks = [Mark(0, cfg["d_tip"] / 2, cfg["d_root"] / 2 + 2, "впадина 0"),
-               Mark(0, j["r_in"], j["r_out"], f"паз 1 из {N}: {da:.2f}° × {jt['z_h']:g}, торец A"),
+               Mark(0, j["r_in"], j["r_out"], f"зуб 1 из {N}: {da:.2f}° × {h:g} за торец A"),
                Mark(rw["phi"], 0, R - D / 2, f"aω ряда {k}, φ = {rw['phi']:g}°")]
     gen_txt = _prims(m, cfg, k, rw, 0.0)
     turned = j.get("turned")
     m.notes = [f"монолит, ряды {part['rows']}; тонкие линии — ряд {k} (φ = {rw['phi']:g}°)",
-               f"профиль: эквидистанта траектории (6) на Dш/2 = {D / 2:g} (Д-38), насквозь B = {B:g}",
+               f"профиль: эквидистанта траектории (6) на Dш/2 = {D / 2:g} (Д-38), насквозь {B + h:g}",
                f"наружный Ø: {'точить из трубы' if turned else 'чёрный, труба'} (Д-180)",
-               f"{N} торцевых пазов торца A под зубья крышки .07 (Д-152); в STEP — сектор, контур — ломаная (Д-188)",
+               f"{N} зубьев h {h:g} за торец A в карманы .07A; впадины на всю стенку — проволока "
+               f"по диаметру после ХТО (Д-189, OQ-65); контур — ломаная (Д-188)",
                f"тела — синие, генератор ({gen_txt}) — зелёные, вал и сепаратор — серые (Д-44)"]
     m.legend = _legend(cfg, z, D, R, a, gen_txt) + [
         ("D", cfg["d_out"], "наружный диаметр"),
-        ("B", B, "длина монолита = длина пакета, мм"),
-        ("Соединение", cfg.get("mount", "—"), f"{N} торцевых зубьев крышки (Д-152, Д-178)"),
-        ("Пояс зуба", f"r {j['r_in']:g}…{j['r_out']:g}", "контакт зуба крышки, мм")]
+        ("L", B + h, "длина монолита: пакет B + зуб h, мм"),
+        ("Соединение", cfg.get("mount", "—"), f"{N} зубьев венца в карманах .07A (Д-189)"),
+        ("Зуб", f"{da:.2f}° × {h:g}", f"контакт граней r {j['r_in']:g}…{j['r_out']:g}, мм")]
     return m
 
 
@@ -169,6 +173,7 @@ def self_test():
           "geom": {**gm, "ring_joint": {"type": "mono", "teeth": 8, "z_h": 6.0, "z_b": 20.0}}}
     mm = build(cm, {"id": "PTK-019-T.01A", "s": 0.0, "rows": [1, 2]}, row=2)
     assert not mm.holes and len(mm.slots) == 8, mm.slots
-    assert abs(mm.slots[1]["a"] - 45.0) < 1e-9 and abs(mm.slots[0]["da"] - 28.7203) < 1e-3
+    assert abs(mm.slots[0]["a"] - 22.5) < 1e-9 and abs(mm.slots[0]["da"] - 16.2797) < 1e-3
+    assert abs(mm.thick - 43.0) < 1e-9                       # Д-189: B 37 + z_h 6
     assert "Dотв" not in svg.render(mm) and len(mm.prims) == 24
     return True
