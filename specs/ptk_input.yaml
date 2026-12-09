@@ -366,7 +366,7 @@ limits:
   #   (0.05 при n = 32 — 8.4′). k_w = 2n·Δθ/π из допустимого угла Δθ заказчика.
   # ring_harm — гармоник ряда Фурье (≥ 2). [σ] = σ₋₁/(ring_K·ring_S); σ₋₁ — ядро марки
   #   ring_grade (materials.yaml), "" или нет числа — ring_sigma_m1. В ID не входят.
-  ring_ov_mode: free
+  ring_ov_mode: mono
   ring_k_w: 0.05
   ring_harm: 12
   ring_teeth: 8                 # CP-136 (Д-152): зубьев венец–крышка у ряда 1, опора mono; в ID — MT<N>
@@ -386,7 +386,7 @@ limits:
   #     Один ring_joint: mono без ring_ov_mode: mono — ошибка load_config, и наоборот.
   #   Хэш: у bolts блока geom.ring_joint нет; у mono в хэш входят type, teeth, t_min, z_h, z_b,
   #     c_in, c_out — поэтому смена типа меняет и код, и хэш, и D: это другое исполнение.
-  ring_joint: bolts
+  ring_joint: mono
   ring_t_min: 9.55              # наименьшая стенка монолита, мм (Ø194 при D_В 174.9, Д-151)
   ring_z_h: 6.0                 # осевая высота зуба (грань смятия), мм (Д-152)
   ring_z_b: 20.0                # окружная ширина зуба (срез), мм

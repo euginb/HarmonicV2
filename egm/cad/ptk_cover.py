@@ -34,7 +34,9 @@ def bolt_m(cid):
 
 def _holes(cfg, tap):
     g = cfg["geom"]
-    h = g["ring_holes"]
+    h = g.get("ring_holes")
+    if not h:                     # mono (Д-151, Д-188): крепежа нет — отверстий нет
+        return [], 0.0
     n, pins, r_bc, M = int(h["n"]), int(h["pins"]), cfg["d_bc"] / 2, bolt_m(cfg["id"])
     d = TAP.get(M, round(0.85 * M, 1)) if tap and M else g["fastener"]["d_clear"]
     gaps = sorted({round(i * n / pins) % n for i in range(pins)}) if pins else []
@@ -73,22 +75,27 @@ def _cover(cfg, part):
         what = (f"карман Ø{pD:g}×{pH:g} под дно .02, гнездо .09 {b09.get('id', '—')} "
                 f"Ø{b09.get('D', 0):g}×{b09.get('B', 0):g}{gtxt}")
     m = PartModel(part["id"], t, c["D"], _circle(r_h), holes=holes, bands=bands)
-    m.axes = [Circle(cfg["d_bc"] / 2)] + [Circle(b.r_out) for b in bands]
-    m.dims = [Dim(c["D"], "D"), Dim(cfg["d_bc"], "Dотв"), Dim(round(2 * r_h, 2), "dотв")]
-    m.marks = [Mark(0, cfg["d_bc"] / 2 + 3, cfg["d_bc"] / 2 + 6, "отв. 1, 0°")]
+    d_bc = float(cfg.get("d_bc") or 0.0)
+    m.axes = ([Circle(d_bc / 2)] if d_bc else []) + [Circle(b.r_out) for b in bands]
+    m.dims = ([Dim(c["D"], "D")] + ([Dim(d_bc, "Dотв")] if d_bc else [])
+              + [Dim(round(2 * r_h, 2), "dотв")])
+    m.marks = [Mark(0, d_bc / 2 + 3, d_bc / 2 + 6, "отв. 1, 0°")] if d_bc else []
     M = bolt_m(cfg["id"])
+    fast = ((f"болты M{M}: резьба, Ø{dh:g} под резьбу" if sd == "B" else
+             f"болты M{M}: сквозные Ø{dh:g}") + "; отверстия как у венцов (Д-19)") if d_bc else \
+        "без крепежа: удерживается зубьями в пазах венца (Д-152, Д-188)"
     m.notes = [f"крышка {'входа' if sd == 'A' else 'выхода'} .07{sd}, t = {t:g} мм; {what}",
                f"буртик {lip:g} мм; отверстие {'вала' if sd == 'A' else 'ступицы .02'} Ø{2 * r_h:g}",
-               (f"болты M{M}: резьба, Ø{dh:g} под резьбу" if sd == "B" else
-                f"болты M{M}: сквозные Ø{dh:g}") + "; отверстия как у венцов (Д-19)"]
+               fast]
     m.legend = [("t", t, "толщина: B.10 + lip (A) | карман + B.09 + lip (B)"),
-                ("D", c["D"], "наружный Ø = D венца"),
-                ("Dотв", cfg["d_bc"], "окружность центров отверстий"),
-                ("гнездо", c["seat_" + sd], "Ø гнезда подшипника"),
-                ("dотв", round(2 * r_h, 2), "сквозное: вал | ступица .02 + 2·ax_gap"),
-                ("буртик", round(lip, 2), "lip, мм")]
+                ("D", c["D"], "наружный Ø = D венца")]
+    if d_bc:
+        m.legend.append(("Dотв", d_bc, "окружность центров отверстий"))
+    m.legend += [("гнездо", c["seat_" + sd], "Ø гнезда подшипника"),
+                 ("dотв", round(2 * r_h, 2), "сквозное: вал | ступица .02 + 2·ax_gap"),
+                 ("буртик", round(lip, 2), "lip, мм")]
     if sd == "B":
-        m.legend.insert(4, ("карман", f"Ø{c['pocket'][0]:g}×{c['pocket'][1]:g}", "под дно стакана .02"))
+        m.legend.append(("карман", f"Ø{c['pocket'][0]:g}×{c['pocket'][1]:g}", "под дно стакана .02"))
     return m
 
 
@@ -122,6 +129,9 @@ def self_test():
            "geom": {"ring_holes": {"n": 8, "pins": 2, "pin_d": 4.0}, "fastener": {"d_clear": 4.5}}}
     a = build(cfg, {"id": "PTK-T.07A-K", "side": "A", "rows": [1]})
     b = build(cfg, {"id": "PTK-T.07B-K", "side": "B", "rows": [1]})
+    mono = {**cfg, "d_bc": 0.0, "geom": {}}
+    mb = build(mono, {"id": "PTK-T.07B-M", "side": "B", "rows": [1]})
+    assert not mb.holes and all("Dотв" not in str(d) for d in mb.dims) and "без крепежа" in mb.notes[-1], (mb.holes, mb.dims)
     assert {h.d for h in a.holes if h.kind == "bolt"} == {4.5}, "сквозные в .07A"
     assert {h.d for h in b.holes if h.kind == "bolt"} == {3.3}, "резьба M4 в .07B"
     assert [(x.z0, x.h) for x in a.bands] == [(1.0, 6.0)], a.bands

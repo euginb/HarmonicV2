@@ -178,6 +178,17 @@ def out_flange(M, oo, bears, b10, o, D_max):
                   f"D ≤ {D_max:.1f}) — Д-104, Д-113")
 
 
+def seat_d(cfg):
+    """Ø расточки под крышку .07B, мм: bolts — окружность крепежа d_bc (Д-16);
+    mono — расточка венца d_root, крепёж не участвует (Д-151, Д-187)."""
+    return float(cfg.get("d_bc") or 0.0) or float(cfg.get("d_root") or 0.0)
+
+
+def fast_w(cfg):
+    """Зазор под крепёж венца, мм: у mono крепежа нет (Д-187)."""
+    return bolt_clear(cfg["id"]) if float(cfg.get("d_bc") or 0.0) > 0 else 0.0
+
+
 def bolt_clear(cid):
     """Ø отверстия под болт по ID (сегмент крепления 8M4P2) — ISO 273 средний ряд, ≈ 1.1·M + 0.1."""
     m = re.search(r"-\d+M(\d+)P", cid)
@@ -342,7 +353,7 @@ def axial(width, row_gap, b09, b10, r_out, cfg, o, covers, belt=0.0):
     cov = None
     if covers:
         r_pk = r_out + o["ax_gap"]
-        r_lim = float(cfg["d_bc"]) / 2 - bolt_clear(cfg["id"]) / 2 - o["seat_wall"]
+        r_lim = seat_d(cfg) / 2 - fast_w(cfg) / 2 - o["seat_wall"]
         if r_pk > r_lim + 1e-9:
             warn.append(f".07B: карман под дно .02 r {r_pk:.2f} > {r_lim:.2f} мм — "
                         f"стенка до отверстий крепежа < seat_wall")
@@ -378,7 +389,9 @@ def tooling(rec, cfg, r_in, r_out):
         var[v] = var.get(v, 0) + 1
     pk = ", ".join(f"{k}×{n}" for k, n in sorted(var.items()))
     out.append({"fx": "пакетная оправка венцов", "part": ".01",
-                "size": f"по отв. Dотв {float(cfg['d_bc']):g} (Д-16); пакеты {pk}",
+                "size": (f"монолит, расточка Ø{seat_d(cfg):g} (Д-151); пакеты {pk}"
+                         if not float(cfg.get("d_bc") or 0.0) else
+                         f"по отв. Dотв {float(cfg['d_bc']):g} (Д-16); пакеты {pk}"),
                 "route": ("профиль ЭЭС пакетом в сборе" if len(var) == 1 else
                           f"профиль ЭЭС пакетами по вариантам ({len(var)}); 1 вариант — Д-81")})
     return out
@@ -521,7 +534,7 @@ def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None
     if b10 is None:
         err.append(f".10: нет подшипника с d ≥ {shaft_d:g} мм в vendor_prices.yaml → bearings")
     D10 = b10["D"] if b10 else shaft_d
-    D_max = float(cfg["d_bc"]) - bolt_clear(cfg["id"]) - 2 * o["seat_wall"]
+    D_max = seat_d(cfg) - fast_w(cfg) - 2 * o["seat_wall"]
     c09 = hub_brgs(bears, M, D10, o, D_max)      # CP-83: кандидаты .09 по D; выбор — ниже, по креплению .13
     b09, tau = c09[0] if c09 else (None, None)
     out = None
@@ -538,7 +551,7 @@ def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None
             out = {k: v for k, v in out.items() if k != "c09"}
     if b09 is None:
         err.append(f".09: нет подшипника с d ≥ {D10 + 2 * o['hub_wall']:g}, D ≤ {D_max:.1f} мм "
-                   f"(гнездо в .07B внутри крепежа Ø{float(cfg['d_bc']):g}) и τ ступицы ≤ "
+                   f"(гнездо в .07B в расточке Ø{seat_d(cfg):g}) и τ ступицы ≤ "
                    f"{o['tau_allow']:g} МПа в vendor_prices.yaml → bearings")
     width = float(cfg["width"])
     pitch = (width - (rows + 1) * row_gap) / rows
@@ -557,7 +570,7 @@ def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None
         jopt = {**(d.get("join") or {}),                    # схему задаёт конструктив (Д-73)
                 **({"join": lay["join"]} if lay.get("join") in ptk_join.SCHEMES else {})}
         # CP-79, Д-93: ограничения корпуса для направления бурта collar — в результат (jn.lim)
-        jopt.setdefault("r_lim", float(cfg["d_bc"]) / 2 - bolt_clear(cfg["id"]) / 2
+        jopt.setdefault("r_lim", seat_d(cfg) / 2 - fast_w(cfg) / 2
                         - o["seat_wall"] - o["ax_gap"])
         jopt.setdefault("r_free", max(D10 / 2, (r11 or {}).get("d_out", 0.0) / 2) + o["seat_wall"])
         if "14" in pr:                                       # CP-81: марки кольца-бурта .14 (L4)
@@ -1014,6 +1027,10 @@ def self_test():
     assert not el and rl["code"] == "L3" and any("L2 —" in x for x in wl), wl
     _, e3, _ = layout({**cfg, "d_bc": 40.0}, {"layout": "L1"}, ecc, 10.0, 1.0, prods, bears, stock)
     assert any(".09" in x for x in e3), e3
+    mono = {**cfg, "id": "PTK-T-8-MT8-AAAAAA", "d_bc": 0.0, "d_root": 80.0}      # Д-187
+    rm2, em2, _ = layout(mono, {"layout": "L3"}, ecc, 10.0, 1.0, prods, bears, stock)
+    assert not em2 and rm2["b09"] is not None, em2
+    assert "монолит, расточка" in rm2["tooling"][-1]["size"], rm2["tooling"]
     _, e4, _ = layout(cfg, {"layout": "L9"}, ecc, 10.0, 1.0, prods, bears, stock)
     assert e4 and "L9" in e4[0], e4
     assert layout(cfg, {}, ecc, 10.0, 1.0, prods, bears, None)[0]["blank"] is None
