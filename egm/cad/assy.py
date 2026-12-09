@@ -487,13 +487,22 @@ def export(cfg, prods, path, mode="spline", tag=None):
 
     defs = {}
     for pid, nn in items(p):
-        lab = st.AddShape(_shape(cq, cfg, pid, nn, mode).wrapped, False)
+        try:
+            sh = _shape(cq, cfg, pid, nn, mode)
+        except ValueError as e:            # CP-136d-2, Д-188: крышек с зубьями ещё нет
+            if "сборка mono пока без .07" not in str(e):
+                raise
+            print(f"предупреждение: {e} — деталь пропущена")
+            continue
+        lab = st.AddShape(sh.wrapped, False)
         name(lab, label(cfg, pid, nn))
         ct.SetColor(lab, cq.Color(*COLORS[nn]).wrapped, XCAFDoc_ColorGen)
         lt.SetLayer(lab, layer[nn])
         defs[pid] = lab
 
     def put(parent, x, text):
+        if x["id"] not in defs:            # деталь пропущена (Д-188): .07 mono без зубьев
+            return
         loc = cq.Location(cq.Vector(x["x"], x["y"], x["z"]), cq.Vector(0, 0, 1), x["ang"])
         name(st.AddComponent(parent, defs[x["id"]], loc.wrapped), text)
 

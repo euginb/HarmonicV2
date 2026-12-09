@@ -24,6 +24,31 @@ def _inner(cq, pts, mode):
     raise ValueError(f"step: режим {mode!r} не из {MODES}")
 
 
+def slot_tools(cq, m):
+    """Режущие тела пазов: KeySlot — призма (CP-90, Д-102); dict — торцевой паз .01A mono
+    {a, da, r_in, r_out, h, face} (CP-136d-2, Д-181). Паз — сектор между радиальными
+    плоскостями ±da/2 и окружностями r_in…r_out; торец A — z = 0, глубина h в тело."""
+    V = cq.Vector
+    out = []
+    for s in m.slots:
+        if isinstance(s, dict):
+            z0 = 0.0 if s.get("face", "A") == "A" else float(m.thick) - float(s["h"])
+            da, r0, r1 = float(s["da"]), float(s["r_in"]), float(s["r_out"])
+            hh = math.radians(da) / 2                     # стенки — радиальные плоскости
+            wp = (cq.Workplane("XY")
+                  .moveTo(r0 * math.cos(-hh), r0 * math.sin(-hh))
+                  .lineTo(r1 * math.cos(-hh), r1 * math.sin(-hh))
+                  .threePointArc((r1, 0.0), (r1 * math.cos(hh), r1 * math.sin(hh)))
+                  .lineTo(r0 * math.cos(hh), r0 * math.sin(hh))
+                  .threePointArc((r0, 0.0), (r0 * math.cos(-hh), r0 * math.sin(-hh)))
+                  .close().extrude(float(s["h"])).translate((0, 0, z0)))
+            out.append(wp.val().rotate(V(0, 0, 0), V(0, 0, 1), float(s["a"])))
+        else:
+            out.append(cq.Solid.makeBox(s.r1 - s.r0, s.b, s.h, V(s.r0, -s.b / 2, s.z0))
+                       .rotate(V(0, 0, 0), V(0, 0, 1), s.angle))
+    return out
+
+
 def solid(m, mode="spline"):
     """PartModel -> cq.Solid: грань (D, впадины, отверстия) × толщина."""
     import cadquery as cq
@@ -60,9 +85,8 @@ def solid(m, mode="spline"):
         body = body.cut(*tools)
         if hasattr(body, "Solids") and len(body.Solids()) == 1:
             body = body.Solids()[0]
-    if getattr(m, "slots", None):      # CP-90, Д-102: шпоночные пазы — призмы, одна булева операция
-        tools = [cq.Solid.makeBox(s.r1 - s.r0, s.b, s.h, V(s.r0, -s.b / 2, s.z0))
-                 .rotate(V(0, 0, 0), V(0, 0, 1), s.angle) for s in m.slots]
+    if getattr(m, "slots", None):      # CP-90, Д-102: пазы — одна булева операция
+        tools = slot_tools(cq, m)      # KeySlot — призма; dict — торцевой паз mono (CP-136d-2)
         body = body.cut(*tools)
         if hasattr(body, "Solids") and len(body.Solids()) == 1:
             body = body.Solids()[0]

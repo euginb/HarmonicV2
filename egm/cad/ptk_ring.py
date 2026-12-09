@@ -54,8 +54,8 @@ def build_mono(cfg, part, row=None):
     """CP-136d (Д-151, Д-152, Д-178): монолит .01A — профиль насквозь на длину пакета B,
     крепёжных отверстий нет; N торцевых пазов на торце A (ряд 1) — данные m.slots
     {a, da, r_in, r_out, h, face}: a — ось паза от впадины 0, da — угловая ширина (грани через
-    ось, ширина z_b на r_m). Радиальные границы паза — решение Д-181 (до CP-136d-2); в STEP
-    пазов пока нет (step.solid — CP-136d-2)."""
+    ось, ширина z_b на r_m). Радиальные границы паза — решение Д-181 (до CP-136d-2); в STEP — сектор
+    r_in…r_out, ±da/2, глубина h от торца A (step.slot_tools, Д-188)."""
     g, j = cfg["geom"], cfg.get("joint") or {}
     jt = g["ring_joint"]
     D, z, N = cfg["Drol"], int(cfg["z"]), int(jt["teeth"])
@@ -65,6 +65,8 @@ def build_mono(cfg, part, row=None):
     rw = rows[k]
     B = cfg.get("width") or cfg["sep"]["length"]
     m = PartModel(part["id"], B, cfg["d_out"], Contour(ptk_profile.profile_points(a, R, D, z)))
+    m.cut_mode = "poly"      # Д-188: сплайн через 792 точки с зубьями переусердствует на углах —
+                             # тело «spline» даёт V 843 773 вместо 952 554 и ломает булевы (пазы)
     m.holes = []
     da = math.degrees(jt["z_b"] / j["rm"])
     m.slots = [{"a": i * 360 / N, "da": round(da, 4), "r_in": j["r_in"], "r_out": j["r_out"],
@@ -79,7 +81,7 @@ def build_mono(cfg, part, row=None):
     m.notes = [f"монолит, ряды {part['rows']}; тонкие линии — ряд {k} (φ = {rw['phi']:g}°)",
                f"профиль: эквидистанта траектории (6) на Dш/2 = {D / 2:g} (Д-38), насквозь B = {B:g}",
                f"наружный Ø: {'точить из трубы' if turned else 'чёрный, труба'} (Д-180)",
-               f"{N} торцевых пазов торца A под зубья крышки .07 (Д-152); в STEP — CP-136d-2",
+               f"{N} торцевых пазов торца A под зубья крышки .07 (Д-152); в STEP — сектор, контур — ломаная (Д-188)",
                f"тела — синие, генератор ({gen_txt}) — зелёные, вал и сепаратор — серые (Д-44)"]
     m.legend = _legend(cfg, z, D, R, a, gen_txt) + [
         ("D", cfg["d_out"], "наружный диаметр"),
