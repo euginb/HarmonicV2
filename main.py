@@ -117,9 +117,10 @@ def run_ptk(prices):
             continue
         m = f"{r['M']:g} ({r['M_by']})" if r["M"] else "—"
         mech = (r.get("sep_chk") or {}).get("by") or ""    # CP-121: механизм предела
-        sep = (f"{r['M_sep']:g}" + (f" ({mech})" if mech else "")
-               + f" | {r['sep_l_req']:g} | {r['sep_M_cap']:g}"
-               if r["sep_M_cap"] else "— | — | —")     # CP-116/CP-121: предел (чем), l, M_sep ≤ M_req
+        # CP-144: M_sep печатается у всех строк (раньше «—» стояло и там, где M_by = сепаратор)
+        sep = ((f"{r['M_sep']:g}" + (f" ({mech})" if mech else "")
+                + (f" | {r['sep_l_req']:g} | {r['sep_M_cap']:g}" if r["sep_M_cap"] else " | — | —"))
+               if r["M_sep"] else "— | — | —")     # CP-116/CP-121: предел (чем), l, M_sep ≤ M_req
         web = r["sep"].get("web") if r.get("sep") else None   # CP-121: перемычка b, мм
         gen = ((r["bearing"] or "—") + (" + обод" if r["gen"] == "rim" else "")
                if r["gen"] in ("bearing", "rim") else "эксцентрик")     # CP-96
