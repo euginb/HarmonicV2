@@ -118,6 +118,8 @@ def checks(m, nn):
     out = []
     for dm in m.dims:
         k = LABEL_KIND.get(dm.label) or _kind(m, dm.d, rho, bc)
+        if k == "d_bc" and not m.holes:       # Д-190: mono — крепежа нет, Dотв не проверяем
+            continue
         out.append({"sym": dm.label, "kind": k, "value": _r(dm.d),
                     "z": None if k == "d_cyl" else zs})
     if "d_out" not in {c["kind"] for c in out}:
