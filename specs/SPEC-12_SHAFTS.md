@@ -36,8 +36,8 @@
 | ID | Продукты | Проработки | Исполнения ПТК |
 |---|---|---|---|
 | SH-08-KEY | PTK | — | — |
-| SH-10-KEY | PTK | K10 | PTK-032-R7X20-MT8-0BD052 |
-| SH-20-KEY | PTK | K20 | PTK-032-R7X20-MT8-0BD052 |
+| SH-10-KEY | PTK | K10 | PTK-032-R7X20-MT8-EAE98E |
+| SH-20-KEY | PTK | K20 | PTK-032-R7X20-MT8-EAE98E |
 | SH-25-KEY | PTK | — | — |
 
 ## 4. Проверки

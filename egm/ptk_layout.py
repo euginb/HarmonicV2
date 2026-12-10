@@ -357,9 +357,14 @@ def axial(width, row_gap, b09, b10, r_out, cfg, o, covers, belt=0.0):
         if r_pk > r_lim + 1e-9:
             warn.append(f".07B: карман под дно .02 r {r_pk:.2f} > {r_lim:.2f} мм — "
                         f"стенка до отверстий крепежа < seat_wall")
-        cov = {"tA": round(B10 + o["lip"], 2), "tB": round(pocket + B09 + lipB, 2),
+        tA, jt = B10 + o["lip"], (cfg.get("geom") or {}).get("ring_joint")
+        if jt:                                  # Д-189: карманы .07A под зубья венца + дно
+            tA = max(tA, float(jt["z_h"]) + o.get("tooth_ax", 0.2) + o.get("tooth_floor", 3.0))
+        cov = {"tA": round(tA, 2), "tB": round(pocket + B09 + lipB, 2),
                "D": cfg["d_out"], "seat_A": D10, "seat_B": (b09 or {}).get("D"),
                "pocket": [round(2 * r_pk, 2), round(pocket, 2)]}
+        if jt:
+            cov["tooth_ax"] = o.get("tooth_ax", 0.2)   # зазор вершины зуба до дна кармана, мм
     cup = {"z_in": round(z_b, 2), "t": round(bot, 2), "hub_d": (b09 or {}).get("d"),
            "hub_bore": D10, "hub_l": round(hub_l, 2)}
     length = ((cov["tA"] + cov["tB"] if cov else 0.0) + width + o["out_ext"]
