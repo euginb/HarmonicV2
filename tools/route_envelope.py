@@ -28,12 +28,15 @@ def main():
         best = max(rows, key=lambda r: (r.get(attr) or 0))
         return f, best
 
+    def _h(r):      # CP-141: высота .01 — B, у mono B + z_h (Д-189)
+        return round(float(r["width"]) + float(((r.get("geom") or {}).get("ring_joint") or {}).get("z_h") or 0.0), 3)
+
     dmax = max(rows, key=lambda r: r["d_out"])
-    bmax = max(rows, key=lambda r: r["width"])
+    bmax = max(rows, key=lambda r: _h(r))
     tt = max(rows, key=lambda r: (r.get("sep_t") or 0))
     reqs = [
         ("part_max_d", dmax["d_out"], "мм", f'`{dmax["id"]}`', "габарит деталей .01/.02"),
-        ("part_max_h", bmax["width"], "мм", f'`{bmax["id"]}`', "высота реза венца = ширина пакета B"),
+        ("part_max_h", _h(bmax), "мм", f'`{bmax["id"]}`', "высота реза венца .01: B, у mono B + z_h"),
         ("min_concave_r", 1.5, "мм", "профиль впадины (OQ-58)", "радиус дна впадины под Ø7"),
         ("step_accuracy", 5, "мкм", "шаг 33 зубьев", "по TECH-10"),
         ("taper_max", 5, "мкм на 105 мм", "стенка 105", "по TECH-10"),
@@ -68,10 +71,21 @@ def main():
         ops = " → ".join(f'{o["op"]}' for o in rt)
         rsn = ", ".join(sorted({o["res"] for o in rt}))
         L.append(f'| .{pid} {p.get("name","")} | {ops} | {rsn} |')
-    L += ["", "## Что осталось", "",
+    se = res.get("SE-1") or {}
+    cap = ((se.get("capability") or {}).get("part_max_h") or {}).get("value")
+    mg = se.get("res_margin", 5.0)
+    if isinstance(cap, (int, float)):
+        hm = _h(bmax)
+        tail = (f"Запас {cap - hm:g} мм" + (" < res_margin" if isinstance(mg, (int, float))
+                and cap - hm < float(mg) else "") + f" (res_margin {mg if mg is not None else '—'})")
+    else:
+        tail = "высота реза не задана — требует подтверждения"
+    L += ["", "## Требование к ресурсу", "",
+          f"Высота реза SE-1: огибающая **{_h(bmax):g} мм** ({bmax['id']}). {tail}.", "",
+          "## Что осталось", "",
           "Габарит 340 мм станка SE-1 — проектная редакция, по факту не подтверждён: "
           "D max парка 298 мм, запас 42 мм. Высота реза 120 против требуемых "
-          f"{bmax['width']:g} мм — запас {120 - bmax['width']:g} мм.", ""]
+          f"{_h(bmax):g} мм — запас {120 - _h(bmax):g} мм.", ""]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(L), encoding="utf-8")
     print(f"записано: {OUT} | исполнений {len(rows)} | D max {dmax['d_out']} | B max {bmax['width']}")
