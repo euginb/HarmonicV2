@@ -99,7 +99,7 @@ PROFILES["tech07"] = {
 
 # ВРЕМЕННО (rev16.2, до закрытия цикла CP-139/CP-137/CP-140):
 #   профиль "fea" — «пол контекста» по запросу модели (R10 ответа rev16.2) и распределение
-#   ролей модели/агента/заказчика (specs/CODE_PLAN-CP-136_CP-140.md). Требования модели:
+#   ролей модели/агента/заказчика (specs/CODE_PLAN-CP-136_CP-144.md). Требования модели:
 #   тексты Д-140…Д-155 и OQ-46/51/58 ЦЕЛИКОМ (не фрагментами), egm/fea.py, main.py целиком,
 #   ptk_doc.py без обрезки GLOSSARY/dump, шаблон SPEC-10 целиком, генераторы и разбор .inp.
 #   После цикла работ и «пол контекста», и файл распределения ролей УДАЛЯЮТСЯ — тогда этот
@@ -133,7 +133,7 @@ PROFILES["fea"] = {
         "docs/Технология изготовления/TECH-09-Расчёт венца (что считаем и как).md",
         "docs/Технология изготовления/TECH-10-Изготовление венца (материал, маршруты, фазировка).md",
         "specs/SPEC-04_ARCHITECTURE.md",
-        "specs/CODE_PLAN-CP-136_CP-140.md",   # ВРЕМЕННО: распределение ролей, удалить по циклу
+        "specs/CODE_PLAN-CP-136_CP-144.md",   # ВРЕМЕННО: распределение ролей, удалить по циклу
     ],
     "edit": ["tools/fea_inp.py", "tools/fea_parse.py", "tools/s7_extra.py"],          # файл к правке — всегда целиком (INS-91B §3.4)
     "optional": [
@@ -164,7 +164,7 @@ PROFILES["cp136"] = {
         "egm/cad/ptk_sep.py",
         "egm/cad/ptk_spacer.py",
         "specs/ptk_input.yaml",
-        "specs/CODE_PLAN-CP-136_CP-140.md",
+        "specs/CODE_PLAN-CP-136_CP-144.md",
         "specs/CODE_PLAN.md",
         "specs/products.yaml",
         "tools/fea_inp.py",
@@ -187,7 +187,7 @@ PROFILES["cp136"] = {
     "cp_prefix": ["CP-136","CP-139","CP-142"],
     "stock_keys": [], "product_parts": [], "config_ids": [],
     "main_id": "PTK-032-R7X20-22M6P2-6E6851", "spec10_neighbours": 0,
-    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md","## 7. R6"],
+    "slices": [["specs/CODE_PLAN-CP-136_CP-144.md","## 7. R6"],
                ["egm/cad/assy.py","spacers"],
                ["egm/cad/ptk_ring.py","def "]],
     "absent": [
@@ -208,7 +208,7 @@ PROFILES["cp136b_slim"] = {
     "cp_prefix": ["CP-136"],
     "stock_keys": [], "product_parts": [], "config_ids": [],
     "main_id": "PTK-032-R7X20-22M5P2-507B63", "spec10_neighbours": 0,
-    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md","## Статус CP-136 (rev17.5)"]],
+    "slices": [["specs/CODE_PLAN-CP-136_CP-144.md","## Статус CP-136 (rev17.5)"]],
     "absent": ["`job.dat`/`job.frd` — не в git (Д-170).",
                "`specs/ptk_configs.yaml` (2 МБ) — только выписка при необходимости.",
                "`egm/cad/*`, `fea_*`, деки, статьи МКЭ — нужны в CP-136c/d, не здесь."],
@@ -219,6 +219,33 @@ PROFILES["cp136d"] = {**PROFILES["cp136b_slim"],
     "whole": ['egm/ptk.py', 'egm/ptk_force.py', 'egm/ptk_parts.py', 'egm/ptk_doc.py', 'egm/cad/ptk_ring.py', 'egm/cad/assy.py', 'egm/cad/model.py', 'egm/cad/step.py', 'egm/cad/ptk_cover.py', 'tools/freecad_techdraw.py', 'specs/ptk_input.yaml', 'specs/DECISIONS.md'],
     "slices": [], "decisions": [], "oq": []}
 
+
+PROFILES["cp144"] = {
+    "title": "CP-144 rev18.6: CAD-недоработки, рядность, выжимка решений (без локальных реестров)",
+    "whole": ["egm/ptk.py", "egm/ptk_force.py", "egm/ptk_parts.py", "egm/ptk_profile.py",
+              "egm/ptk_layout.py", "egm/fea.py",
+              "egm/cad/ptk_ring.py", "egm/cad/ptk_cover.py", "egm/cad/ptk_sep.py",
+              "egm/cad/ptk_ecc.py", "egm/cad/model.py", "egm/cad/step.py", "egm/cad/assy.py",
+              "specs/ptk_input.yaml", "specs/products.yaml",
+              "specs/CODE_PLAN-CP-136_CP-144.md", "specs/DECISIONS-CP-136_CP-144.md"],
+    "extra": [], "edit": [], "new": [], "runs": [], "decks": [], "optional": [],
+    "decisions": [], "oq": [], "cp_prefix": [], "stock_keys": [], "product_parts": [],
+    "config_ids": [], "main_id": "PTK-032-R7X20-22M5P2-507B63", "spec10_neighbours": 0,
+    "slices": [],
+    "absent": ["`specs/CODE_PLAN.md` и полный `specs/DECISIONS.md` — локальные, модели не отправляются.",
+               "`specs/ptk_configs.yaml` (2 МБ) — только выписка по ID при необходимости.",
+               "`tools/freecad_techdraw.py` — Д-190 закрыто; `egm/ptk_doc.py` — глоссарий.",
+               "`tools/route_envelope.py`, `specs/resources.yaml` — CP-141 закрыт."]}
+
+PROFILES["cp144_fea"] = {
+    "title": "CP-144 работа 8: постановка Р-3 (сепаратор) без CAD",
+    "whole": ["egm/ptk_force.py", "egm/ptk_parts.py", "egm/fea.py", "tools/fea_inp.py",
+              "egm/cad/ptk_sep.py", "docs/МКЭ/ТЗ-МКЭ-ПТК.md",
+              "specs/DECISIONS-CP-136_CP-144.md"],
+    "extra": [], "edit": [], "new": [], "runs": [], "decks": [], "optional": [],
+    "decisions": [], "oq": [], "cp_prefix": [], "stock_keys": [], "product_parts": [],
+    "config_ids": [], "main_id": "", "spec10_neighbours": 0, "slices": [],
+    "absent": ["CAD-файлы в этот профиль не включаются."]}
 
 PROFILES["cp136b"] = {
     "title": "CP-136b: ring_joint bolts|mono, код ID MONO/T8, t_hold по Д-152, ring_fit до Ø194",
@@ -239,8 +266,8 @@ PROFILES["cp136b"] = {
     "cp_prefix": ["CP-134","CP-136","CP-139","CP-142"],
     "stock_keys": [], "product_parts": [], "config_ids": [],
     "main_id": "PTK-032-R7X20-22M6P2-6E6851", "spec10_neighbours": 0,
-    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md","## 7. R6"],
-               ["specs/CODE_PLAN-CP-136_CP-140.md","## Статус CP-136 (rev17.5)"],
+    "slices": [["specs/CODE_PLAN-CP-136_CP-144.md","## 7. R6"],
+               ["specs/CODE_PLAN-CP-136_CP-144.md","## Статус CP-136 (rev17.5)"],
                ["egm/ptk.py","def ring("],
                ["egm/cad/ptk_hub.py","def "]],
     "absent": [
@@ -259,7 +286,7 @@ PROFILES["cp142"] = {
         "egm/ptk_doc.py",
         "egm/ptk_parts.py",
         "specs/ptk_input.yaml",
-        "specs/CODE_PLAN-CP-136_CP-140.md",
+        "specs/CODE_PLAN-CP-136_CP-144.md",
         "specs/CODE_PLAN.md",
         "tools/fea_inp.py",
         "tools/fea_parse.py",
@@ -287,7 +314,7 @@ PROFILES["cp142"] = {
     "config_ids": [],
     "main_id": "PTK-032-R7X20-22M6P2-6E6851",
     "spec10_neighbours": 0,
-    "slices": [["specs/CODE_PLAN-CP-136_CP-140.md", "## 13. Правки rev16.6"]],
+    "slices": [["specs/CODE_PLAN-CP-136_CP-144.md", "## 13. Правки rev16.6"]],
     "absent": [
         "`egm/cad/ptk_ring.py` в репозитории НЕТ (в `egm/cad/` — ptk_collar, ptk_cover, ptk_ecc, ptk_hub, "
         "model, assy). Геометрия венца — в `egm/cad/model.py`; если нужна отдельно, скажите.",
@@ -301,7 +328,7 @@ PROFILES["cp139b"] = {
     "title": "CP-139 rev17.2: k_m внесён (κ = 1.0), приёмка 8 ID, следующий шаг — Q13/mono",
     "whole": [
         "egm/ptk_doc.py",
-        "specs/CODE_PLAN-CP-136_CP-140.md",
+        "specs/CODE_PLAN-CP-136_CP-144.md",
         "specs/CODE_PLAN.md",
         "docs/МКЭ/МКЭ-в-ПТК-порядок-работы.md",
         "docs/МКЭ/Сверка-МКЭ-с-балочной-теорией.md",
@@ -388,7 +415,7 @@ PROFILES["cp139"] = {
         "`fea/.../S6/out/*.frd`, `*.12d`, `*.cvg`, `*.sta`, `*.out` — не включены: `fea_parse` "
         "читает только `.dat`; `.inp` прогона S6 совпадает с деками rev16.7 (отличие — шаг 2).",
         "Прогоны ccx выполняет пользователь (INS-91B §1.1); у агента ccx нет.",
-        "`specs/CODE_PLAN-CP-136_CP-140.md` (распределение ролей, временный) — в профиль не включён: "
+        "`specs/CODE_PLAN-CP-136_CP-144.md` (распределение ролей, временный) — в профиль не включён: "
         "его текст относится к циклу CP-136…CP-140 и дублирует строки CODE_PLAN.",
         "`specs/SPEC-10_PTK_CALC.md` целиком (106 КБ) — не включён: задача не меняет ни M, ни ID, "
         "выборка SPEC-10 не нужна.",
