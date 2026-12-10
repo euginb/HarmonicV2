@@ -220,6 +220,18 @@ PROFILES["cp136d"] = {**PROFILES["cp136b_slim"],
     "slices": [], "decisions": [], "oq": []}
 
 
+PROFILES["cp144"] = {**PROFILES["cp136d"],
+    "title": "CP-144 CAD rev18.6: обод подшипника, связь .01-.07B, профиль против фаз, Р-3",
+    "whole": PROFILES["cp136d"]["whole"] + [
+        "egm/ptk_profile.py",
+        "tools/route_envelope.py",
+        "specs/resources.yaml",
+        "specs/products.yaml",
+        "specs/CODE_PLAN.md",
+        "specs/CODE_PLAN-CP-136_CP-140.md",
+    ],
+    "slices": [], "decisions": [], "oq": []}
+
 PROFILES["cp136b"] = {
     "title": "CP-136b: ring_joint bolts|mono, код ID MONO/T8, t_hold по Д-152, ring_fit до Ø194",
     "whole": PROFILES["cp136"]["whole"] + [
