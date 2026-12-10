@@ -212,6 +212,7 @@ class PtkResult:
     ring_ov: dict = field(default_factory=dict)   # CP-130: овализация венца .01 (Д-140)
     joint: dict = field(default_factory=dict)     # CP-136b (Д-178): торцевые зубья венец–крышка
     fea: dict = field(default_factory=dict)       # CP-139 (Д-155): МКЭ-метки пределов
+    route: dict = field(default_factory=dict)     # CP-141 (Д-161): высота .01 против ресурса
     calib_rev: str = ""                           # CP-139: ревизия калибровки (fea/*/result.yaml)
 
 
@@ -1448,6 +1449,7 @@ def sweep(rollers, bears, lim, mounts, fast, mode="first_ok", mats=None):
     for r in out:                                       # CP-116: скан длины — по принятой строке
         if not r.excluded and r.sep:
             r.sep_l_req, r.sep_M_cap = sep_scan(r, lim, bears, rollers.get(r.roller) or {})
+    _route_apply(out)
     return out
 
 def two_stage(u, lim):
@@ -1471,6 +1473,59 @@ def _body(r):
     return f"{r['M_body_gen']:g} / {r['M_body_ring']:g} / {w} ({r['M_by_body']})"
 
 
+def _route_apply(rows):
+    """CP-141 (Д-161): сверка высоты .01 с ресурсом маршрута — после расчёта.
+    Сравнивается длина венца .01: B, у mono — B + z_h (Д-189). M, ID, M_req не меняются;
+    код «Р1» — в Статус (tech), жёсткий режим только при fixed: true (внешний ресурс)."""
+    import yaml
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    res = yaml.safe_load((root / "specs/resources.yaml").read_text(encoding="utf-8"))["resources"]
+    prods = yaml.safe_load((root / "specs/products.yaml").read_text(encoding="utf-8"))
+    rt = ((prods.get("PTK") or {}).get("parts") or {}).get("01", {}).get("route") or []
+    cand = []
+    for o in rt:                                   # Д-191: ресурс, который реально ограничивает высоту
+        d0 = res.get(o.get("res")) or {}
+        cv = ((d0.get("capability") or {}).get("part_max_h") or {}).get("value")
+        if isinstance(cv, (int, float)):
+            cand.append((float(cv), o))
+    op = min(cand)[1] if cand else None            # у .01 это ЭЭО SE-1, а не токарная (400)
+    if not op:
+        return rows
+    d = res[op["res"]] or {}
+    cap = ((d.get("capability") or {}).get("part_max_h") or {}).get("value")
+    fixed = bool(d.get("fixed"))
+    margin = d.get("res_margin", 5.0)          # Д-161: умолчание 5.0; null — требует подтверждения
+    for r in rows:
+        g = getattr(r, "geom", None) or {}
+        z_h = float((g.get("ring_joint") or {}).get("z_h") or 0.0)
+        h = round(float(r.width) + z_h, 3)
+        r.route = {"op": op.get("op"), "res": op["res"], "h": h, "cap": cap, "fixed": fixed,
+                   "margin": (round(float(cap) - h, 3) if isinstance(cap, (int, float)) else None)}
+        if cap is None:
+            r.route["status"] = "требует подтверждения"
+            r.warnings.append(f"Р1: высота реза {op['res']} не задана — {h:g} мм требует подтверждения")
+            continue
+        cap = float(cap)
+        if h > cap + 1e-9:
+            code = f"Р1: B {h:g} > высота реза {op['res']} {cap:g}"
+            r.route["status"] = "требует расширения"
+            r.tech.append(code)
+            if fixed:
+                r.excluded, r.ok = code, False
+            r.warnings.append(code + (" — неисполнимо (ресурс внешний)" if fixed else ""))
+        elif margin is None:
+            r.route["status"] = "требует подтверждения"
+            r.warnings.append(f"Р1: запас {cap - h:g} мм — res_margin не задан")
+        elif cap - h < float(margin) - 1e-9:
+            r.route["status"] = "запас тонкий"
+            r.warnings.append(f"Р1: запас {cap - h:g} мм < res_margin {float(margin):g} "
+                              f"(высота .01 {h:g}, ресурс {cap:g})")
+        else:
+            r.route["status"] = "в возможностях"
+    return rows
+
+
 def profile_table(rows):
     """Д-38: профиль и нагрузки по исполнениям (раздел SPEC-10)."""
     t = ["### Профиль и нагрузки по исполнениям (Д-38)", "",
@@ -1485,7 +1540,8 @@ def profile_table(rows):
         ro, rv = ptk_profile.contact_ratios(math.pi / 2, r["a_w"], r["R_sum"], r["z"])
         t.append(f"| {r['id']} | {r['a_w']} | {r['R_sum']} | {r['R_by']} | {r['Dgen']} | "
                  f"{r['alpha_max']} | {ro:.2f} | {rv:.2f} | {r['r_tip']} | {r['sep_web']} | "
-                 f"{_body(r)} | {'OK' if r['ok'] else 'нет'} |")
+                 f"{_body(r)} | {'OK' if r['ok'] else 'нет'}"
+                 + (f"; {', '.join(r['tech'])}" if r.get('tech') else "") + " |")
     return "\n".join(t)
 
 
