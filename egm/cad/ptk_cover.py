@@ -74,18 +74,32 @@ def _cover(cfg, part):
         lip = t - pH - b09.get("B", 0.0)
         what = (f"карман Ø{pD:g}×{pH:g} под дно .02, гнездо .09 {b09.get('id', '—')} "
                 f"Ø{b09.get('D', 0):g}×{b09.get('B', 0):g}{gtxt}")
-    m = PartModel(part["id"], t, c["D"], _circle(r_h), holes=holes, bands=bands)
+    fl = c.get("flange") if part.get("key") == "flange" else None     # CP-144: .07C/.07D (Д-197)
+    D, r01, sk, tf = c["D"], c["D"] / 2, 0.0, 0.0
+    if fl:
+        D, tf = fl["D"], fl["t" + sd]
+        if sd == "B":                        # .07D: юбка на Ø D .01, деталь [W − sk, W + tB]
+            sk = fl["skirt"]
+            bands = [Band(x.r_in, x.r_out, x.z0 + sk, x.h, x.op) for x in bands]
+            bands.insert(0, Band(0.0, r01, -1.0, sk + 1.0, "cut"))                  # гнездо .01
+            bands.insert(1, Band(r01 + fl["skirt_w"], D / 2 + 1.0, -1.0, sk + 1.0, "cut"))
+            if t > tf + 1e-9:
+                bands.append(Band(r01, D / 2 + 1.0, sk + tf, t - tf + 1.0, "cut"))   # за фланцем
+        elif t > tf + 1e-9:                  # .07C: фланец у торца пакета z t − tf … t
+            bands.append(Band(r01, D / 2 + 1.0, -1.0, t - tf + 1.0, "cut"))
+    m = PartModel(part["id"], t + sk, D, _circle(r_h), holes=holes, bands=bands)
     jt, pk = (cfg.get("geom") or {}).get("ring_joint"), ""
     if jt and sd == "A":                     # Д-189: карманы под зубья венца, открыты наружу
         j, N = cfg.get("joint") or {}, int(jt["teeth"])
         da = math.degrees(jt["z_b"] / j["rm"])
         hp, r0 = float(jt["z_h"]) + c.get("tooth_ax", 0.2), cfg["d_tip"] / 2 - 0.5
         m.slots = [{"a": i * 360 / N, "da": round(da, 4), "r_in": round(r0, 3),
-                    "r_out": round(c["D"] / 2 + 1.0, 3), "h": hp, "face": "B"} for i in range(N)]
+                    "r_out": round(D / 2 + 1.0, 3), "h": hp, "face": "B"} for i in range(N)]
         pk = f"{N} карманов под зубья венца {da:.2f}° × {hp:g}, r ≥ {r0:g}, открыты наружу (Д-189)"
     d_bc = float(cfg.get("d_bc") or 0.0)
-    m.axes = ([Circle(d_bc / 2)] if d_bc else []) + [Circle(b.r_out) for b in bands]
-    m.dims = ([Dim(c["D"], "D")] + ([Dim(d_bc, "Dотв")] if d_bc else [])
+    m.axes = ([Circle(d_bc / 2)] if d_bc else []) + [Circle(b.r_out) for b in bands
+                                                     if not fl or (b.r_in == 0 and b.r_out < D / 2)]
+    m.dims = ([Dim(D, "D")] + ([Dim(d_bc, "Dотв")] if d_bc else [])
               + [Dim(round(2 * r_h, 2), "dотв")])
     m.marks = [Mark(0, d_bc / 2 + 3, d_bc / 2 + 6, "отв. 1, 0°")] if d_bc else []
     M = bolt_m(cfg["id"])
@@ -96,7 +110,7 @@ def _cover(cfg, part):
                f"буртик {lip:g} мм; отверстие {'вала' if sd == 'A' else 'ступицы .02'} Ø{2 * r_h:g}",
                fast]
     m.legend = [("t", t, "толщина: B.10 + lip (A) | карман + B.09 + lip (B)"),
-                ("D", c["D"], "наружный Ø = D венца")]
+                ("D", D, "наружный Ø = D венца")]
     if d_bc:
         m.legend.append(("Dотв", d_bc, "окружность центров отверстий"))
     m.legend += [("гнездо", c["seat_" + sd], "Ø гнезда подшипника"),
@@ -107,6 +121,19 @@ def _cover(cfg, part):
     if pk:
         m.legend.append(("карманы", f"{len(m.slots)} × {m.slots[0]['da']:g}° × {m.slots[0]['h']:g}",
                          "под зубья венца .01A, натяг по граням (Д-144, Д-189)"))
+    if fl:                                   # места стяжек — метки, не отверстия (Д-197)
+        m.axes.append(Circle(fl["r"]))
+        m.marks += [Mark(x, fl["r"] - fl["m"], fl["r"] + fl["m"], f"M{fl['m']:g} по месту")
+                    for x in fl["a"]]
+        m.dims.insert(1, Dim(D, "Dфл"))
+        m.notes.append(f"фланец Ø{D:g} × {tf:g} (расчётный Ø{fl['D_calc']:g} от D .01 {2 * r01:g}); "
+                       f"места под {fl['n']}×M{fl['m']:g} на r {fl['r']:g}, {fl['a'][0]:g}° + "
+                       f"k·{360 / fl['n']:g}° — сверлить по месту после сборки (Д-197, 3b)")
+        if sd == "B":
+            m.notes.append(f"юбка {sk:g} × {fl['skirt_w']:g}: центрирование по Ø{2 * r01:g} .01 (H7/h6); "
+                           f"пояс .01 под юбку — чистовое точение на {sk + 1:g} мм и при turned = false (Д-180)")
+        m.legend += [("Dфл", D, "Ø фланца = f(D .01), Д-197"), ("tфл", tf, "толщина фланца"),
+                     ("rст", fl["r"], f"окружность мест {fl['n']}×M{fl['m']:g}, по месту")]
     return m
 
 
@@ -149,6 +176,29 @@ def self_test():
                {"id": "PTK-T.07A-M", "side": "A", "rows": [1]})
     assert len(ma.slots) == 8 and abs(ma.slots[0]["h"] - 6.2) < 1e-9 and ma.slots[0]["face"] == "B"
     assert abs(ma.slots[0]["da"] - 12.0655) < 1e-3 and "карманов" in ma.notes[-1]
+    from egm.ptk_layout import SUP, V07, _flange07, flange07_d          # CP-144 работа 3 (Д-197)
+    assert flange07_d(203.0, SUP) == (107.75, 227.0) and flange07_d(196.0, SUP) == (104.25, 220.0)
+    assert flange07_d(182.0, SUP) == (97.25, 206.0)
+    assert V07[("A", "flange")] == "C" and V07[("B", "flange")] == "D" and V07[("A", "side")] == "A"
+    jc = {"d_out": 203.0, "joint": {"rm": 94.975}, "geom": {"ring_joint": {"teeth": 8, "z_b": 20.0}}}
+    f7, e7, w7 = _flange07(jc, SUP, {"tA": 9.2, "tB": 14.0}, 113.0)
+    assert not e7 and not w7 and f7["D"] == 227.0 and f7["n"] == 8 and f7["a"][0] == 22.5, (f7, e7)
+    assert f7["grip"] == 125.0 and f7["holes"] is False
+    assert _flange07(jc, {**SUP, "fl07_D": 220.0}, {"tA": 9.2, "tB": 14.0}, 113.0)[1]   # < расчётного
+    assert _flange07(jc, {**SUP, "fl07_n": 12}, {"tA": 9.2, "tB": 14.0}, 113.0)[1]      # в карман
+    assert _flange07(jc, {**SUP, "fl07_D": 240.0}, {"tA": 9.2, "tB": 14.0}, 113.0)[2]   # задан явно
+    jm = {**mono, "d_tip": 171.3, "joint": {"rm": 94.975},
+          "geom": {"ring_joint": {"teeth": 8, "z_h": 6.0, "z_b": 20.0}},
+          "layout": {**lay, "covers": {**lay["covers"], "D": 203.0, "tA": 9.2, "tB": 14.0, "flange": f7}}}
+    fa = build(jm, {"id": "PTK-T.07C-F", "side": "A", "key": "flange", "rows": [1]})
+    fb = build(jm, {"id": "PTK-T.07D-F", "side": "B", "key": "flange", "rows": [1]})
+    pa = build(jm, {"id": "PTK-T.07A-F", "side": "A", "rows": [1]})       # базовая — без фланца
+    assert pa.d_out == 203.0 and pa.thick == 9.2 and not pa.marks
+    assert fa.d_out == 227.0 and fa.thick == 9.2 and not fa.holes and abs(fa.slots[0]["r_out"] - 114.5) < 1e-9
+    assert any(x.op == "cut" and x.r_in == 101.5 and abs(x.h - 4.2) < 1e-9 for x in fa.bands), fa.bands
+    assert fb.thick == 17.0 and not fb.holes and fb.bands[0].r_out == 101.5 and fb.bands[1].r_in == 104.5
+    assert fb.bands[2].z0 == 2.0 and (fb.bands[-1].z0, fb.bands[-1].h) == (9.0, 9.0), fb.bands
+    assert len(fb.marks) == 8 and any("по месту" in x for x in fb.notes)
     assert {h.d for h in a.holes if h.kind == "bolt"} == {4.5}, "сквозные в .07A"
     assert {h.d for h in b.holes if h.kind == "bolt"} == {3.3}, "резьба M4 в .07B"
     assert [(x.z0, x.h) for x in a.bands] == [(1.0, 6.0)], a.bands

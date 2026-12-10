@@ -17,6 +17,14 @@ SUP = {"tau_allow": 25.0, "hub_wall": 2.0, "seat_wall": 2.0, "ring_w": 2.0,
        "snap_web": 1.0, "fl_mu": 0.12, "fl_safety": 1.5, "fl_web": 1.0, "fl_tau_pin": 80.0,
        "fl_n_min": 3}   # Д-104: фланец; fl_web — перемычка между стенками отверстий, мм;
                         # Д-113: число отверстий не имеет потолка — предел задаёт геометрия
+# CP-144 работа 3 (Д-197): исполнение .07C/.07D «с фланцем» — выбирается проработкой (parts: {"07": flange}).
+# Ø фланца и r стяжек — от D .01 (flange07_d); fl07_D — None (расчётный) или число ≥ расчётного;
+# fl07_n — None: N зубьев (mono) | 8; стяжка M fl07_m: отверстие d_clear, шайба dw; юбка .07D на Ø D .01
+SUP.update({"fl07_D": None, "fl07_t": 6.0, "fl07_n": None, "fl07_m": 5.0, "fl07_d_clear": 5.5,
+            "fl07_dw": 10.0, "fl07_wall": 1.0, "fl07_margin": 0.5, "fl07_gap": 0.5,
+            "fl07_skirt": 3.0, "fl07_skirt_w": 3.0, "fl07_step": 1.0})
+# буква .07 по (сторона, исполнение) — products.yaml → PTK.parts."07".variants (Д-54, Д-197)
+V07 = {("A", "side"): "A", ("B", "side"): "B", ("A", "flange"): "C", ("B", "flange"): "D"}
 
 _VP = None
 
@@ -327,6 +335,52 @@ def blanks(r_in, r_out, stock, mats=None, forms=MAT.FORMS):
             "sheet_len": round(math.pi * (r_in + r_out), 1), "bar": bar}
 
 
+def flange07_d(d01, o):
+    """CP-144 (Д-197): r стяжек и расчётный Ø фланца от D .01 -> (r, D_фл).
+
+    r = D/2 + юбка + зазор + d_clear/2 (одна окружность на .07C и .07D);
+    D_фл = ⌈2·(r + max(wall + d_clear/2, dw/2 + margin))⌉ по fl07_step."""
+    rs = d01 / 2 + o["fl07_skirt_w"] + o["fl07_gap"] + o["fl07_d_clear"] / 2
+    ro = max(o["fl07_wall"] + o["fl07_d_clear"] / 2, o["fl07_dw"] / 2 + o["fl07_margin"])
+    st = o.get("fl07_step") or 1.0
+    return round(rs, 3), round(math.ceil(2 * (rs + ro) / st - 1e-9) * st, 6)
+
+
+def _flange07(cfg, o, cov, width):
+    """CP-144 работа 3 (Д-194, Д-197): фланец пары .07C/.07D -> (flange, ошибки, предупреждения).
+
+    .07C — фланец со стороны пакета, карманы зубьев (mono) прорезают его до кромки; .07D — юбка на
+    Ø D .01, за ней фланец. Места стяжек (i + ½)·360/n, отверстий нет (сверловка по месту, 3b)."""
+    d01 = float(cfg["d_out"])
+    r, Dc = flange07_d(d01, o)
+    err, warn, m, dw = [], [], float(o["fl07_m"]), float(o["fl07_dw"])
+    Df = float(o.get("fl07_D") or Dc)
+    if Df < Dc - 1e-9:
+        err.append(f".07C/.07D: fl07_D {Df:g} < расчётного {Dc:g} при D .01 {d01:g} — "
+                   f"шайба M{m:g} не помещается (Д-197)")
+    jt, rm = (cfg.get("geom") or {}).get("ring_joint") or {}, (cfg.get("joint") or {}).get("rm")
+    N = int(jt["teeth"]) if jt else 0
+    n = int(o.get("fl07_n") or N or 8)
+    a = [round((i + 0.5) * 360 / n, 4) for i in range(n)]
+    if 2 * r * math.sin(math.pi / n) < dw + o["fl07_wall"] - 1e-9:
+        err.append(f".07C/.07D: {n}×M{m:g} на r {r:g} — шаг меньше шайбы {dw:g} + {o['fl07_wall']:g}")
+    if N and rm:                                           # места стяжек — не в карманах зубьев .07C
+        half, dz = math.degrees(float(jt["z_b"]) / rm) / 2, math.degrees(dw / 2 / r)
+        for x in a:
+            d = min((x - i * 360 / N) % 360 for i in range(N))
+            if min(d, 360 / N - d) < half + dz - 1e-9:
+                err.append(f".07C: место стяжки {x:g}° попадает в карман зуба — задайте fl07_n "
+                           f"кратным {N} (Д-189, Д-197)")
+                break
+    tf = float(o["fl07_t"])
+    tA, tB = min(tf, cov["tA"]), min(tf, cov["tB"])
+    if Df > Dc + 1e-9:
+        warn.append(f".07C/.07D: Ø фланца {Df:g} задан (расчётный {Dc:g})")
+    return {"D": Df, "D_calc": Dc, "tA": round(tA, 2), "tB": round(tB, 2), "n": n, "m": m, "r": r,
+            "a": a, "dw": dw, "skirt": float(o["fl07_skirt"]), "skirt_w": float(o["fl07_skirt_w"]),
+            "grip": round(width + tA + tB, 2), "holes": False}, err, warn
+
+
 def axial(width, row_gap, b09, b10, r_out, cfg, o, covers, belt=0.0):
     """Осевая компоновка (Д-81); z = 0 — торец пакета со стороны входа, W — длина пакета.
 
@@ -472,7 +526,9 @@ def cad_parts(cfg, name, rec):
                     **({"cup": rec["cup"]} if v02 == "cup" else {}),
                     **({"join": jc} if jc else {})})
     if rec.get("covers"):
-        out += [{"id": f"{cid}.07{s}{sfx}", "base": f"{cid}.07{s}", "rows": rows, "side": s}
+        k07 = rec["parts"].get("07", "side")                              # CP-144 (Д-197): A/B | C/D
+        out += [{"id": f"{cid}.07{V07[(s, k07)]}{sfx}", "base": f"{cid}.07{V07[(s, k07)]}",
+                 "rows": rows, "side": s, **({"key": k07} if k07 != "side" else {})}
                 for s in "AB"]
     if rec.get("r11"):
         out.append({"id": f"{cid}.11{sfx}", "base": f"{cid}.11", "rows": rows})
@@ -533,7 +589,16 @@ def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None
         return None, [f"конструктив {code}: реализован только fixed = ring, output = cage"], []
     err, warn = [], ["нагрузки опор .09/.10 по C0 не проверяются (OQ-17)"]
     o, bears = {**SUP, **d.get("supports", {})}, bears or {}
-    pr = {k: v for k, v in lay.get("parts", {}).items() if v}
+    allow = {k: (list(v) if isinstance(v, (list, tuple)) else [v])      # CP-144: допустимые исполнения;
+             for k, v in lay.get("parts", {}).items() if v}             # первое — по умолчанию
+    pr = {k: v[0] for k, v in allow.items()}
+    for k, v in (d.get("parts") or {}).items():                        # выбор проработки (Д-197)
+        k = f"{int(k):02d}" if str(k).isdigit() else str(k)
+        if k not in allow or v not in allow[k]:
+            err.append(f"конструктив {code}: parts.{k} = {v!r} — допустимы {allow.get(k, [])} "
+                       f"(products.yaml → PTK.layouts.{code})")
+        else:
+            pr[k] = v
     M, rows, a = float(cfg.get("M") or 0.0), len(cfg["phasing"]), float(cfg["a_w"])
     b10 = pick_brg(bears, shaft_d)
     if b10 is None:
@@ -654,6 +719,11 @@ def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None
                 warn.append(f"{code}: опорный обод .12A s_об {s_ob:.2f} ≥ {s_need:.2f} ({where}; Д-102 п. 4)"
                             + (" — da .09 оценкой" if not b09.get("da") else ""))
     ax, aw = axial(width, row_gap, b09, b10, r_pk, cfg, o, "07" in pr, belt)
+    if pr.get("07") == "flange" and ax.get("covers"):                  # CP-144 работа 3 (Д-197)
+        flr, fe, fw = _flange07(cfg, o, ax["covers"], width)
+        ax["covers"]["flange"] = flr
+        err += fe
+        aw = list(aw) + fw
     if jn and jn.get("pick") and jn["pick"]["scheme"] == "ring":            # CP-84, Д-97: радиальные L4 вне окон
         qr = jn["pick"]["pins"]
         zw = max((w["z0"] for w in sep.get("rows") or []), default=0.0) + float(sep.get("h") or 0.0)
