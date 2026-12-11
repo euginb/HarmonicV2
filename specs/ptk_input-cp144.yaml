@@ -1,0 +1,381 @@
+# Выписка specs/ptk_input.yaml: limits + u_calc[32] (профиль cp144m, rev19.0)
+limits:
+  d_out_max: 203.0
+  u_calc:
+    ALL:
+      ALL:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        - M4x12P2
+        - M3x12P2
+        - M3x8P2
+        rollers:
+        - R_D8x16
+        - R_D8x8
+        - R_D7x20
+        - R_D6x6
+        - R_D6x8
+        - R_D5x8
+        - R_D5x5
+        - R_D4x12
+        - R_D3x8
+        - B_D3
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        materials:
+        - 40Х
+        gen_types:
+        - bearing
+        - rim
+    10:
+      300:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D8x8
+        - R_D7x20
+        - R_D6x8
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+      600:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D8x16
+        - R_D8x8
+        - R_D7x20
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+    20:
+      500:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D8x8
+        - R_D7x20
+        - R_D6x8
+        - R_D6x6
+        - R_D5x8
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+      1000:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D8x16
+        - R_D8x8
+        - R_D7x20
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+    32:
+      400:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D3x8
+        - R_D4x12
+        - R_D5x5
+        - R_D6x6
+        - R_D7x8
+        - R_D7x20
+        - R_D8x8
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+      700:
+        mounts:
+        - M6x24P2
+        - M5x24P2
+        rollers:
+        - R_D5x5
+        - R_D6x6
+        - R_D7x8
+        - R_D7x20
+        - R_D8x8
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+      1100:
+        mounts:
+        - M6x24P2
+        - M5x24P2
+        materials:
+        - 40Х
+        - 40ХН2МА
+        - 38Х2Н2МА
+        - 38Х2МЮА:nitr
+        rollers:
+        - R_D5x5
+        - R_D6x6
+        - R_D6x8
+        - R_D7x8
+        - R_D7x20
+        - R_D8x8
+        - R_D8x16
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+    40:
+      600:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D5x5
+        - R_D6x6
+        - R_D8x8
+        - R_D7x20
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+      1000:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D5x5
+        - R_D6x6
+        - R_D6x8
+        - R_D8x8
+        - R_D8x16
+        - R_D7x20
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+    50:
+      400:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D3x8
+        - R_D4x12
+        - R_D5x5
+        - R_D6x6
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+      700:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D5x5
+        - R_D6x6
+        - R_D6x8
+        - R_D8x8
+        - R_D8x16
+        - R_D7x20
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+    63:
+      300:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D3x8
+        - R_D4x12
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+      400:
+        mounts:
+        - M6x24P2
+        - M5x12P2
+        rollers:
+        - R_D3x8
+        - R_D4x12
+        r_step: 1.0
+        r_up_max: 40.0
+        band_h_list:
+        - 0
+        - 2
+        - 4
+        - 6
+        - 8
+        gen_types:
+        - rim
+  gen_types:
+  - bearing
+  - rim
+  r_step: 1.0
+  r_up_max: 40.0
+  a_k: 0.2
+  r_tip_min: 0.05
+  sep_web_min: 1.0
+  wall_min: 4.0
+  shaft_d_min: 6.0
+  ecc_wall_min: 1.0
+  d_bc_step: 0.1
+  d_out_step: 1.0
+  row_gap: 1.0
+  rows: 4
+  row_phases:
+  - 0
+  - 90
+  - 180
+  - 270
+  dgen_step: 0.1
+  rim_t_min: 2.0
+  rim_dfl_k: 0.05
+  rim_k_ov: 0.0068
+  rim_fit_k: 0.0004
+  rim_sigma_fit: 300.0
+  ring_ov_mode: mono
+  ring_k_w: 0.05
+  ring_harm: 12
+  ring_teeth: 8
+  ring_grade: ''
+  ring_sigma_m1: 509.0
+  ring_K: 2.0
+  ring_S: 2.5
+  ring_joint: mono
+  ring_t_min: 9.55
+  ring_z_h: 6.0
+  ring_z_b: 20.0
+  ring_z_c_in: 1.0
+  ring_z_c_out: 1.0
+  ring_z_sig: 100.0
+  ring_z_tau: 60.0
+  ring_z_K: 2.0
+  ring_d_keep: 2.0
+  fea_apply: false
+  fea_dir: fea
+  groove_f: 0.52
+  sep_gap: 0.05
+  E_mod: 210000.0
+  nu: 0.3
+  sigma_H_line: 2500.0
+  sigma_H_point: 3000.0
+  s0_brg: 1.0
+  sep_sigma_m1: 509.0
+  sep_K: 2.0
+  sep_S: 2.5
+  sep_sigma_Hlim: 1056.0
+  sep_S_H: 1.2
+  sep_Z_N: 1.0
+  sep_K_depth: 2.0
+  sep_r_corner: 0.3
+  sep_l_scan_min: 4.0
+  sep_l_scan_max: 40.0
+  sep_l_scan_step: 0.5
+  sep_case_k: 3.0
+  sep_k_edge: 1.2
+  sep_grade: 38Х2МЮА
+  sep_state: nitr
+  sep_band_t: 0.0
+  sep_band_gap: 0.2
+  sep_asm_gap: 0.3
+  M_min: 0.0
+  rho: 7850.0
+  brg_mass_k: 0.35
+  shaft_key_b: 2.0
+  shaft_key_t2: 1.0
+  key_angle: 45.0
+  bal_wall: 1.0
+  bal_n_max: 3
+  bal_d_min: 1.0
+  bal_d_step: 0.1
+  spacer_gap: 0.5
