@@ -338,10 +338,12 @@ def _pick_design(designs, arg, name):
 
 def _layout_des(cfg, des, code, prods, bears, pins, stock, rep):
     """CP-74: конструктив code из items[] cad_set.yaml — резолв на лету (ptk_layout.layout,
-    Д-73) и запись-обёртка для build/build_assy: имя — код конструктива (файлы и сборка
-    <ID>-<код>), .03/.11 — из проработки des или предварительные шага 1. None — ошибки."""
+    Д-73) и запись-обёртка для build/build_assy: имя — <проработка>-<код> (rev18.9: без этого
+    комплекты L1…L4 разных проработок совпадали по имени файлов), .03/.11 — из проработки des
+    или предварительные шага 1. None — ошибки."""
     inp = (des or {}).get("input") or {}
-    d = {"layout": code, "supports": inp.get("supports") or {}}
+    d = {"layout": code, "supports": inp.get("supports") or {},
+         "parts": dict(inp.get("parts") or {})}   # CP-144: .07C/.07D из проработки — иначе крышки одинаковые
     if isinstance(inp.get("output"), dict):      # CP-90, Д-102: выход проработки — тот же .09 и ступица
         d.update(output=inp["output"], _keys=(des or {}).get("keys") or [])
     shaft_d = des["shaft"]["d"] if des else float(cfg["geom"]["limits"].get("shaft_d_min") or 0.0)
@@ -358,7 +360,8 @@ def _layout_des(cfg, des, code, prods, bears, pins, stock, rep):
     p03 = [{"base": p["id"], "id": p["id"], **p}
            for p in cfg["parts"] if p["id"].split(".", 1)[1][:2] == "03"]
     sel = ({"shaft": inp.get("shaft"), "shaft_id": inp.get("shaft_id", "")} if des else {})
-    return {"name": code, "id": cfg["id"], "layout": lay, "ecc": ecc, "ok": True,
+    nm = f"{des['name']}-{code}" if des and des.get("name") else code   # rev18.9: проработка + код
+    return {"name": nm, "id": cfg["id"], "layout": lay, "ecc": ecc, "ok": True,
             "errors": [], "warnings": warns, "input": {**d, **sel},   # CP-91: выбор вала — для .15
             "mass": (des or {}).get("mass"), "keys": (des or {}).get("keys"),
             "shaft": (dict(des["shaft"]) if des

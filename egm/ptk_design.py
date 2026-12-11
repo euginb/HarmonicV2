@@ -306,10 +306,7 @@ def md(res):
                   f"{', '.join(str(x) for x in p['rows'])} |" for p in r["parts"]]
 
     # Генерация блоков по проработкам
-    workpieces = []
-    for r in res:
-        if r.get("shaft"):
-            workpieces.append(_md_workpiece(r))
+    workpieces = [_md_workpiece(r) for r in res]   # rev18.9: блок и для «вход не разрешён»
 
     # Блок конструктивов L1–L4
     layouts_block = ptk_layout.md_layouts_info()
@@ -338,6 +335,11 @@ def _md_workpiece(r):
     lines.append(f"### Проработка {name} — {ok_mark}")
     lines.append("")
     lines.append(f"**ID:** {r['id']}")
+    if not r.get("shaft"):             # rev18.9: select() вернул причину — блок всё равно нужен
+        lines += ["", "##### Ошибки", ""] + [f"- {e}" for e in r.get("errors") or ["исполнение не найдено"]]
+        if r.get("warnings"):
+            lines += ["", "##### Предупреждения", ""] + [f"- {w}" for w in r["warnings"]]
+        return "\n".join(lines)
     lines.append("")
 
     # --- Конструктив ---
@@ -576,7 +578,7 @@ def _md_summary(res):
     """Транспонированная таблица «Сводка»: параметры как строки, проработки как колонки.
     Колонка «Описание» содержит расшифровку каждого параметра.
     """
-    names = [r["name"] for r in res if r.get("shaft")]
+    names = [r["name"] for r in res]     # rev18.9: ошибка входа — тоже колонка (K21F терялся)
     if not names:
         return "нет проработок"
 
@@ -594,6 +596,7 @@ def _md_summary(res):
         "m пакета": "m пакета, г — суммарная масса эксцентриков, подшипников и вала.",
         "J вх": "J вх, кг·м² — момент инерции пакета на входе (приведённый к выходу: J вых = J вх·u²).",
         "Итог": "✓ — все проверки пройдены; ✗ — есть ошибки (не проходят вал/шпонка/стенка).",
+        "Ошибка": "Первая ошибка входа (нет исполнения / неоднозначный id) — полный список в блоке проработки.",
     }
 
     H = "| Параметр | " + " | ".join(names) + " | Описание |"
@@ -605,7 +608,11 @@ def _md_summary(res):
     params = {}
     for r in res:
         s = r.get("shaft")
-        if not s:
+        if not s:                          # запись «вход не разрешён»: только ID, итог и причина
+            params.setdefault("ID", {})[r["name"]] = r["id"]
+            params.setdefault("Итог", {})[r["name"]] = _ok(r)
+            if r.get("errors"):
+                params.setdefault("Ошибка", {})[r["name"]] = r["errors"][0]
             continue
         k = r["link"]
         b = r["ecc"]["bal"]
