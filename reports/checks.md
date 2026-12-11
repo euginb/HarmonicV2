@@ -1,3 +1,3 @@
 # Проверки прогона (code-first, НЕ ПРАВИТЬ РУКАМИ)
 
-все пройдены
+- ptk.self_test: NameError("name 'duty' is not defined") (ptk.py:830)
