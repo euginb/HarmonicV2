@@ -342,7 +342,8 @@ def _layout_des(cfg, des, code, prods, bears, pins, stock, rep):
     комплекты L1…L4 разных проработок совпадали по имени файлов), .03/.11 — из проработки des
     или предварительные шага 1. None — ошибки."""
     inp = (des or {}).get("input") or {}
-    d = {"layout": code, "supports": inp.get("supports") or {}}
+    d = {"layout": code, "supports": inp.get("supports") or {},
+         "parts": dict(inp.get("parts") or {})}   # CP-144: .07C/.07D из проработки — иначе крышки одинаковые
     if isinstance(inp.get("output"), dict):      # CP-90, Д-102: выход проработки — тот же .09 и ступица
         d.update(output=inp["output"], _keys=(des or {}).get("keys") or [])
     shaft_d = des["shaft"]["d"] if des else float(cfg["geom"]["limits"].get("shaft_d_min") or 0.0)
