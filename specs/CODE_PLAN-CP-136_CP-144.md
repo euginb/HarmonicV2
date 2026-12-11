@@ -166,3 +166,23 @@ notes: ""
 - **5a сделано:** `calc --publish` и `design --publish` с новыми массами.
 - **Открыто:** 4d (строка `.18` в cad_report/SPEC-10/11), 4c (Д-200, rev20.0 — смена ID rim-строк, карта Д-172),
   5b, 6a (`limits.rim_bow_max` + инструкция калибровки), 6b (оснастка/методика, Д-199).
+
+## Статус rev19.3 (коммит 1 из 3 по ответу модели rev19.2)
+
+Сделано: `egm/bearings.py` (схема, `validate`, `c_req`, `life`, `check`, `rank_key`, `self_test`);
+ресурс в `calc` (`r.life`, `_p1`, предупреждение `L10h < L_req`); `limits.rim_bow_max` +
+протяжка в `ptk_rim18.variant`; `joint_self_test` — `assert bearings.self_test()`, убран двойной
+вызов `duty.self_test()`; валидатор каталога в `main.py calc`; каталог на схеме Д-202 (33 записи).
+
+Проверки: `calc` rc=0, `design` rc=0, `bearings.validate` — 0 ошибок / 83 предупреждения.
+ID и M не изменились (все 57 строк rim; ресурс справочный).
+
+Осталось:
+- **коммит 2** — заполнить C/C0/n_lim из каталогов, `cl_min` для тонкостенных, цена 61814 (OQ-76),
+  разобрать NU213EM (EC или нет); после этого уходят предупреждения и фильтр ресурса входит в силу.
+- **коммит 3** — 4d: SPEC-10 (`L10h`, `T_eq`, `L/L_req`, `m .18 A/B`, `duty_rev` в шапке),
+  SPEC-11 (строка `.18<буква>`), `cad_report.md`; нужен `ptk_doc.py` в контексте.
+- **rev20.0** — 4c/Д-200 в `rim_pick`/`bearing()` на `bearings.check` + `rank_key`; карта ID по Д-172.
+- передать `lim` в вызовы `ptk_rim18.variant` (`ptk_layout`, `ptk_design`, `cad`) — сейчас
+  `bow_max` берётся из `RIM18` (0,005), значение совпадает, поведение не меняется.
+

@@ -18,7 +18,7 @@ import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from fractions import Fraction
 
-from egm import duty, fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
+from egm import bearings, duty, fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
 
 SEP_K = 1.1    # полутолщина кольца сепаратора / a_ω (egm/calc_vptc.py: hc = 2.2·e)
 GEN_TYPES = ("bearing", "eccentric", "rim")   # Д-42; CP-96: rim — малый подшипник + обод .18
@@ -60,6 +60,7 @@ class PtkLimits:
     duty: str = ""                # Д-201: профиль режима (specs/duty.yaml), пусто — без ресурса
     s0_peak: float = 1.5          # Д-201: запас по C0 при M_req
     s0_em: float = 1.0            # Д-201: запас по C0 при аварийном M_em = k_em·M_req
+    rim_bow_max: float = 0.005    # Д-198/OQ-72: прогиб дорожки .18B вдоль тела, мм; 0.5·бомбина
     sep_sigma_m1: float = 509.0   # σ₋₁ материала сепаратора, МПа (40Х, materials.yaml; CP-94)
     sep_K: float = 2.0            # концентрация напряжений в углах окон сепаратора (OQ-44)
     sep_S: float = 2.5            # запас многоцикловой усталости перемычки (OQ-44)
@@ -216,6 +217,7 @@ class PtkResult:
     joint: dict = field(default_factory=dict)     # CP-136b (Д-178): торцевые зубья венец–крышка
     fea: dict = field(default_factory=dict)       # CP-139 (Д-155): МКЭ-метки пределов
     route: dict = field(default_factory=dict)     # CP-141 (Д-161): высота .01 против ресурса
+    life: dict = field(default_factory=dict)      # Д-201/Д-202: ресурс подшипника — справочно
     calib_rev: str = ""                           # CP-139: ревизия калибровки (fea/*/result.yaml)
 
 
@@ -827,9 +829,9 @@ def joint_self_test():
     assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - 7.66) < 0.01
     assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - _ring_mass(194.0, 174.9, 117.0, lim) - 2.58) < 0.01
     assert kin_self_test()                                  # CP-144 работа 2 (Д-192)
-    assert duty.self_test()
-    duty.self_test()
-    ptk_rim18.self_test()                            # CP-144 работа 4 (Д-198)
+    assert duty.self_test()                                 # Д-201
+    assert bearings.self_test()                             # Д-202
+    assert ptk_rim18.self_test()                            # CP-144 работа 4 (Д-198)
     from egm.cad import ptk_rim as _cad_rim                 # объём по модели; STEP — при cadquery
     assert _cad_rim.self_test()
     return True
@@ -978,6 +980,16 @@ def bearing(D, R_min, a, bears, lim):
     fit = sorted((b["D"], -b["C0"], b["d"], b["B"], b.get("price", 1e9), k) for k, b in bears.items()
                  if not k.startswith("_") and b["D"] >= need_D - 1e-9 and b["d"] >= need_d - 1e-9)
     return (fit[0][-1] if fit else None), need_D, need_d
+
+
+def _p1(r, brg, lim):
+    """Д-202: сила на подшипник ряда на 1 Н·м, Н. rim — точная обратная формула rim_pick;
+    иначе 1000·C0/M_B (верно при s0_brg = 1 — сверить с ptk_force.torque)."""
+    o = r.rim
+    if o and o.get("M_ov"):
+        rm = (o["D"] + o["d"]) / 4
+        return o["dfl_allow"] * lim.E_mod * o["b"] * o["t"] ** 3 / 12 / (lim.rim_k_ov * rm ** 3 * o["M_ov"])
+    return 1000.0 * brg["C0"] / r.M_B if r.M_B else 0.0
 
 
 def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
@@ -1321,6 +1333,15 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
     if gen == "eccentric":                               # Д-45
         r.tech += (["Т2", "Т3"] if rol.get("type") == "ball" else []) + ["Т4"]
     r.ok = not r.errors
+    if brg is not None and lim.duty:                 # Д-201/Д-202: ресурс — справочно
+        prof, drev = bearings.duty_profile(lim.duty)
+        m_ref = m_req if m_req and r.M + 1e-6 >= m_req else r.M
+        r.life = bearings.life(brg, _p1(r, brg, lim), m_ref, prof, drev)
+        if r.life["ok"] is None:
+            r.warnings.append(f"подшипник {r.bearing}: {r.life['why']}")
+        elif not r.life["ok"]:
+            r.warnings.append(f"ресурс L10h {r.life['L10h']:,} < L_req {r.life['L_req_h']:,} ч "
+                              f"(подшипник {r.bearing}, {drev}; Д-201)")
     return r
 
 

@@ -34,7 +34,7 @@ def _lim(lim):
     g = lambda k, d: float(getattr(lim, k, d)) if lim is not None else d
     return {"E": g("E_mod", 210000.0), "nu": g("nu", 0.3), "rho": g("rho", 7850.0),
             "k_ov": g("rim_k_ov", 0.0068), "s_fit": g("rim_sigma_fit", 300.0),
-            "t_min": g("rim_t_min", 2.0)}
+            "t_min": g("rim_t_min", 2.0), "bow_max": g("rim_bow_max", RIM18["bow_max"])}
 
 
 def variant(cfg, key="solid", o=None, lim=None):
@@ -48,6 +48,8 @@ def variant(cfg, key="solid", o=None, lim=None):
     if bad:
         raise ValueError(f"rim18: неизвестные параметры {bad}; допустимы {sorted(RIM18)}")
     p, L = {**RIM18, **(o or {})}, _lim(lim)
+    if "bow_max" not in (o or {}):                    # OQ-72: limits.rim_bow_max, если не переопределён
+        p["bow_max"] = L["bow_max"]
     E, nu = L["E"], L["nu"]
     D, d, b, t = (float(rim[k]) for k in ("D", "d", "b", "t"))
     M, Mov_A = float(cfg.get("M") or 0.0), float(rim.get("M_ov") or 0.0)

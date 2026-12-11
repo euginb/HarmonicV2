@@ -19,7 +19,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from egm import fea, doc_yaml, ptk_doc, catalog_doc, design_doc, catalog, config, naming, products, ptk, ptk_design, ptk_force, ptk_parts, ptk_profile, shaft_doc, shafts
+from egm import bearings, fea, doc_yaml, ptk_doc, catalog_doc, design_doc, catalog, config, naming, products, ptk, ptk_design, ptk_force, ptk_parts, ptk_profile, shaft_doc, shafts
 from egm.cad import (assy as cad_assy, freecad as cad_freecad, ptk_ring, ptk_sep, ptk_spacer,
                      step as cad_step, techdraw as cad_techdraw)
 
@@ -261,7 +261,8 @@ def main(argv):
                            ("shafts", shafts.self_test),
                            ("shafts_cfg", shafts.check_repo),
                            ("shaft_doc", shaft_doc.self_test),
-                           ("design", ptk_design.self_test)):
+                           ("design", ptk_design.self_test),
+                           ("bearings", bearings.self_test)):
             try:
                 test()
             except AssertionError as e:
@@ -276,6 +277,13 @@ def main(argv):
             prices = config.load(config.cfg_file(APP, "configs.vendor_prices"))
             fails += products.check_app(APP, prods)   # Д-79: разделы продуктов есть в реестре
             fails += run_ptk(prices)
+            _rows = ptk_doc.load_specs(OUT / "specs") if (OUT / "specs").exists() else []
+            if _rows:                                  # Д-202: схема и цены каталога
+                _be, _bw = bearings.validate(prices.get("bearings") or {},
+                                             used={r["bearing"] for r in _rows if r.get("bearing")})
+                fails += [f"bearings: {x}" for x in _be]
+                print(f"bearings: записей {len(prices.get('bearings') or {})}, "
+                      f"ошибок {len(_be)}, предупреждений {len(_bw)}")
             cfg_path = OUT / "specs"
             rows = ptk_doc.load_specs(cfg_path) if cfg_path.exists() else None
             if mode == "all":           # шаг 2 — по свежим исполнениям шага 1
