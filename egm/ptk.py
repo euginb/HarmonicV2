@@ -18,7 +18,7 @@ import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from fractions import Fraction
 
-from egm import fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
+from egm import duty, fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
 
 SEP_K = 1.1    # полутолщина кольца сепаратора / a_ω (egm/calc_vptc.py: hc = 2.2·e)
 GEN_TYPES = ("bearing", "eccentric", "rim")   # Д-42; CP-96: rim — малый подшипник + обод .18
@@ -57,6 +57,9 @@ class PtkLimits:
     sigma_H_line: float = 2500.0  # допускаемое σ_H, линейный контакт (ролик), МПа (OQ-08)
     sigma_H_point: float = 3000.0  # допускаемое σ_H, точечный контакт (шарик), МПа (OQ-08)
     s0_brg: float = 1.0           # запас статической грузоподъёмности подшипника, C0/P0
+    duty: str = ""                # Д-201: профиль режима (specs/duty.yaml), пусто — без ресурса
+    s0_peak: float = 1.5          # Д-201: запас по C0 при M_req
+    s0_em: float = 1.0            # Д-201: запас по C0 при аварийном M_em = k_em·M_req
     sep_sigma_m1: float = 509.0   # σ₋₁ материала сепаратора, МПа (40Х, materials.yaml; CP-94)
     sep_K: float = 2.0            # концентрация напряжений в углах окон сепаратора (OQ-44)
     sep_S: float = 2.5            # запас многоцикловой усталости перемычки (OQ-44)
@@ -824,7 +827,9 @@ def joint_self_test():
     assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - 7.66) < 0.01
     assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - _ring_mass(194.0, 174.9, 117.0, lim) - 2.58) < 0.01
     assert kin_self_test()                                  # CP-144 работа 2 (Д-192)
-    assert ptk_rim18.self_test()                            # CP-144 работа 4 (Д-198)
+    assert duty.self_test()
+    duty.self_test()
+    ptk_rim18.self_test()                            # CP-144 работа 4 (Д-198)
     from egm.cad import ptk_rim as _cad_rim                 # объём по модели; STEP — при cadquery
     assert _cad_rim.self_test()
     return True
@@ -970,9 +975,9 @@ def bearing(D, R_min, a, bears, lim):
     2(a_ω + ecc_wall_min); при равных D — больший C0. -> (ключ | None, D треб., d треб.)."""
     need_D = 2 * R_min - D
     need_d = lim.shaft_d_min + 2 * (a + lim.ecc_wall_min)
-    fit = sorted((b["D"], -b["C0"], k) for k, b in bears.items()
+    fit = sorted((b["D"], -b["C0"], b["d"], b["B"], b.get("price", 1e9), k) for k, b in bears.items()
                  if not k.startswith("_") and b["D"] >= need_D - 1e-9 and b["d"] >= need_d - 1e-9)
-    return (fit[0][2] if fit else None), need_D, need_d
+    return (fit[0][-1] if fit else None), need_D, need_d
 
 
 def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
@@ -995,7 +1000,7 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
         s_fit = lim.E_mod * lim.rim_fit_k * kk / (kk + lim.nu)
         if s_fit > lim.rim_sigma_fit + 1e-9:
             continue
-        key = (min(b["C0"] * MB1, M_ov), b["C0"], -b["D"])
+        key = (min(b["C0"] * MB1, M_ov), b["C0"], -b["D"], -b.get("price", 1e9))
         if best is None or key > best[0]:
             m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * l
             best = (key, k, {"D": round(Dg, 3), "d": b["D"], "b": l, "t": round(t, 3),

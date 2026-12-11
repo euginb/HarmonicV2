@@ -227,6 +227,7 @@ PROFILES["cp144"] = {
               "egm/cad/ptk_ring.py", "egm/cad/ptk_cover.py", "egm/cad/ptk_sep.py",
               "egm/cad/ptk_ecc.py", "egm/cad/model.py", "egm/cad/step.py", "egm/cad/assy.py",
               "specs/ptk_input.yaml", "specs/products.yaml",
+              "specs/duty.yaml", "egm/duty.py",
               "specs/CODE_PLAN-CP-136_CP-144.md", "specs/DECISIONS-CP-136_CP-144.md"],
     "extra": [], "edit": [], "new": [], "runs": [], "decks": [], "optional": [],
     "decisions": [], "oq": [], "cp_prefix": [], "stock_keys": [], "product_parts": [],
@@ -248,7 +249,7 @@ PROFILES["cp144_fea"] = {
     "absent": ["CAD-файлы в этот профиль не включаются."]}
 
 PROFILES["cp144m"] = {
-    "title": "CP-144 rev19.0, работа 4: обод .18 сборный (ptk_rim) — CAD-ветка gen = rim",
+    "title": "CP-144 rev19.2: обод .18 A/B, выбор подшипника (Д-200), режим эксплуатации (Д-201)",
     "whole": ["egm/ptk.py", "egm/ptk_parts.py", "egm/ptk_profile.py", "egm/ptk_layout.py",
               "egm/ptk_design.py", "egm/cad/ptk_ring.py", "egm/cad/ptk_cover.py",
               "egm/cad/ptk_sep.py", "egm/cad/ptk_ecc.py", "egm/cad/model.py",

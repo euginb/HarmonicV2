@@ -108,7 +108,20 @@ def design(cfg, d, lim, keys, extra=None, mat_src=None):
     L = SimpleNamespace(**{**vars(lim), **over})
     g = cfg["geom"]
     gb = g.get("bearing")                                  # CP-96: масса обода .18 — к подшипнику
-    gb = {**gb, "m_rim": (cfg.get("rim") or {}).get("m_g", 0.0)} if gb else None
+    if gb:                                             # 4b: масса обода — по исполнению, не A
+        pr = cfg.get("parts")
+        key18 = "web"                                  # по умолчанию — основное исполнение B
+        if isinstance(pr, dict):
+            key18 = str(pr.get("18") or pr.get(18) or "web")
+        elif isinstance(pr, list):
+            key18 = next((str(it.get("variant") or it.get("v") or "web")
+                          for it in pr if isinstance(it, dict)
+                          and str(it.get("pos") or it.get("nn") or "") == "18"), "web")
+        try:
+            from egm import ptk_rim18
+            gb = {**gb, "m_rim": float(ptk_rim18.variant(cfg, key18).get("m_g") or 0.0)}
+        except Exception:
+            gb = {**gb, "m_rim": (cfg.get("rim") or {}).get("m_g", 0.0)}
     ecc = ptk_parts.eccentric(int(cfg["n"]), cfg["a_w"], cfg["Drol"], g["roller"], gb,
                               cfg["phasing"], L, cfg["gen"], cfg["R_sum"])
     warn += [w for w in ecc.pop("warnings") if "у паза" not in w]
