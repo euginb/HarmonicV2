@@ -25,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 
 from egm import ptk_doc, config, products, ptk, ptk_design, ptk_layout
-from egm.cad import (assy, freecad, ptk_collar, ptk_cover, ptk_ecc, ptk_hub, ptk_ring, ptk_sep,
+from egm.cad import (assy, freecad, ptk_collar, ptk_cover, ptk_ecc, ptk_hub, ptk_ring, ptk_sep, ptk_rim,
                      ptk_shaft, ptk_spacer, step, svg)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,7 +42,7 @@ STEP_MODE = _STEP.get("mode", "spline")         # контур впадин по
 FC_ON = _FC.get("enabled", False)               # альтернативный экспорт — FCStd (Д-79)
 FC_CMD = _FC.get("command") or freecad.DEFAULT_COMMAND
 GENERATORS = {"ptk_ring": ptk_ring.build, "ptk_sep": ptk_sep.build, "ptk_ecc": ptk_ecc.build,
-              "ptk_spacer": ptk_spacer.build, "ptk_cover": ptk_cover.build,
+              "ptk_spacer": ptk_spacer.build, "ptk_cover": ptk_cover, "ptk_rim": ptk_rim.build,
               "ptk_hub": ptk_hub.build, "ptk_leaf": ptk_hub.build_leaf,
               "ptk_collar": ptk_collar.build,                              # CP-81: кольцо-бурт .14
               "ptk_shaft": ptk_shaft.build}                                # CP-91 этап 4: входной вал .15

@@ -25,6 +25,8 @@ SUP.update({"fl07_D": None, "fl07_t": 6.0, "fl07_n": None, "fl07_m": 5.0, "fl07_
             "fl07_skirt": 3.0, "fl07_skirt_w": 3.0, "fl07_step": 1.0})
 # буква .07 по (сторона, исполнение) — products.yaml → PTK.parts."07".variants (Д-54, Д-197)
 V07 = {("A", "side"): "A", ("B", "side"): "B", ("A", "flange"): "C", ("B", "flange"): "D"}
+# буква .18 по исполнению обода — products.yaml → PTK.parts."18".variants (CP-144 работа 4, Д-198)
+V18 = {"solid": "A", "web": "B"}
 
 _VP = None
 
@@ -530,6 +532,11 @@ def cad_parts(cfg, name, rec):
         out += [{"id": f"{cid}.07{V07[(s, k07)]}{sfx}", "base": f"{cid}.07{V07[(s, k07)]}",
                  "rows": rows, "side": s, **({"key": k07} if k07 != "side" else {})}
                 for s in "AB"]
+    if rec.get("rim18") and not rec["rim18"].get("errors"):        # CP-144 работа 4: .18A | .18B
+        k18 = rec["rim18"]["key"]
+        base = f"{cid}.18{V18[k18]}"
+        out.append({"id": base + sfx, "base": base, "rows": rows, "key": k18,
+                    "rim18": rec["rim18"]})
     if rec.get("r11"):
         out.append({"id": f"{cid}.11{sfx}", "base": f"{cid}.11", "rows": rows})
     l12 = (rec.get("var") or {}).get("12")
@@ -759,6 +766,17 @@ def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None
     rec["var_name"] = {nn: variant_name(prods, nn, pr[nn]) for nn in rec["var"]}
     rec["tooling"] = tooling(rec, cfg, r_in, r_out)
     rec.update(shaft_d=shaft_d, ax_gap=o["ax_gap"])
+    if cfg.get("gen") == "rim" and cfg.get("rim"):                 # CP-144 работа 4 (Д-193, Д-198)
+        from egm import ptk_rim18
+        try:
+            rec["rim18"] = ptk_rim18.variant(cfg, rec["parts"].get("18") or "solid", d.get("rim18"))
+            err += [f"обод .18: {e}" for e in rec["rim18"]["errors"]]
+        except ValueError as e:
+            err.append(f"обод .18: {e}")
+    else:
+        if "18" in {f"{int(k):02d}" if str(k).isdigit() else str(k) for k in (d.get("parts") or {})}:
+            err.append(f"parts.18 задан, а gen = {cfg.get('gen')!r} — обод .18 только при gen: rim (Д-193)")
+        rec["parts"].pop("18", None)
     rec["cad_parts"] = cad_parts(cfg, d.get("name", ""), rec)
     return rec, err, warn
 

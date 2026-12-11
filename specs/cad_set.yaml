@@ -40,7 +40,3 @@ items:
     design: K20F                # проработка шага 2 (SPEC-11)
     assy: true                 # + сборка одним STEP: <ID>-K10.step
     layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
-  - id: PTK-032-R7X20-MT8-EAE98E   # rev18.9: id проработки K21F (было PTK-032-R7X20-MT8)
-    design: K21F                # проработка шага 2 (SPEC-11)
-    assy: true                 # + сборка одним STEP: <ID>-K10.step
-    layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
