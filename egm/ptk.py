@@ -970,9 +970,9 @@ def bearing(D, R_min, a, bears, lim):
     2(a_ω + ecc_wall_min); при равных D — больший C0. -> (ключ | None, D треб., d треб.)."""
     need_D = 2 * R_min - D
     need_d = lim.shaft_d_min + 2 * (a + lim.ecc_wall_min)
-    fit = sorted((b["D"], -b["C0"], k) for k, b in bears.items()
+    fit = sorted((b["D"], -b["C0"], b["d"], b["B"], b.get("price", 1e9), k) for k, b in bears.items()
                  if not k.startswith("_") and b["D"] >= need_D - 1e-9 and b["d"] >= need_d - 1e-9)
-    return (fit[0][2] if fit else None), need_D, need_d
+    return (fit[0][-1] if fit else None), need_D, need_d
 
 
 def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
@@ -995,7 +995,7 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
         s_fit = lim.E_mod * lim.rim_fit_k * kk / (kk + lim.nu)
         if s_fit > lim.rim_sigma_fit + 1e-9:
             continue
-        key = (min(b["C0"] * MB1, M_ov), b["C0"], -b["D"])
+        key = (min(b["C0"] * MB1, M_ov), b["C0"], -b["D"], -b.get("price", 1e9))
         if best is None or key > best[0]:
             m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * l
             best = (key, k, {"D": round(Dg, 3), "d": b["D"], "b": l, "t": round(t, 3),

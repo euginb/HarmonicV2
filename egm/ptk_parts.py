@@ -121,7 +121,8 @@ def eccentric(n, a, D, rol, brg, rows, lim, gen, R):
     """Эксцентрик ряда: размеры, дисбаланс, отверстия балансировки, пазы шпонки рядов."""
     rho = lim.rho * 1e-6                                  # г/мм³
     if gen in ("bearing", "rim"):                         # CP-96: rim — подшипник + обод
-        De, t, est = brg["d"], brg["B"], not brg.get("m")
+        De, t = brg["d"], brg["B"]
+        est = bool(brg.get("m_est")) if brg.get("m") else True   # OQ-73: m — оценка
         m_b = (rho * lim.brg_mass_k * math.pi / 4 * (brg["D"] ** 2 - brg["d"] ** 2) * brg["B"]
                if est else brg["m"] * 1e3)
         m_b += brg.get("m_rim", 0.0)                      # обод .18 на наружном кольце
