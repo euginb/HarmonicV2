@@ -14,9 +14,9 @@ import re
 import time
 from pathlib import Path
 
-from egm import products, ptk_profile
-from egm.cad import (ptk_collar, ptk_cover, ptk_ecc, ptk_hub, ptk_ring, ptk_sep, ptk_shaft,
-                     ptk_spacer, step, techdraw)
+from egm import products, ptk_profile, ptk_rim18
+from egm.cad import (ptk_collar, ptk_cover, ptk_ecc, ptk_hub, ptk_rim, ptk_ring, ptk_sep,
+                     ptk_shaft, ptk_spacer, step, techdraw)
 
 LAYERS = {"01": ("01_RING", "венец"), "02": ("02_CAGE", "сепаратор"),
           "03": ("03_ECC", "эксцентрик"), "04": ("04_BODIES", "тела качения"),
@@ -26,13 +26,14 @@ LAYERS = {"01": ("01_RING", "венец"), "02": ("02_CAGE", "сепаратор
           "11": ("11_DIST", "дистанционные кольца эксцентриков"), "12": ("12_HUB", "ступица выхода"),
           "13": ("13_LEAF", "дно-лист"),
           "14": ("14_COLLAR", "кольцо-бурт"),
-          "15": ("15_SHAFT", "входной вал (CP-91 этап 4)")}
+          "15": ("15_SHAFT", "входной вал (CP-91 этап 4)"),
+          "18": ("18_RIM", "обод генератора (CP-144 работа 4)")}
 COLORS = {"01": (0.55, 0.57, 0.60), "02": (0.80, 0.60, 0.20), "03": (0.30, 0.50, 0.80),
           "04": (0.85, 0.20, 0.20), "05": (0.45, 0.47, 0.52), "08": (0.20, 0.65, 0.30),
           "07": (0.62, 0.64, 0.68), "09": (0.20, 0.55, 0.25), "10": (0.25, 0.60, 0.35),
           "11": (0.35, 0.55, 0.85), "12": (0.75, 0.50, 0.20), "13": (0.60, 0.45, 0.30),
           "14": (0.70, 0.55, 0.25),
-          "15": (0.70, 0.70, 0.70)}
+          "15": (0.70, 0.70, 0.70), "18": (0.25, 0.45, 0.70)}
 VIEWS = [{"name": "ISO", "dir": [1, -1, 1], "layers": "все"},
          {"name": "по оси", "dir": [0, 0, 1], "layers": "все"},
          {"name": "сбоку", "dir": [1, 0, 0], "layers": "все"},
@@ -40,7 +41,8 @@ VIEWS = [{"name": "ISO", "dir": [1, -1, 1], "layers": "все"},
 SCHEMA = "AP242DIS"
 ALIAS = {"01": "RING", "02": "CAGE", "03": "ECC", "04": "BODY", "05": "SPACER",
          "07": "COVER", "08": "BEARING", "09": "BRG_OUT", "10": "BRG_IN", "11": "DIST",
-         "12": "HUB", "13": "LEAF", "14": "COLLAR", "15": "SHAFT"}   # Д-52: имена узлов STEP — только латиница
+         "12": "HUB", "13": "LEAF", "14": "COLLAR", "15": "SHAFT",
+         "18": "RIM"}   # Д-52: имена узлов STEP — только латиница
 _ENT = re.compile(r"#(\d+)\s*=\s*([A-Z0-9_]+)\s*\((.*?)\)\s*;", re.S)
 _TOK = re.compile(r"'EGM(\d+)'")
 
@@ -122,6 +124,10 @@ def plan(cfg):
     by = {(_nn(p["id"]), r): p for p in cfg["parts"] for r in p["rows"]}
     ball = rol.get("type") == "ball"
     mono = bool(g.get("ring_joint"))          # CP-136d: монолит — один экземпляр .01 у корня
+    rid = None                                # CP-144 работа 4: обод .18 на наружном кольце .08
+    if cfg.get("gen") == "rim" and cfg.get("rim"):
+        rid = next((q["id"] for q in (cfg.get("layout") or {}).get("cad_parts", [])
+                    if _nn(q["id"]) == "18"), f"{cfg['id']}.18A")
     rows = []
     for k, ph in enumerate(cfg["phasing"]):
         rk, phi, sk = ph["row"], ph["phi"], ph["s"]
@@ -134,6 +140,9 @@ def plan(cfg):
         if brg:
             inst.append({"id": f"{cid}.08", "nn": "08", "x": ex, "y": ey,
                          "z": zc - brg["B"] / 2, "ang": 0.0})
+        if rid:
+            inst.append({"id": rid, "nn": "18", "x": ex, "y": ey,
+                         "z": zc - cfg["rim"]["b"] / 2, "ang": 0.0})
         c, s = math.cos(math.radians(-sk)), math.sin(math.radians(-sk))
         for x, y in ptk_profile.bodies(a, R, n, phi + sk):
             inst.append({"id": f"{cid}.04", "nn": "04", "x": x * c - y * s, "y": x * s + y * c,
@@ -242,6 +251,13 @@ def item_meta(cfg, prods, pid, nn):
         st, sh = ptk_shaft.stations(cfg), cfg.get("shaft") or {}
         m.update(d=st["d"], d10=st["d10"], L=round(st["z1"] - st["z0"], 3),
                  config=sh.get("id") or None, grade=sh.get("grade"), prelim=st["prelim"])
+    elif nn == "18":                   # CP-144 работа 4 (Д-198)
+        q = next((x for x in (cfg.get("layout") or {}).get("cad_parts", []) if x["id"] == pid), {})
+        r = q.get("rim18") or ptk_rim18.variant(cfg, "solid")
+        m.update(kind18=r["key"], D=r["D"], d=r["d"], b=r["b"], t=r["t"], mass=r["m_g"],
+                 mass_k=r["mass_k"], M_ov=r["M_ov"], dfl=r["dfl"], dfl_allow=r["dfl_allow"],
+                 s_fit=r["s_fit"], p_fit=r["p_fit"],
+                 **({"web": r["w"], "groove": r["g"]} if r["key"] == "web" else {}))
     else:
         m.update(d=g["limits"]["shaft_d_min"])
     return m
@@ -377,7 +393,7 @@ def manifest(cfg, prods, p):
 _GEN = {"01": ptk_ring.build, "02": ptk_sep.build, "03": ptk_ecc.build,
         "05": ptk_spacer.build, "07": ptk_cover.build, "11": ptk_cover.build,
         "12": ptk_hub.build, "13": ptk_hub.build_leaf, "14": ptk_collar.build,
-        "15": ptk_shaft.build}                                   # CP-91 этап 4
+        "15": ptk_shaft.build, "18": ptk_rim.build}                                   # CP-91 этап 4
 
 
 def part_model(cfg, pid, nn):
@@ -388,6 +404,9 @@ def part_model(cfg, pid, nn):
     part = lay[0] if lay else next((q for q in cfg["parts"] if q["id"] == pid), None)
     if nn == "15":                     # CP-91 этап 4: без проработки — предварительный вал шага 1
         return ptk_shaft.build(cfg, part or {"id": pid})
+    if nn == "18" and part is None and cfg.get("gen") == "rim" and cfg.get("rim"):
+        part = {"id": pid, "key": "solid",
+                "rows": [ph.get("row", k + 1) for k, ph in enumerate(cfg["phasing"])]}
     if nn not in _GEN or part is None:
         return None
     if nn in ("01", "02"):

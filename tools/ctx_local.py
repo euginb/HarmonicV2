@@ -247,6 +247,26 @@ PROFILES["cp144_fea"] = {
     "config_ids": [], "main_id": "", "spec10_neighbours": 0, "slices": [],
     "absent": ["CAD-файлы в этот профиль не включаются."]}
 
+PROFILES["cp144m"] = {
+    "title": "CP-144 rev19.0, работа 4: обод .18 сборный (ptk_rim) — CAD-ветка gen = rim",
+    "whole": ["egm/ptk.py", "egm/ptk_parts.py", "egm/ptk_profile.py", "egm/ptk_layout.py",
+              "egm/ptk_design.py", "egm/cad/ptk_ring.py", "egm/cad/ptk_cover.py",
+              "egm/cad/ptk_sep.py", "egm/cad/ptk_ecc.py", "egm/cad/model.py",
+              "egm/cad/step.py", "egm/cad/assy.py",
+              "specs/ptk_input-cp144.yaml", "specs/rim_ref-cp144.yaml",
+              "specs/products.yaml", "specs/materials.yaml",
+              "specs/CODE_PLAN-CP-136_CP-144.md", "specs/DECISIONS-CP-136_CP-144.md"],
+    "extra": [], "edit": [], "new": [], "runs": [], "decks": [], "optional": [],
+    "decisions": [], "oq": [], "cp_prefix": [], "stock_keys": [], "product_parts": [],
+    "config_ids": [], "main_id": "", "spec10_neighbours": 0, "slices": [],
+    "absent": [
+        "`specs/ptk_input.yaml` целиком не подаётся: вместо него выписка `specs/ptk_input-cp144.yaml` (limits + u_calc[32]).",
+        "`specs/ptk_configs.yaml` (2 МБ) не подаётся: значения rim по трём опорным ID — `specs/rim_ref-cp144.yaml`.",
+        "`egm/fea.py`, `tools/fea_inp.py` — работа 8 (Р-3), не работа 4.",
+        "`specs/CODE_PLAN.md` и полный `specs/DECISIONS.md` — локальные, модели не отправляются.",
+        "`tools/freecad_techdraw.py`, `docs/МКЭ/*` — Д-190 закрыто, к ободу не относятся."],
+}
+
 PROFILES["cp136b"] = {
     "title": "CP-136b: ring_joint bolts|mono, код ID MONO/T8, t_hold по Д-152, ring_fit до Ø194",
     "whole": PROFILES["cp136"]["whole"] + [
