@@ -823,9 +823,73 @@ def joint_self_test():
     assert _keep(202.0, replace(lk, ring_d_keep=0.0)) == 202.0
     assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - 7.66) < 0.01
     assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - _ring_mass(194.0, 174.9, 117.0, lim) - 2.58) < 0.01
+    assert kin_self_test()                                  # CP-144 работа 2 (Д-192)
     return True
 
 
+
+
+def _prof_pt(t, a, R, D, z):
+    """Точка контура венца при угле тела t — та же формула, что ptk_profile.profile_points."""
+    phi = z * t
+    y, al = ptk_profile.Y(phi, a, R), ptk_profile.alpha(phi, a, R, z)
+    r = D / 2
+    return (y * math.cos(t) + r * math.cos(t + al), y * math.sin(t) + r * math.sin(t + al))
+
+
+def _seg_d(p, a, b):
+    """Расстояние от точки p до отрезка ab."""
+    ux, uy = b[0] - a[0], b[1] - a[1]
+    L = ux * ux + uy * uy
+    s = max(0.0, min(1.0, ((p[0] - a[0]) * ux + (p[1] - a[1]) * uy) / L)) if L else 0.0
+    return math.hypot(p[0] - a[0] - s * ux, p[1] - a[1] - s * uy)
+
+
+KIN_CASES = ((0.4, 2.0, 32, 4.0), (1.4, 7.0, 32, 20.0))   # (a_ω, D_ш, u, l): синтетика и R7X20
+
+
+def kin_self_test(k=240, tol=1e-3, cases=KIN_CASES):
+    """CP-144 работа 2 (Д-192): монолит — один профиль на все ряды, фаза — в окнах сепаратора.
+
+    Ряд k — тот же ряд при генераторе, повёрнутом на φ_k. Для 4 рядов × 8 положений генератора:
+    (1) центр тела на траектории (6) и на окружности R_Σ генератора ряда; (2) точный контакт —
+    |центр − P(t)| = D_ш/2; (3) до ломаной profile_points (k точек на зуб) ≥ D_ш/2 − tol — контур
+    не врезается в тело; (4) тело в своём окне separator() при ОДНОМ повороте сепаратора −θ/n на
+    все ряды: угловой сдвиг·|c| ≤ sep_gap/2, радиус центра в [r_in, r_out].
+    k = 24 (как STEP) даёт заход ломаной ≈ 0.02 мм на дне впадины R7X20 — OQ-66."""
+    lim = replace(PtkLimits(), ring_joint="mono", ring_ov_mode="mono")
+    h = RingHoles(bolt="M5", n=22, pins=2, pin_d=5.0)
+    for a, D, u, l in cases:
+        z, n, r = u + 1, u, D / 2
+        R = r_sum(u, D, a, lim)[0]
+        N, w = z * k, max(2, k // 4)
+        pts = ptk_profile.profile_points(a, R, D, z, k)
+        for i in (0, N // 7, N // 3):                       # контур CAD = формула (6) + D_ш/2
+            assert math.dist(pts[i], _prof_pt(2 * math.pi * i / N, a, R, D, z)) < 1e-12, i
+        ph = phasing(z, n, h, lim)
+        assert ph["variants"] == 1 and all(x["s"] == 0 for x in ph["rows"]), ph
+        sep = ptk_parts.separator(n, R, a, D, l, l, ph["rows"], lim, SEP_K)
+        q = 2 * math.pi / n
+        for row, win in zip(ph["rows"], sep["rows"]):
+            assert win["row"] == row["row"], (win, row)
+            for j in range(8):
+                th0 = 45.0 * j + 7.3                         # генератор ряда 1; ряд k — th0 + φ_k
+                te = th0 + row["phi"]
+                ex, ey = a * math.cos(math.radians(te)), a * math.sin(math.radians(te))
+                sig = math.radians(win["cage"] - th0 / n)    # окна ряда k: сепаратор один на все ряды
+                for x, y in ptk_profile.bodies(a, R, n, te):
+                    t = math.atan2(y, x) % (2 * math.pi)
+                    rc = math.hypot(x, y)
+                    assert abs(rc - ptk_profile.Y(z * t, a, R)) < 1e-9, ("не на траектории (6)", row["row"], j)
+                    assert abs(math.hypot(x - ex, y - ey) - R) < 1e-9, ("не на R_Σ", row["row"], j)
+                    assert abs(math.dist((x, y), _prof_pt(t, a, R, D, z)) - r) < 1e-9, ("нет контакта", row["row"], j)
+                    i0 = int(round(t * N / (2 * math.pi)))
+                    dm = min(_seg_d((x, y), pts[i % N], pts[(i + 1) % N]) for i in range(i0 - w, i0 + w))
+                    assert dm > r - tol, ("контур врезается в тело", row["row"], j, round(dm - r, 6))
+                    dw = (t - sig) % q
+                    assert min(dw, q - dw) * rc <= lim.sep_gap / 2 + 1e-9, ("тело вне окна", row["row"], j)
+                    assert sep["r_in"] - 1e-9 <= rc <= sep["r_out"] + 1e-9, ("тело вне стенки", row["row"], j)
+    return True
 
 
 def geom_params(u, rol, lim, holes, fast, brg=None, gen="bearing", dR=0.0, hb=0.0, fill=False,

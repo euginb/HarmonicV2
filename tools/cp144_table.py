@@ -23,9 +23,9 @@ def main():
     rows = yaml.safe_load((SPECS / "ptk_configs.yaml").read_text(encoding="utf-8"))
     lim = yaml.safe_load((SPECS / "ptk_input.yaml").read_text(encoding="utf-8"))
     ring_t_min = float(lim.get("limits", {}).get("ring_t_min", 0) or 0)
-    head = ("| ID | u | gen | D | D_В | стенка (D−D_В)/2 | B | L01 | M | M_by | M_H | M_sep | "
+    head = ("| ID | u | gen | D | D_В | стенка (D−D_В)/2 | B | L01 | M_req | M | M_by | M_H | M_sep | "
             "мех. M_sep | joint M_z | t_hold | масса .01, кг | статус |")
-    sep = "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+    sep = "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
     body, thin, by = [], [], {}
     for r in rows:
         j = r.get("joint") or {}
@@ -37,7 +37,8 @@ def main():
         st = ("OK" if r.get("ok") else "нет") + (f" ({', '.join(r['tech'])})" if r.get("tech") else "")
         body.append(
             f"| {r['id']} | {r['u']} | {r.get('gen','—')} | {_f(r.get('d_out'))} | {_f(r.get('d_root'))} | "
-            f"{wall:.2f} | {_f(r.get('width'))} | {_f(j.get('L01'))} | {_f(r.get('M'),2)} | {r.get('M_by') or '—'} | "
+            f"{wall:.2f} | {_f(r.get('width'))} | {_f(j.get('L01'))} | "
+            f"{_f(r.get('M_req', r.get('m_req')), 2)} | {_f(r.get('M'),2)} | {r.get('M_by') or '—'} | "
             f"{_f(r.get('M_H'),2)} | {_f(r.get('M_sep'),2)} | {sc.get('by') or '—'} | {_f(j.get('M_z'),2)} | "
             f"{_f(r.get('t_hold'),2)} | {_f(j.get('m'),3)} | {st} |")
 
@@ -51,6 +52,12 @@ def main():
                   f"{'проходит' if w >= ring_t_min - 1e-9 else 'НЕ проходит'}; M_sep {r.get('M_sep')}, "
                   f"M {r.get('M')} ({r.get('M_by')}).")
     empty_sep = [r["id"] for r in rows if r.get("M_by") == "сепаратор" and not r.get("M_sep")]
+    uniq = sorted({r["id"] for r in rows})
+    dups = sorted({i for i in uniq if sum(1 for r in rows if r["id"] == i) > 1})
+    gens = {}
+    for r in rows:
+        gens[r.get("gen") or "—"] = gens.get(r.get("gen") or "—", 0) + 1
+    no_gen = [r["id"] for r in rows if not r.get("gen")]
     text = "\n".join([
         "# CP-144 работа 1 — таблица исполнений (57 строк)", "",
         f"Источник: `specs/ptk_configs.yaml`, строк {len(rows)}, у всех полей M_sep/M_H/joint/M_z "
@@ -61,7 +68,11 @@ def main():
         "`масса .01` — монолит с зубьями (`_mono_mass`), кг.", "",
         f"## 1. Таблица", "", head, sep, *body, "",
         "## 2. Сводка", "",
-        f"- строк: **{len(rows)}**; `M_by`: " + ", ".join(f"{k} — {v}" for k, v in sorted(by.items())) + ".",
+        f"- строк: **{len(rows)}**, уникальных ID: **{len(uniq)}**"
+        + (f"; повторы ID (записи по категориям M_req): {', '.join(dups)}" if dups else "; повторов нет")
+        + f"; `gen`: " + ", ".join(f"{k} — {v}" for k, v in sorted(gens.items()))
+        + (f"; без `gen`: {', '.join(no_gen)}" if no_gen else ""),
+        f"- `M_by`: " + ", ".join(f"{k} — {v}" for k, v in sorted(by.items())) + ".",
         f"- строк с `M_by = сепаратор` и пустым `M_sep`: **{len(empty_sep)}**"
         + (f" ({', '.join(empty_sep)})" if empty_sep else " — замечание 2 закрыто."),
         f"- строк со стенкой < `ring_t_min` ({ring_t_min:.2f} мм): **{len(thin)}**"

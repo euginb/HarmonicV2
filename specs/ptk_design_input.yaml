@@ -1,3 +1,6 @@
+# parts: {"07": flange} — выбор исполнения детали в пределах конструктива (Д-197):
+#   .07 — side (базовая, A/B) | flange (.07C/.07D, фланец Ø = f(D .01));
+#   допустимые исполнения задаёт products.yaml → PTK.layouts.<L>.parts.
 # Шаг 2 «Проработка» выбранных исполнений (Д-48, CP-38). Формат — YAML (Д-79).
 #
 # Связь шагов (Д-79): вход — ОПУБЛИКОВАННЫЙ результат шага 1 specs/ptk_configs.yaml;
@@ -102,3 +105,31 @@ designs:
     #   nut_h: 4.0    # гайка пакета эксцентриков (KM0)
     #   out_ext: 2.0  # выступ ступицы за .07B
 
+  # CP-144 работа 3 v2, приёмка: фланцевая пара .07C/.07D (Д-197) на опорных ID.
+  # K20F — EAE98E (D .01 196, mono): Ø фланца расчётный 220, r стяжек 104.25.
+  # K21F — 01B1CB (D .01 203): Ø фланца 227, r стяжек 107.75. Базовые .07A/.07B — без изменений.
+  - id: PTK-032-R7X20-MT8-EAE98E
+    bearing: "NU213-ECJ"
+    name: K20F
+    eta: 0.8
+    ecc_share: 0.5
+    key_angle: 45.0
+    shaft: {id: SH-20-KEY}
+    balance: {n_max: 3, wall: 1.0, drills: [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0]}
+    lighten: none
+    output: {link: flange, d: 0.0, tau_allow: 25.0, sigma_crush: 130.0}
+    layout: L1
+    parts: {"07": flange}   # исполнение .07C/.07D (Д-197)
+
+  - id: PTK-032-R7X8-MT8-01B1CB
+    bearing: "NU1015-MA"
+    name: K21F
+    eta: 0.8
+    ecc_share: 0.5
+    key_angle: 45.0
+    shaft: {id: SH-20-KEY}
+    balance: {n_max: 3, wall: 1.0, drills: [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0]}
+    lighten: none
+    output: {link: flange, d: 0.0, tau_allow: 25.0, sigma_crush: 130.0}
+    layout: L1
+    parts: {"07": flange}

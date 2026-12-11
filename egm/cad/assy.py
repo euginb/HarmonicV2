@@ -77,7 +77,8 @@ def _layout_inst(cfg, rows):
     for q in lay.get("cad_parts", []):
         nn = _nn(q["id"])
         if nn == "07" and cov:
-            at(q["id"], nn, -cov["tA"] if q["side"] == "A" else W)
+            sk = (cov.get("flange") or {}).get("skirt", 0.0) if q.get("key") == "flange" else 0.0
+            at(q["id"], nn, -cov["tA"] if q["side"] == "A" else W - sk)   # CP-144: юбка .07D на .01
         elif nn == "11":
             for r in rows[:-1]:
                 at(q["id"], nn, r["zc"] + cfg["ecc"]["t"] / 2)
@@ -207,10 +208,16 @@ def item_meta(cfg, prods, pid, nn):
         m.update(code=cfg["bearing"], **g["bearing"])
     elif nn == "07":
         c, sd = cfg["layout"]["covers"], pid.split(".", 1)[1][2]
+        lt, sd = sd, {"C": "A", "D": "B"}.get(sd, sd)                 # CP-144: .07C/.07D — стороны A/B
         m.update(side=sd, t=c["t" + sd], D=c["D"], seat=c["seat_" + sd], d_bc=cfg["d_bc"])
         if sd == "A" and g.get("ring_joint"):                       # Д-189
             m.update(pockets=int(g["ring_joint"]["teeth"]), pocket_h=float(g["ring_joint"]["z_h"])
                      + c.get("tooth_ax", 0.2))
+        if lt in "CD" and c.get("flange"):                           # CP-144 работа 3 (Д-197)
+            f = c["flange"]
+            m.update(D=f["D"], D_fl=f["D"], D_fl_calc=f["D_calc"], t_fl=f["t" + sd],
+                     ties=f"{f['n']}×M{f['m']:g} по месту", r_ties=f["r"],
+                     skirt=f["skirt"] if sd == "B" else 0.0)
         if sd == "B":
             m.update(pocket=f"Ø{c['pocket'][0]:g}×{c['pocket'][1]:g}")
     elif nn == "11":

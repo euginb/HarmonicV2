@@ -34,3 +34,11 @@ items:
   # - id: PTK-063-R3X8-22M6P2
     layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
   #   assy: true
+  - id: PTK-032-R7X20-MT8   # исполнение из SPEC-10 (префикс без хэша — Д-51)
+    design: K20F                # проработка шага 2 (SPEC-11)
+    assy: true                 # + сборка одним STEP: <ID>-K10.step
+    layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
+  - id: PTK-032-R7X20-MT8   # исполнение из SPEC-10 (префикс без хэша — Д-51)
+    design: K21F                # проработка шага 2 (SPEC-11)
+    assy: true                 # + сборка одним STEP: <ID>-K10.step
+    layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
