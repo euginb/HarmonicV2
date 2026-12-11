@@ -18,7 +18,7 @@ import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from fractions import Fraction
 
-from egm import fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
+from egm import duty, fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
 
 SEP_K = 1.1    # полутолщина кольца сепаратора / a_ω (egm/calc_vptc.py: hc = 2.2·e)
 GEN_TYPES = ("bearing", "eccentric", "rim")   # Д-42; CP-96: rim — малый подшипник + обод .18
@@ -828,6 +828,7 @@ def joint_self_test():
     assert abs(_ring_mass(203.0, 174.9, 117.0, lim) - _ring_mass(194.0, 174.9, 117.0, lim) - 2.58) < 0.01
     assert kin_self_test()                                  # CP-144 работа 2 (Д-192)
     assert duty.self_test()
+    duty.self_test()
     ptk_rim18.self_test()                            # CP-144 работа 4 (Д-198)
     from egm.cad import ptk_rim as _cad_rim                 # объём по модели; STEP — при cadquery
     assert _cad_rim.self_test()
