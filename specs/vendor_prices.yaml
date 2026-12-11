@@ -57,6 +57,11 @@ bearings:
   "NU1015-MA": {type: roller, src: mem, est: [C, C0], series: "NU10", design: "MA", clearance: CN, tol: P0, d: 75.0, D: 115.0, B: 20.0, C: 57.0, C0: 70.0, m: 1.078, m_est: true, supplier: "ISB", price: 11000}
   "NU213-ECJ": {type: roller, src: mem, est: [C, C0], series: "NU2", design: "ECJ", clearance: CN, tol: P0, d: 65.0, D: 120.0, B: 23.0, C: 120.0, C0: 116.0, m: 1.255, m_est: true, supplier: "ISB", price: 6600}
   "NU213EM": {type: roller, src: mem, est: [C, C0], series: "NU2", design: "EM", clearance: CN, tol: P0, d: 65.0, D: 120.0, B: 23.0, C: 120.0, C0: 116.0, m: 1.255, m_est: true, supplier: "ZWZ", price: 3000}
+  # SKF, каталог: C 108, C0 102, n_ref 6700, n_lim 7500, m 0,82 кг (NU 212 ECP/C3; C 108 кН).
+  # Проходит фильтр ресурса robot_std (C ≥ 41,99; C0 ≥ 12,28) при массе 0,82 < 1,25 у NU213.
+  "NU212ECP": {type: roller, src: cat, series: "NU2", design: "ECP", clearance: CN, tol: P0, d: 60.0, D: 110.0, B: 22.0, C: 108.0, C0: 102.0, m: 0.82, n_ref: 6700, n_lim: 7500, supplier: "SKF", note: "C/C0/n_lim — skf.com productid-NU 212 ECP; цена не задана"}
+  # SKF NU 213 ECP: C 122, C0 118, n_ref 6300, n_lim 6700, m ≈1,25 кг (productid-NU 213 ECP).
+  "NU213ECP": {type: roller, src: cat, series: "NU2", design: "ECP", clearance: CN, tol: P0, d: 65.0, D: 120.0, B: 23.0, C: 122.0, C0: 118.0, m: 1.25, n_ref: 6300, n_lim: 6700, supplier: "SKF", note: "C/C0/n_lim — skf.com productid-NU 213 ECP; цена не задана"}
   "6-1000917Л": {type: ball, src: mem, est: [C, C0], series: "619", design: "Л", clearance: CN, tol: P6, d: 85.0, D: 120.0, B: 18.0, C: 32.0, C0: 29.6, m: 0.494, m_est: true, supplier: "ГПЗ", price: 1500}
   "6013-2RS1/C3": {type: ball, src: mem, est: [C, C0], series: "60", seal: "2RS1", clearance: C3, tol: P0, d: 65.0, D: 100.0, B: 18.0, C: 31.9, C0: 25.0, m: 0.449, m_est: true, supplier: "SKF", price: 798}
   "6-7000113": {type: ball, src: mem, est: [C, C0], series: "160", clearance: CN, tol: P6, d: 65.0, D: 100.0, B: 11.0, C: 20.5, C0: 16.6, m: 0.243, m_est: true, supplier: "6ГПЗ", price: 957}

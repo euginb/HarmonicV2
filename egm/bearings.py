@@ -124,6 +124,9 @@ def life(b, P1, M_ref, prof, rev=""):
     if b.get("type") not in TYPES:
         return {"ok": None, "why": "нет type — ресурс не считается (Д-202)", "duty_rev": rev}
     d = duty.life(prof, b["type"], b["C"], P1, M_ref, M_ref)
+    if not math.isfinite(d["L10h"]) or d["P_eq"] <= 0:
+        return {"ok": None, "why": "M_ref = 0 — ресурс не считается (Д-202)", "duty_rev": rev,
+                "T_eq": round(d["T_eq"], 4), "M_ref": M_ref}
     return {"p": round(TYPES[b["type"]], 4), "T_eq": round(d["T_eq"], 4), "n_avg": round(d["n_cp"], 1),
             "P_eq": round(d["P_eq"], 1), "M_ref": M_ref, "L10h": round(d["L10h"]),
             "L_req_h": d["L_req_h"], "ok": d["ok"], "est": bool(est_fields(b) & {"C", "C0"}),

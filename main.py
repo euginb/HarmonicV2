@@ -125,6 +125,24 @@ def run_ptk(prices):
         gen = ((r["bearing"] or "—") + (" + обод" if r["gen"] == "rim" else "")
                if r["gen"] in ("bearing", "rim") else "эксцентрик")     # CP-96
         st = ("OK" if r["ok"] else "нет") + (f" ({', '.join(r['tech'])})" if r["tech"] else "")
+        lv = r.get("life") or {}
+        if lv.get("ok") is None:
+            l10h, t_eq, ratio = "—", "—", "—"
+        else:
+            ap = "≈" if lv.get("est") else ""
+            l10h = f"{ap}{lv['L10h'] / 1000:,.1f}".replace(",", " ")
+            t_eq = f"{lv['T_eq']:.3f}"
+            ratio = f"{lv['L10h'] / lv['L_req_h']:.1f}" if lv.get("L_req_h") else "—"
+        m18 = "—"
+        if r.get("rim"):
+            a_m = r["rim"].get("m_g") or 0.0
+            b_m = 0.0
+            try:
+                from egm import ptk_rim18
+                b_m = ptk_rim18.variant(dict(r), "web").get("m_g") or 0.0
+            except (ValueError, KeyError, TypeError, ZeroDivisionError):
+                b_m = 0.0
+            m18 = f"{a_m:g} / {b_m:g}" if b_m else f"{a_m:g} / —"
         table.append(f"| {r['id']} | {r['u']} | {r['roller']} | {r['Drol']} | "
                      f"{r['Drol_max'] or '—'} | "
                      f"{r['n']} | {r['z']} | {r['a_w']} | {gen} | "
@@ -134,7 +152,7 @@ def run_ptk(prices):
                      f"{r['ring_variants'] or '—'} | {r['d_bc']} | {r['d_out']} | "
                      f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m} | "
                      f"{fea.cells(r)[0]} | {fea.cells(r)[1]} | {sep} | "
-                     f"{r['M_req'] or '—'} | {r['t_hold']} | "
+                     f"{r['M_req'] or '—'} | {l10h} | {t_eq} | {ratio} | {m18} | {r['t_hold']} | "
                      f"{(r['sep_mat'] or {}).get('ref') or '—'} | {st} |")
         tag = f"- u={r['u']}, {r['roller']}, {r['gen']}: "
         errs += [tag + e for e in r["errors"]]
@@ -160,6 +178,7 @@ def run_ptk(prices):
         phasing=phasing,
         mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim, cells=fea.cells), # Д-183/Д-186
         calib_rev=fea.build_registry()["calib_rev"],
+        duty_rev=getattr(lim, "duty", "") or "—",
         fea_apply=str(bool(lim.fea_apply)).lower(),  # CP-95
         ring_joint=getattr(lim, "ring_joint", "bolts"),
         ring_ov_mode=getattr(lim, "ring_ov_mode", "free"))   # CP-136b: подсказка в шапке
