@@ -461,10 +461,7 @@ bearings:
     price: 6600
   NU213EM:
     type: roller
-    src: mem
-    est:
-    - C
-    - C0
+    src: cat
     series: NU2
     design: EM
     clearance: CN
@@ -472,12 +469,13 @@ bearings:
     d: 65.0
     D: 120.0
     B: 23.0
-    C: 120.0
-    C0: 116.0
-    m: 1.255
+    C: 108.0
+    C0: 119.0
+    m: 1.18
     m_est: true
     supplier: ZWZ
     price: 3000
+    note: 'NSK NU213EM (podshipnikinform): C 108 / C0 119, m 1.18; EM — не EC: C ниже, чем у NU213ECP (122). n_lim не найден'
   NU212ECP:
     type: roller
     src: cat
