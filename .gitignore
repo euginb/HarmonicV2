@@ -37,3 +37,4 @@ fea/**/job.sta
 fea/**/job.cvg
 fea/**/job.12d
 fea/**/job.inp.dat
+specs/ptk_l_cache.yaml

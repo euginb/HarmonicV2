@@ -101,8 +101,12 @@ def run_ptk(prices):
     except (KeyError, ValueError, TypeError) as e:
         return [f"products.PTK.configs.input: {e!r}"]
     mats = config.load(config.cfg_file(APP, "configs.materials"))   # CP-108 (A-6.3): один источник
-    rows = ptk.to_rows(ptk.sweep(prices["rollers"], prices.get("bearings", {}), lim, mounts,
-                                 fast, mode, mats=mats), mounts)
+    res = ptk.sweep(prices["rollers"], prices.get("bearings", {}), lim, mounts, fast, mode,
+                    mats=mats)
+    ptk.l_cache_save()
+    if ptk._L_CACHE["hit"] or ptk._L_CACHE["miss"]:
+        print(f"l-кэш: попаданий {ptk._L_CACHE['hit']}, новых {ptk._L_CACHE['miss']}")
+    rows = ptk.to_rows(res, mounts)
     write("specs", ptk_doc.FILE + ".yaml", ptk_doc.dump(rows))
     table, errs, warns, excl = [], [], [], []
     if len(lim.u_list) < 2:                     # CP-108 (A-5): границы одноступенчатого диапазона

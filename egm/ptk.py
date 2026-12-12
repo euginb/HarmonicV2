@@ -1502,6 +1502,126 @@ def sep_scan(r, lim, bears, rol):
     return l_req, M_cap
 
 
+
+# ─── Д-208: кэш оптимальной длины тела ─────────────────────────────────────────
+_L_CACHE = {"path": None, "data": None, "dirty": False, "hit": 0, "miss": 0}
+
+
+def _l_cache_path():
+    return _Path(__file__).resolve().parents[1] / "specs" / "ptk_l_cache.yaml"
+
+
+def _lim_digest(lim):
+    import dataclasses, hashlib, json
+    raw = dataclasses.asdict(lim) if dataclasses.is_dataclass(lim) else dict(vars(lim))
+    return hashlib.sha1(json.dumps(raw, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def _l_key(lim, u, d, gen, mount, m_req, mat):
+    import hashlib
+    s = f"{_lim_digest(lim)}|{u}|{d:g}|{gen}|{mount}|{m_req:g}|{(mat or {}).get('ref', '')}"
+    return hashlib.sha1(s.encode()).hexdigest()[:20]
+
+
+def l_cache_load(rebuild=False):
+    """Д-208: кэш l_опт по геометрии (аналог кэша МКЭ). Файл `specs/ptk_l_cache.yaml`;
+    удалить файл или задать PTK_L_CACHE_REBUILD=1 — перестроить. Кэшируется только l:
+    M_sep и остальное всегда считаются по выбранной длине."""
+    import os
+    if _L_CACHE["data"] is not None:
+        return _L_CACHE["data"]
+    p = _l_cache_path()
+    data = {}
+    if not rebuild and not os.environ.get("PTK_L_CACHE_REBUILD") and p.exists():
+        try:
+            got = yaml.safe_load(p.read_text(encoding="utf-8"))
+            if isinstance(got, dict):
+                data = got
+        except Exception:
+            data = {}
+    _L_CACHE.update(path=p, data=data)
+    return data
+
+
+def l_cache_save():
+    if not _L_CACHE.get("dirty") or _L_CACHE.get("data") is None:
+        return
+    p = _L_CACHE.get("path") or _l_cache_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(yaml.safe_dump(_L_CACHE["data"], allow_unicode=True, sort_keys=True), encoding="utf-8")
+    _L_CACHE["dirty"] = False
+
+
+def _search_l(rid, r0, u, gen, bears, lim, mounts, fast, m_req, mat):
+    """Перебор l на настоящей геометрии: каждая l — свой solve (dR, подшипник, B).
+    Критерий: достижимый M_req — наименьшие (D, B, l), иначе наибольший M. Грубая сетка
+    с ранним выходом после двух ухудшений, затем уточнение вокруг лучшей."""
+    lo = max(float(r0["d"]), lim.sep_l_scan_min)
+    hi = float(lim.sep_l_scan_max)
+    coarse = 6.0 if hi - lo > 24 else 4.0
+
+    def probe(l):
+        r = solve(u, rid, dict(r0, l=float(l)), gen, bears, lim, mounts, fast, m_req, mat)
+        k = (0, r.d_out, r.width, l) if r.ok else (1, -(r.M or 0.0), 0.0, l)
+        return k, r, l
+
+    best, worse, l = None, 0, lo
+    while l <= hi + 1e-9:
+        c = probe(round(l, 3))
+        if best is None or c[0] < best[0]:
+            best, worse = c, 0
+        else:
+            worse += 1
+        if best is not None and worse >= 2 and l > best[2] + coarse:
+            break
+        l += coarse
+    lb = best[2]
+    refine = max(1.0, lim.sep_l_scan_step)
+    l = max(lo, lb - coarse)
+    while l <= min(hi, lb + coarse) + 1e-9:
+        if abs(l - lb) > 1e-9:
+            c = probe(round(l, 3))
+            if c[0] < best[0]:
+                best = c
+        l += refine
+    return best[2], best[1]
+
+
+def _fit_len(u, cand, grp, gen, bears, lim, mounts, fast, m_req, mat=None):
+    """Д-208: длина тела — переменная поиска вместе с геометрией, l_опт — из кэша.
+
+    CP-116 (sep_scan) менял l внутри сепаратора, построенного под каталожную длину, поэтому
+    «наибольший M_sep» зависел от взятого тела (R_D8x8 — 129 при l 9, R_D8x16 — 283 при l 20).
+    Здесь l ищется на настоящей геометрии (solve на каждую l). Результат кладётся в кэш по
+    ключу геометрии: при попадании берётся одна l и считается один solve; M_sep — всегда по
+    фактической длине. Перестроить кэш: удалить specs/ptk_l_cache.yaml или PTK_L_CACHE_REBUILD=1."""
+    base = _pick(cand)
+    r0, rid = grp[0][1], grp[0][0]
+    if base.excluded or r0.get("type") != "roller" or not base.sep:
+        return base
+    if base.ok and base.M_by != "сепаратор":
+        return base
+    key = _l_key(lim, u, float(r0["d"]), gen, base.mount, float(m_req or 0.0), mat)
+    cache = l_cache_load()
+    if key in cache:
+        l = float(cache[key])
+        _L_CACHE["hit"] += 1
+        r = solve(u, rid, dict(r0, l=l), gen, bears, lim, mounts, fast, m_req, mat)
+    else:
+        l, r = _search_l(rid, r0, u, gen, bears, lim, mounts, fast, m_req, mat)
+        cache[key] = float(l)
+        _L_CACHE["dirty"] = True
+        _L_CACHE["miss"] += 1
+        l_cache_save()                                  # Д-208: копим кэш даже при прерванном прогоне
+    r.roller = min(grp, key=lambda q: abs(float(q[1]["l"]) - l))[0]
+    r.sep_l_req = l
+    r.sep_M_cap = min(r.M_sep, float(m_req)) if m_req else r.M_sep
+    if abs(float(r0["l"]) - l) > lim.sep_l_scan_step / 2 + 1e-9:
+        r.warnings.append(f"длина тела {l:g} мм не каталожная (каталог {float(r0['l']):g}) — "
+                          f"тело .04 по размеру, Д-208 (кэш l)")
+    return r
+
+
 def _roller_groups(rl):
     """CP-116: тела одного диаметра (и типа) — одна группа: длина перебирается внутри каталога."""
     g = {}
@@ -1554,8 +1674,10 @@ def sweep(rollers, bears, lim, mounts, fast, mode="first_ok", mats=None):
                             # CP-115: all — строка на крепление, иначе вторая плита теряется молча
                             for key, h in (ms.items() if mode == "all" else [(None, None)]):
                                 one = ms if key is None else {key: h}
-                                out.append(_pick([solve(u, rid, rol, gen, bears, vl, one, fast,
-                                                        m, mt) for rid, rol in grp]))
+                                cand = [solve(u, rid, rol, gen, bears, vl, one, fast, m, mt)
+                                        for rid, rol in grp]
+                                out.append(_fit_len(u, cand, grp, gen, bears, vl, one, fast, m, mt)
+                                           if gen == "rim" else _pick(cand))
             continue
         prm = lim.u_def.get(u, {})
         rl, ms, gs = _scope(prm, rollers, mounts, lim, f"u_calc[{u}].ALL")
@@ -1575,7 +1697,7 @@ def sweep(rollers, bears, lim, mounts, fast, mode="first_ok", mats=None):
                         one.append(next((r for r in rs if r.ok), rs[0]))
                     out += [_pick(v) for v in by.values()] if mode == "all" else [_pick(one)]
     for r in out:                                       # CP-116: скан длины — по принятой строке
-        if not r.excluded and r.sep:
+        if not r.excluded and r.sep and not r.sep_l_req:
             r.sep_l_req, r.sep_M_cap = sep_scan(r, lim, bears, rollers.get(r.roller) or {})
     _route_apply(out)
     return out
