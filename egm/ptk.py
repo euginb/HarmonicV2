@@ -1028,7 +1028,8 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
                              "fit": round(lim.rim_fit_k * b["D"], 4), "s_fit": round(s_fit, 1),
                              "dfl_allow": round(allow, 4), "M_ov": math.floor(10 * M_ov) / 10,
                              "m_g": round(m, 1), "B_brg": b["B"], "b_over": round(b["B"] - l, 2),
-                             "C_eff": round(C, 1), "C0_eff": round(C0, 1)})
+                             "C_eff": round(C, 1), "C0_eff": round(C0, 1),
+                             "MB1": round(MB1, 4), "M_B": round(C0 * MB1, 1)})
     return (best[1], best[2]) if best else (None, {})
 
 

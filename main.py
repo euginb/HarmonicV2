@@ -157,6 +157,19 @@ def run_ptk(prices):
         tag = f"- u={r['u']}, {r['roller']}, {r['gen']}: "
         errs += [tag + e for e in r["errors"]]
         warns += [tag + w for w in r["warnings"]]
+    lim_rows = []
+    for r in rows:
+        o = r.get("rim") if not r["excluded"] else None
+        if not o or not o.get("B_brg"):
+            continue
+        need = float(r["M_req"] or 0.0) or r["M"]
+        gave = float(o.get("M_B") or 0.0)
+        defi = (1 - gave / need) if need else 0.0
+        lim_rows.append((defi, f"| {r['id']} | {o['b']:g} | {o['B_brg']:g} | {o.get('b_over', 0):g} | "
+                               f"{r['bearing']} | {o.get('C0_eff', 0):g} | {gave:g} | "
+                               f"{need:g} | {r['M']:g} | {defi:+.0%} |"))
+    lim_rows.sort(key=lambda x: -x[0])
+    brg_lim = "\n".join(x[1] for x in lim_rows[:12]) or "—"
     tpl = (TPL / "SPEC-10_PTK_CALC.md.tmpl").read_text(encoding="utf-8")
     used = {r["mount"] for r in rows if not r["excluded"] and r.get("mount")}
     subs = "\n\n".join(f"### Крепление `{k}`\n\n" + ptk.phasing_table(lim, h)
@@ -179,6 +192,7 @@ def run_ptk(prices):
         mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim, cells=fea.cells), # Д-183/Д-186
         calib_rev=fea.build_registry()["calib_rev"],
         duty_rev=getattr(lim, "duty", "") or "—",
+        brg_lim=brg_lim,
         fea_apply=str(bool(lim.fea_apply)).lower(),  # CP-95
         ring_joint=getattr(lim, "ring_joint", "bolts"),
         ring_ov_mode=getattr(lim, "ring_ov_mode", "free"))   # CP-136b: подсказка в шапке

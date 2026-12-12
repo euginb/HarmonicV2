@@ -364,7 +364,7 @@ limits:
   # penalty — учесть частичную опору (C_eff = C·(b/B)^(7/9), C0_eff = C0·(b/B)) и предупредить.
   rim_brg_b_max_k: 1.0
   rim_brg_b_over: 2.0
-  rim_brg_b_mode: penalty
+  rim_brg_b_mode: strict
 
   # CP-130 (Д-140): овализация венца .01 — предел M_ov шага 1 (OQ-51: k_w — оценка до МКЭ).
   # ring_ov_mode: free — венцы раздельно (шайбы .05, крепёж трением); pack — венцы связаны
