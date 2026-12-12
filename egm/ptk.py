@@ -1002,8 +1002,9 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
     MB1 — M_B пакета на 1 Н C0. Овализация: δ = rim_k_ov·P·r³/(E·I), I = l·t³/12,
     P = 1000·M/(s0·MB1) — сила ряда на 1 Н·м пакета, Н; δ <= rim_dfl_k·a_ω -> M_ov (OQ-48).
     Натяг (кольцо подшипника жёсткое): σθ = E·(δ/D)·k/(k + ν), k = (Dг²+D²)/(Dг²−D²)."""
-    best, allow = None, lim.rim_dfl_k * a
+    best, best_ok, allow = None, None, lim.rim_dfl_k * a
     b_lim = max(lim.rim_brg_b_max_k * l, l + lim.rim_brg_b_over)
+    prof = bearings.duty_profile(lim.duty)[0] if getattr(lim, "duty", "") else None
     for k, b in bears.items():
         if (k.startswith("_") or b["d"] < need_d - 1e-9
                 or b["D"] > Dg - 2 * lim.rim_t_min + 1e-9):
@@ -1021,16 +1022,34 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
         s_fit = lim.E_mod * lim.rim_fit_k * kk / (kk + lim.nu)
         if s_fit > lim.rim_sigma_fit + 1e-9:
             continue
-        key = (min(C0 * MB1, M_ov), C0, -b["D"], -b.get("price", 1e9))
+        m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * l
+        M_t = min(C0 * MB1, M_ov)
+        rec = {"D": round(Dg, 3), "d": b["D"], "b": l, "t": round(t, 3),
+               "fit": round(lim.rim_fit_k * b["D"], 4), "s_fit": round(s_fit, 1),
+               "dfl_allow": round(allow, 4), "M_ov": math.floor(10 * M_ov) / 10,
+               "m_g": round(m, 1), "B_brg": b["B"], "b_over": round(b["B"] - l, 2),
+               "C_eff": round(C, 1), "C0_eff": round(C0, 1),
+               "MB1": round(MB1, 4), "M_B": round(C0 * MB1, 1)}
+        key = (M_t, C0, -b["D"], -b.get("price", 1e9))
         if best is None or key > best[0]:
-            m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * l
-            best = (key, k, {"D": round(Dg, 3), "d": b["D"], "b": l, "t": round(t, 3),
-                             "fit": round(lim.rim_fit_k * b["D"], 4), "s_fit": round(s_fit, 1),
-                             "dfl_allow": round(allow, 4), "M_ov": math.floor(10 * M_ov) / 10,
-                             "m_g": round(m, 1), "B_brg": b["B"], "b_over": round(b["B"] - l, 2),
-                             "C_eff": round(C, 1), "C0_eff": round(C0, 1),
-                             "MB1": round(MB1, 4), "M_B": round(C0 * MB1, 1)})
-    return (best[1], best[2]) if best else (None, {})
+            best = (key, k, rec)
+        # 4c (Д-200): фильтры bearings.check; прошедшие предпочитаются, остальные — с причиной
+        cand = {"type": b.get("type") or "ball", "d": b["d"], "D": b["D"], "B": b["B"],
+                "C": C, "C0": C0, "m": float(b.get("m") or 0.0), "price": b.get("price"),
+                "n_lim": b.get("n_lim"), "cl_min": b.get("cl_min"),
+                "clearance": b.get("clearance"), "src": b.get("src") or ""}
+        why = bearings.check(cand, P1, M_t, lim, prof, l=l, fit=lim.rim_fit_k * b["D"]) if prof else []
+        l10h = 0.0
+        if prof and M_t > 0:
+            l10h = float((bearings.life(cand, P1, M_t, prof, lim.duty) or {}).get("L10h") or 0.0)
+        rk = bearings.rank_key(k, {"m": float(b.get("m") or 0.0), "price": b.get("price")},
+                               0.0, m / 1000.0, l10h)
+        if not why and (best_ok is None or rk < best_ok[0]):
+            best_ok = (rk, k, dict(rec))
+        elif why:
+            rec["brg_why"] = why[:3]
+    pick = best_ok or best
+    return (pick[1], pick[2]) if pick else (None, {})
 
 
 def _ring_allow(lim):
