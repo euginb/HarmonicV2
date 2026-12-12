@@ -239,6 +239,12 @@ def run(inp, configs, lim, extra=None, keys=None, nomen=None, mats=None):
                       + ("" if r["ok"] else " — не прошёл ни один, показан наибольший"))
         r["warnings"] = sw + r["warnings"]
         out.append(r)
+    try:                                   # CP-144 работа 4: блок .18A/.18B в cad_report.md
+        from egm import ptk_rim18 as _r18
+        _r18.write_report(configs)
+    except Exception as e:
+        print(f"cad_report .18: {e}")
+
     return out
 
 
@@ -286,33 +292,6 @@ def apply(cfg, des):
 
 
 
-def _write_rim18_report(res):
-    """reports/cad_report.md: обод .18A/.18B — m_g, mass_k, M_ov, dfl, bow/bow_max
-    (CP-144 работа 4, Д-198/Д-203). Файл дополняется, заголовок — один раз."""
-    from pathlib import Path
-    rows, seen = [], set()
-    for r in res:
-        for pt in r.get("parts") or []:
-            o = pt.get("rim18") or r.get("rim18") or {}
-            if not o.get("key") or pt["id"] in seen:
-                continue
-            seen.add(pt["id"])
-            bm = float(o.get("bow_max") or 0.005)
-            rows.append(f"| {r.get('name') or '—'} | {pt['id']} | {float(o.get('m_g') or 0):g} | "
-                        f"{float(o.get('mass_k') or 0):g} | {float(o.get('M_ov') or 0):g} | "
-                        f"{float(o.get('dfl') or 0):g} | {float(o.get('bow') or 0):g} / {bm:g} |")
-    if not rows:
-        return
-    path = Path(__file__).resolve().parents[1] / "reports" / "cad_report.md"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    head = ""
-    if not path.exists() or path.stat().st_size == 0:
-        head = "# Отчёт построения чертежей (code-first, НЕ ПРАВИТЬ РУКАМИ)\n\n"
-    with path.open("a", encoding="utf-8", newline="\n") as fh:
-        fh.write(head + "## Обод .18 — варианты A/B (CP-144 работа 4)\n\n"
-                 "| Проработка | ID | m, г | mass_k | M_ov, Н·м | dfl | bow / bow_max, мм |\n"
-                 "|---|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
-
 def md(res):
     """Формирование разделов SPEC-11 в новом порядке.
 
@@ -354,7 +333,6 @@ def md(res):
 
     # Блок номенклатуры
     nomenclature_block = ptk_layout.md_nomenclature()
-    _write_rim18_report(res)
 
     return {
         "summary": _md_summary(res) if res else "нет проработок",

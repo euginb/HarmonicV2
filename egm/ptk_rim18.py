@@ -169,3 +169,35 @@ def self_test():
         except ValueError:
             pass
     return True
+
+
+def write_report(rows, path=None):
+    """reports/cad_report.md: обод .18A/.18B по конфигам (m_g, mass_k, M_ov, dfl,
+    bow/bow_max). Файл дополняется блоком за прогон (Д-79, Д-83)."""
+    from pathlib import Path as _P
+    out = []
+    for r in rows or []:
+        if r.get("gen") != "rim" or not r.get("rim"):
+            continue
+        for key, letter in (("solid", "A"), ("web", "B")):
+            try:
+                o = variant(r, key)
+            except Exception:
+                continue
+            if o.get("errors"):
+                continue
+            out.append(f"| {r['id']} | .18{letter} | {float(o.get('m_g') or 0):g} | "
+                       f"{float(o.get('mass_k') or 0):g} | {float(o.get('M_ov') or 0):g} | "
+                       f"{float(o.get('dfl') or 0):g} | {float(o.get('bow') or 0):g} / "
+                       f"{float(o.get('bow_max') or RIM18.get('bow_max') or 0.005):g} |")
+    if not out:
+        return 0
+    path = _P(path) if path else _P(__file__).resolve().parents[1] / "reports" / "cad_report.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    head = "" if path.exists() and path.stat().st_size else \
+        "# Отчёт построения чертежей (code-first, НЕ ПРАВИТЬ РУКАМИ)\n\n"
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(head + "## Обод .18 — варианты A/B (CP-144 работа 4)\n\n"
+                 "| ID | Деталь | m, г | mass_k | M_ov, Н·м | dfl | bow / bow_max, мм |\n"
+                 "|---|---|---|---|---|---|---|\n" + "\n".join(out) + "\n")
+    return len(out)
