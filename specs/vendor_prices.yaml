@@ -800,6 +800,10 @@ rollers:
     type: roller
     d: 6.0
     l: 8.0
+  R_D5x16:
+    type: roller
+    d: 5.0
+    l: 16.0
   R_D5x8:
     type: roller
     d: 5.0
