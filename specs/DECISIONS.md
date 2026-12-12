@@ -1534,3 +1534,13 @@ R5X5 с тем же дефицитом, `PTK-040-R5X5-MT8-6AAA9A` (777,1 про�
 Варианты: местный бурт на ободе шириной ≥ B (тогда возвращаются NU212/NU213), либо две опоры
 вместо одной, либо ограничение M в паспорте на этих исполнениях.
 
+## Д-205 — lim как единственный источник пределов для обода .18 (rev19.8)
+
+`PtkLimits` протянут в `ptk_rim18.variant`: `ptk_design._mass(..., lim=)`, `ptk_design.design`,
+`ptk_layout._one(..., lim=)` -> `variant(..., lim=)`, `cad/ptk_rim.geom/build(..., lim=)`.
+Если `lim` не передан, `_lim` берёт `PtkLimits` из `specs/ptk_input.yaml` (кэш на процесс),
+а не литералы `E_mod/nu/rho/rim_k_ov/rim_sigma_fit/rim_t_min/rim_bow_max`. `RIM18` остался
+только набором конструктивных констант (t_track, t_hub, web_k, ov_S, mass_k) и дефолтов.
+Проверка: `rim18.self_test` OK, `calc` rc=0, `design` rc=0, числа SPEC-10 не изменились
+(PTK-010-R8X8-MT8-170F42: L10h 190.0, m .18 286.1/189.3).
+

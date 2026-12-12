@@ -50,7 +50,7 @@ def select(configs, d):
     return None, f"id {d['id']} неоднозначен: {[r['id'] for r in c]} — уточнить bearing / gen"
 
 
-def _mass(cfg, ecc, dsh, bore, rho, rows):
+def _mass(cfg, ecc, dsh, bore, rho, rows, lim=None):
     """Масса, г, и момент инерции на входе, кг·м²."""
     De, t, a, b = ecc["De"], ecc["t"], ecc["a"], ecc["bal"]
     q = rho * t * math.pi / 4
@@ -119,7 +119,7 @@ def design(cfg, d, lim, keys, extra=None, mat_src=None):
                           and str(it.get("pos") or it.get("nn") or "") == "18"), "web")
         try:
             from egm import ptk_rim18
-            gb = {**gb, "m_rim": float(ptk_rim18.variant(cfg, key18).get("m_g") or 0.0)}
+            gb = {**gb, "m_rim": float(ptk_rim18.variant(cfg, key18, lim=lim).get("m_g") or 0.0)}
         except Exception:
             gb = {**gb, "m_rim": (cfg.get("rim") or {}).get("m_g", 0.0)}
     ecc = ptk_parts.eccentric(int(cfg["n"]), cfg["a_w"], cfg["Drol"], g["roller"], gb,
@@ -167,7 +167,7 @@ def design(cfg, d, lim, keys, extra=None, mat_src=None):
                       "bore_max": shafts.bore_max(dsh, t1, T_in, ta, wmin),
                       "rejected": mat["rejected"]},
             "link": lk, "ecc": ecc, "mass": _mass(cfg, ecc, dsh, bore, L.rho * 1e-6,
-                                                  len(cfg["phasing"])),
+                                                  len(cfg["phasing"]), lim=lim),
             "parts": parts}
 
 

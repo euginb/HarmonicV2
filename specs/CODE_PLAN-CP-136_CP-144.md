@@ -239,3 +239,9 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 блок «Обод .18 — варианты A/B»: `m_g`, `mass_k`, `M_ov`, `dfl`, `bow / bow_max` по каждому rim-конфигу,
 строится из `ptk_rim18.write_report(configs)` при `design`.
 
+### rev19.8 — протяжка lim (Д-205)
+
+`lim` идёт от `PtkLimits` через `design`/`_mass`, `layout._one`, `cad/ptk_rim.geom/build` в
+`ptk_rim18.variant`; при отсутствии — загрузка из `specs/ptk_input.yaml`. `calc`/`design` rc=0,
+числа не изменились.
+
