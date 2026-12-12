@@ -19,7 +19,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from egm import fea, doc_yaml, ptk_doc, catalog_doc, design_doc, catalog, config, naming, products, ptk, ptk_design, ptk_force, ptk_parts, ptk_profile, shaft_doc, shafts
+from egm import bearings, fea, doc_yaml, ptk_doc, catalog_doc, design_doc, catalog, config, naming, products, ptk, ptk_design, ptk_force, ptk_parts, ptk_profile, shaft_doc, shafts
 from egm.cad import (assy as cad_assy, freecad as cad_freecad, ptk_ring, ptk_sep, ptk_spacer,
                      step as cad_step, techdraw as cad_techdraw)
 
@@ -125,6 +125,24 @@ def run_ptk(prices):
         gen = ((r["bearing"] or "—") + (" + обод" if r["gen"] == "rim" else "")
                if r["gen"] in ("bearing", "rim") else "эксцентрик")     # CP-96
         st = ("OK" if r["ok"] else "нет") + (f" ({', '.join(r['tech'])})" if r["tech"] else "")
+        lv = r.get("life") or {}
+        if lv.get("ok") is None:
+            l10h, t_eq, ratio = "—", "—", "—"
+        else:
+            ap = "≈" if lv.get("est") else ""
+            l10h = f"{ap}{lv['L10h'] / 1000:,.1f}".replace(",", " ")
+            t_eq = f"{lv['T_eq']:.3f}"
+            ratio = f"{lv['L10h'] / lv['L_req_h']:.1f}" if lv.get("L_req_h") else "—"
+        m18 = "—"
+        if r.get("rim"):
+            a_m = r["rim"].get("m_g") or 0.0
+            b_m = 0.0
+            try:
+                from egm import ptk_rim18
+                b_m = ptk_rim18.variant(dict(r), "web").get("m_g") or 0.0
+            except (ValueError, KeyError, TypeError, ZeroDivisionError):
+                b_m = 0.0
+            m18 = f"{a_m:g} / {b_m:g}" if b_m else f"{a_m:g} / —"
         table.append(f"| {r['id']} | {r['u']} | {r['roller']} | {r['Drol']} | "
                      f"{r['Drol_max'] or '—'} | "
                      f"{r['n']} | {r['z']} | {r['a_w']} | {gen} | "
@@ -134,11 +152,24 @@ def run_ptk(prices):
                      f"{r['ring_variants'] or '—'} | {r['d_bc']} | {r['d_out']} | "
                      f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m} | "
                      f"{fea.cells(r)[0]} | {fea.cells(r)[1]} | {sep} | "
-                     f"{r['M_req'] or '—'} | {r['t_hold']} | "
+                     f"{r['M_req'] or '—'} | {l10h} | {t_eq} | {ratio} | {m18} | {r['t_hold']} | "
                      f"{(r['sep_mat'] or {}).get('ref') or '—'} | {st} |")
         tag = f"- u={r['u']}, {r['roller']}, {r['gen']}: "
         errs += [tag + e for e in r["errors"]]
         warns += [tag + w for w in r["warnings"]]
+    lim_rows = []
+    for r in rows:
+        o = r.get("rim") if not r["excluded"] else None
+        if not o or not o.get("B_brg"):
+            continue
+        need = float(r["M_req"] or 0.0) or r["M"]
+        gave = float(o.get("M_B") or 0.0)
+        defi = (1 - gave / need) if need else 0.0
+        lim_rows.append((defi, f"| {r['id']} | {o['b']:g} | {o['B_brg']:g} | {o.get('b_over', 0):g} | "
+                               f"{r['bearing']} | {o.get('C0_eff', 0):g} | {gave:g} | "
+                               f"{need:g} | {r['M']:g} | {defi:+.0%} |"))
+    lim_rows.sort(key=lambda x: -x[0])
+    brg_lim = "\n".join(x[1] for x in lim_rows[:12]) or "—"
     tpl = (TPL / "SPEC-10_PTK_CALC.md.tmpl").read_text(encoding="utf-8")
     used = {r["mount"] for r in rows if not r["excluded"] and r.get("mount")}
     subs = "\n\n".join(f"### Крепление `{k}`\n\n" + ptk.phasing_table(lim, h)
@@ -160,6 +191,8 @@ def run_ptk(prices):
         phasing=phasing,
         mreq=ptk.mreq_table([r for r in rows if not r["excluded"]], lim, cells=fea.cells), # Д-183/Д-186
         calib_rev=fea.build_registry()["calib_rev"],
+        duty_rev=getattr(lim, "duty", "") or "—",
+        brg_lim=brg_lim,
         fea_apply=str(bool(lim.fea_apply)).lower(),  # CP-95
         ring_joint=getattr(lim, "ring_joint", "bolts"),
         ring_ov_mode=getattr(lim, "ring_ov_mode", "free"))   # CP-136b: подсказка в шапке
@@ -261,7 +294,8 @@ def main(argv):
                            ("shafts", shafts.self_test),
                            ("shafts_cfg", shafts.check_repo),
                            ("shaft_doc", shaft_doc.self_test),
-                           ("design", ptk_design.self_test)):
+                           ("design", ptk_design.self_test),
+                           ("bearings", bearings.self_test)):
             try:
                 test()
             except AssertionError as e:
@@ -276,6 +310,13 @@ def main(argv):
             prices = config.load(config.cfg_file(APP, "configs.vendor_prices"))
             fails += products.check_app(APP, prods)   # Д-79: разделы продуктов есть в реестре
             fails += run_ptk(prices)
+            _rows = ptk_doc.load_specs(OUT / "specs") if (OUT / "specs").exists() else []
+            if _rows:                                  # Д-202: схема и цены каталога
+                _be, _bw = bearings.validate(prices.get("bearings") or {},
+                                             used={r["bearing"] for r in _rows if r.get("bearing")})
+                fails += [f"bearings: {x}" for x in _be]
+                print(f"bearings: записей {len(prices.get('bearings') or {})}, "
+                      f"ошибок {len(_be)}, предупреждений {len(_bw)}")
             cfg_path = OUT / "specs"
             rows = ptk_doc.load_specs(cfg_path) if cfg_path.exists() else None
             if mode == "all":           # шаг 2 — по свежим исполнениям шага 1
