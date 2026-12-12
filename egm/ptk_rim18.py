@@ -16,8 +16,10 @@ B (web)   — двутавр одной деталью: дорожка t_track, 
   f = (F/b)·g⁴/(8·E·D_ш·t_track³/12) — оценка неравномерности контакта (OQ-70).
 """
 import math
+from pathlib import Path
 
 KEYS = ("solid", "web")
+_SPEC_LIM = None
 RIM18 = {"t_track": 4.0,      # дорожка после шлифовки, мм
          "t_hub": 3.0,        # ступица под натяг, мм
          "web_k": 0.2,        # стенка w = max(web_min, web_k·b) вверх по web_step, мм
@@ -30,8 +32,24 @@ RIM18 = {"t_track": 4.0,      # дорожка после шлифовки, мм
          "mass_k": 0.60}      # цель массы от сплошного (заказчик, CP-144 работа 4)
 
 
+def _spec_limits():
+    """PtkLimits из specs/ptk_input.yaml — значения по умолчанию для lim (Д-205):
+    один источник с calc, а не литералы по месту. Кэш на процесс."""
+    global _SPEC_LIM
+    if _SPEC_LIM is None:
+        import yaml
+        from dataclasses import fields
+        from egm.ptk import PtkLimits
+        path = Path(__file__).resolve().parents[1] / "specs" / "ptk_input.yaml"
+        d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        names = {f.name for f in fields(PtkLimits)}
+        _SPEC_LIM = PtkLimits(**{k: v for k, v in d.items() if k in names})
+    return _SPEC_LIM
+
+
 def _lim(lim):
-    g = lambda k, d: float(getattr(lim, k, d)) if lim is not None else d
+    lim = lim if lim is not None else _spec_limits()
+    g = lambda k, d: float(getattr(lim, k, d)) if getattr(lim, k, d) is not None else d
     return {"E": g("E_mod", 210000.0), "nu": g("nu", 0.3), "rho": g("rho", 7850.0),
             "k_ov": g("rim_k_ov", 0.0068), "s_fit": g("rim_sigma_fit", 300.0),
             "t_min": g("rim_t_min", 2.0), "bow_max": g("rim_bow_max", RIM18["bow_max"])}
@@ -169,3 +187,35 @@ def self_test():
         except ValueError:
             pass
     return True
+
+
+def write_report(rows, path=None):
+    """reports/cad_report.md: обод .18A/.18B по конфигам (m_g, mass_k, M_ov, dfl,
+    bow/bow_max). Файл дополняется блоком за прогон (Д-79, Д-83)."""
+    from pathlib import Path as _P
+    out = []
+    for r in rows or []:
+        if r.get("gen") != "rim" or not r.get("rim"):
+            continue
+        for key, letter in (("solid", "A"), ("web", "B")):
+            try:
+                o = variant(r, key)
+            except Exception:
+                continue
+            if o.get("errors"):
+                continue
+            out.append(f"| {r['id']} | .18{letter} | {float(o.get('m_g') or 0):g} | "
+                       f"{float(o.get('mass_k') or 0):g} | {float(o.get('M_ov') or 0):g} | "
+                       f"{float(o.get('dfl') or 0):g} | {float(o.get('bow') or 0):g} / "
+                       f"{float(o.get('bow_max') or RIM18.get('bow_max') or 0.005):g} |")
+    if not out:
+        return 0
+    path = _P(path) if path else _P(__file__).resolve().parents[1] / "reports" / "cad_report.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    head = "" if path.exists() and path.stat().st_size else \
+        "# Отчёт построения чертежей (code-first, НЕ ПРАВИТЬ РУКАМИ)\n\n"
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(head + "## Обод .18 — варианты A/B (CP-144 работа 4)\n\n"
+                 "| ID | Деталь | m, г | mass_k | M_ov, Н·м | dfl | bow / bow_max, мм |\n"
+                 "|---|---|---|---|---|---|---|\n" + "\n".join(out) + "\n")
+    return len(out)

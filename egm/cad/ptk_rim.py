@@ -12,12 +12,12 @@ from egm.cad.model import Band, Contour, Dim, Mark, PartModel
 N_BORE = 360          # посадочный Ø: хорда при --step poly r·(1 − cos(π/N)) ≈ 2 мкм
 
 
-def geom(cfg, part):
-    return part.get("rim18") or ptk_rim18.variant(cfg, part.get("key") or "solid")
+def geom(cfg, part, lim=None):
+    return part.get("rim18") or ptk_rim18.variant(cfg, part.get("key") or "solid", None, lim)
 
 
-def build(cfg, part, row=None):
-    g = geom(cfg, part)
+def build(cfg, part, row=None, lim=None):
+    g = geom(cfg, part, lim)
     if g.get("errors"):
         raise ValueError(f"{part['id']}: {'; '.join(g['errors'])}")
     r = g["d"] / 2

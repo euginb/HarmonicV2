@@ -587,7 +587,7 @@ def _to_l3(cfg, d, ecc, shaft_d, row_gap, prods, bears, stock, rej, last):
     return last[0], last[1] + [f"L3 (подстановка) — " + "; ".join(e)], last[2]
 
 
-def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None):
+def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None, lim=None):
     """Один конструктив code -> (запись | None, ошибки, предупреждения)."""
     lay = (prods or {}).get("PTK", {}).get("layouts", {}).get(code)
     if lay is None:
@@ -769,7 +769,7 @@ def _one(cfg, d, code, ecc, shaft_d, row_gap, prods=None, bears=None, stock=None
     if cfg.get("gen") == "rim" and cfg.get("rim"):                 # CP-144 работа 4 (Д-193, Д-198)
         from egm import ptk_rim18
         try:
-            rec["rim18"] = ptk_rim18.variant(cfg, rec["parts"].get("18") or "solid", d.get("rim18"))
+            rec["rim18"] = ptk_rim18.variant(cfg, rec["parts"].get("18") or "solid", d.get("rim18"), lim=lim)
             err += [f"обод .18: {e}" for e in rec["rim18"]["errors"]]
         except ValueError as e:
             err.append(f"обод .18: {e}")
@@ -870,6 +870,8 @@ def md_nomenclature():
         ("12B", "Ступица L3: дно-вставка"),
         ("13", "Дно-лист (отменено, CANCELLED)"),
         ("14", "Кольцо-бурт L4"),
+        ("18A", "Обод генератора: сплошной (вариант A)"),
+        ("18B", "Обод генератора: двутавр с проточками (вариант B)"),
     ]
     lines = ["| ID | Наименование элемента |"]
     lines.append("|---|---|")
@@ -900,6 +902,8 @@ def get_nomenclature_desc(pos):
         "12B": "Ступица L3: дно-вставка",
         "13": "Дно-лист (отменено, CANCELLED)",
         "14": "Кольцо-бурт L4",
+        "18A": "Обод генератора: сплошной (вариант A)",
+        "18B": "Обод генератора: двутавр с проточками (вариант B)",
     }
     # Определяем букву исполнения: 02A, 02B, 02C, 12A, 12B
     base = pos.rstrip("ABC")

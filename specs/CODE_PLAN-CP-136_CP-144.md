@@ -233,3 +233,15 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 61814 (21), 61810 (15), NU212ECP-KMR (9), 6013-2RS1/C3 (4), 6-1000917Л (4); 55 ошибок в строках.
 Дальше: бурт на ободе шириной ≥ B либо две опоры — тогда NU212/NU213 возвращаются.
 
+### rev19.7 — SPEC-11 и отчёт по ободу .18
+
+В номенклатуру SPEC-11 добавлены строки `.18A` (сплошной) и `.18B` (двутавр). В `reports/cad_report.md`
+блок «Обод .18 — варианты A/B»: `m_g`, `mass_k`, `M_ov`, `dfl`, `bow / bow_max` по каждому rim-конфигу,
+строится из `ptk_rim18.write_report(configs)` при `design`.
+
+### rev19.8 — протяжка lim (Д-205)
+
+`lim` идёт от `PtkLimits` через `design`/`_mass`, `layout._one`, `cad/ptk_rim.geom/build` в
+`ptk_rim18.variant`; при отсутствии — загрузка из `specs/ptk_input.yaml`. `calc`/`design` rc=0,
+числа не изменились.
+
