@@ -739,6 +739,42 @@ bearings:
     m_est: true
     supplier: ISB
     price: 30000
+  NU206ECJ:
+    type: roller
+    d: 30.0
+    D: 62.0
+    B: 16.0
+    C: 44.0
+    C0: 36.5
+    m: 0.204
+    n_ref: 13000
+    n_lim: 14000
+    clearance: CN
+    tol: P0
+    series: NU2
+    design: EC
+    seal: open
+    src: eq
+    price: 2237
+    note: 'KMR NU 206 ECJ; C/C0/m/n_lim — по SKF NU 206 ECJ (lager-techniek): 44 / 36.5 / 0.204 / 14000, src eq; цена KMR 2237 ₽ (заказчик)'
+  NU206ET:
+    type: roller
+    d: 30.0
+    D: 62.0
+    B: 16.0
+    C: 39.0
+    m: 0.199
+    series: NU2
+    design: E
+    seal: open
+    clearance: CN
+    tol: P0
+    src: cat
+    est:
+    - C0
+    price: 6300
+    note: 'NSK NU206ET: C 39 кН, m 0.199 (qualitybearingsonline); C0 36.5 — по эквиваленту SKF NU 206, у NSK не найден (est); цена 6300 ₽ (заказчик)'
+    C0: 36.5
 rollers:
   R_D8x16:
     type: roller
