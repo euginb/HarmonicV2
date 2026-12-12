@@ -217,3 +217,11 @@ NU212ECP и NU212ECP-KMR проходят 57/57, NU213ECP — 54/57 (D 120 > 116
 Каталог KMR (Roller bearings, En.), NU212ECP: C 113,4 / C0 107,1 кН, Pu 14,07, m 0,8 кг,
 n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 закрыт; ID и M не изменились.
 
+### rev19.5 — Д-203 (ширина кольца против обода)
+
+`limits`: `rim_brg_b_max_k` 1,0, `rim_brg_b_over` 2,0 мм, `rim_brg_b_mode` penalty|strict.
+`rim_pick`: фильтр `B <= max(k·b, b + over)`, приведение `C_eff = C·(b/B)^(7/9)`,
+`C0_eff = C0·(b/B)`, ключ отбора и ресурс — по ним; в `rim` пишутся `B_brg`, `b_over`, `C_eff`,
+`C0_eff`; в `calc` — предупреждение о свесе. `calc` rc=0, 57 строк, ID и M не изменились,
+54 строки со свесом (до 15 мм). В `strict` эти строки без подшипника — нужен бурт на ободе.
+

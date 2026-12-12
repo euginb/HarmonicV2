@@ -61,6 +61,9 @@ class PtkLimits:
     s0_peak: float = 1.5          # Д-201: запас по C0 при M_req
     s0_em: float = 1.0            # Д-201: запас по C0 при аварийном M_em = k_em·M_req
     rim_bow_max: float = 0.005    # Д-198/OQ-72: прогиб дорожки .18B вдоль тела, мм; 0.5·бомбина
+    rim_brg_b_max_k: float = 1.0  # Д-203: B подшипника <= k·b обода (полная опора кольца)
+    rim_brg_b_over: float = 2.0   # Д-203: допуск свеса кольца за обод, мм (по 1 на сторону)
+    rim_brg_b_mode: str = "penalty"  # strict — свес сверх допуска исключает; penalty — C_eff и предупреждение
     sep_sigma_m1: float = 509.0   # σ₋₁ материала сепаратора, МПа (40Х, materials.yaml; CP-94)
     sep_K: float = 2.0            # концентрация напряжений в углах окон сепаратора (OQ-44)
     sep_S: float = 2.5            # запас многоцикловой усталости перемычки (OQ-44)
@@ -1000,10 +1003,16 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
     P = 1000·M/(s0·MB1) — сила ряда на 1 Н·м пакета, Н; δ <= rim_dfl_k·a_ω -> M_ov (OQ-48).
     Натяг (кольцо подшипника жёсткое): σθ = E·(δ/D)·k/(k + ν), k = (Dг²+D²)/(Dг²−D²)."""
     best, allow = None, lim.rim_dfl_k * a
+    b_lim = max(lim.rim_brg_b_max_k * l, l + lim.rim_brg_b_over)
     for k, b in bears.items():
         if (k.startswith("_") or b["d"] < need_d - 1e-9
                 or b["D"] > Dg - 2 * lim.rim_t_min + 1e-9):
             continue
+        if b["B"] > b_lim + 1e-9 and lim.rim_brg_b_mode == "strict":   # Д-203
+            continue
+        b_eff = min(b["B"], l)                     # Д-203: опора кольца — по ширине обода
+        kc, kc0 = (b_eff / b["B"]) ** (7 / 9), b_eff / b["B"]
+        C, C0 = b["C"] * kc, b["C0"] * kc0
         t, rm = (Dg - b["D"]) / 2, (Dg + b["D"]) / 4
         P1 = 1000.0 / (lim.s0_brg * MB1) if MB1 > 0 else 0.0      # Н на 1 Н·м
         M_ov = (allow * lim.E_mod * l * t ** 3 / 12 / (lim.rim_k_ov * rm ** 3 * P1)
@@ -1012,13 +1021,14 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
         s_fit = lim.E_mod * lim.rim_fit_k * kk / (kk + lim.nu)
         if s_fit > lim.rim_sigma_fit + 1e-9:
             continue
-        key = (min(b["C0"] * MB1, M_ov), b["C0"], -b["D"], -b.get("price", 1e9))
+        key = (min(C0 * MB1, M_ov), C0, -b["D"], -b.get("price", 1e9))
         if best is None or key > best[0]:
             m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * l
             best = (key, k, {"D": round(Dg, 3), "d": b["D"], "b": l, "t": round(t, 3),
                              "fit": round(lim.rim_fit_k * b["D"], 4), "s_fit": round(s_fit, 1),
                              "dfl_allow": round(allow, 4), "M_ov": math.floor(10 * M_ov) / 10,
-                             "m_g": round(m, 1)})
+                             "m_g": round(m, 1), "B_brg": b["B"], "b_over": round(b["B"] - l, 2),
+                             "C_eff": round(C, 1), "C0_eff": round(C0, 1)})
     return (best[1], best[2]) if best else (None, {})
 
 
@@ -1171,6 +1181,10 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         else:
             r.bearing = bk
             r.id, r.geom = config_id(u, rol, lim, holes, fast, brg, gen, dR, hb, fill, mat)
+            if r.rim.get("b_over", 0) > 1e-9:             # Д-203: кольцо шире обода
+                r.warnings.append(f"подшипник {bk} шире обода .18 на {r.rim['b_over']:g} мм "
+                                  f"(B {brg['B']:g} > b {rol['l']:g}); C_eff {r.rim['C_eff']:g}, "
+                                  f"C0_eff {r.rim['C0_eff']:g} кН — кольцо опирается на {min(brg['B'], rol['l']):g} мм")
             if rol["l"] > brg["B"] + 1e-9:                # CP-96: обод шире подшипника
                 r.warnings.append(f"обод .18 шире подшипника {bk}: {rol['l']:g} > {brg['B']:g} мм — "
                                   f"консоль {((rol['l'] - brg['B']) / 2):.2f} мм на сторону (OQ-48)")
@@ -1336,7 +1350,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
     if brg is not None and lim.duty:                 # Д-201/Д-202: ресурс — справочно
         prof, drev = bearings.duty_profile(lim.duty)
         m_ref = m_req if m_req and r.M + 1e-6 >= m_req else r.M
-        r.life = bearings.life(brg, _p1(r, brg, lim), m_ref, prof, drev)
+        bl = {**brg, "C": r.rim["C_eff"]} if r.rim.get("C_eff") else brg      # Д-203
+        r.life = bearings.life(bl, _p1(r, brg, lim), m_ref, prof, drev)
         if r.life["ok"] is None:
             r.warnings.append(f"подшипник {r.bearing}: {r.life['why']}")
         elif not r.life["ok"]:
