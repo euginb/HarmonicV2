@@ -1,159 +1,1033 @@
 # Покупные позиции — заполняет заказчик. Цена в currency; unit: pcs | m.
 # Формат — YAML (Д-79). Тела и подшипники — instructions/INS-10_PTK_CALC.md,
 # направляющие и цены — instructions/INS-20_CATALOG.md.
-
 currency: RUB
-
-# Наличие, цена, сроки: ключ — обозначение позиции; null — не заполнено.
 items:
-  HGH15CA: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  HGR15R: {unit: m, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  HGH20CA: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  HGR20R: {unit: m, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  HGW20CC: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  HGH25CA: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  HGR25R: {unit: m, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  R_D2x4: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  R_D3x8: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  B_D3: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-  P3x8: {unit: pcs, price: null, available: null, lead_days: null, supplier: "", date: ""}
-
-# Подшипник генератора ПТК (Д-40): d, D, B — мм; C, C0 — кН. Тела катятся по наружному
-# кольцу, внутреннее сидит на эксцентрике. Берётся наименьший D ≥ 2·RΣ min − Dш
-# с d ≥ shaft_d_min + 2·(aω + ecc_wall_min); нет подходящего — ошибка
-# «нет подшипника генератора». Серия 618 — ориентировочно по каталогу SKF,
-# сверить с каталогом поставщика (OQ-09).
-# da — Ø заплечика вала под внутреннее кольцо (SKF, abutment da min; CP-90, OQ-31): упор .09 на ступице
-# и проверка вырождения L4/L2 (Д-102 п. 4); 61806/61809/61810 сверены по SKF, прочие — d + 2 (r 0.3),
-# сверить; нет поля — оценка d + 0.3·(D − d) в ptk_layout.
-# m — масса подшипника, кг. Оценка по геометрии (кольца + тела качения):
-#   m = k·ρ·π/4·(D² − d²)·B, ρ = 7,85 г/см³; k: 0,63 — тонкостенные 618xx/619xx/160xx,
-#   0,70 — 60xx, 0,62 — 6-xxxx, 0,87 — цилиндрические NU, 1,15 — NU…MA (латунный сепаратор).
-#   Точность ±10…15 % (не учтены сепаратор, галтели, фаски) — заменить каталожной (OQ-73).
+  HGH15CA:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  HGR15R:
+    unit: m
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  HGH20CA:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  HGR20R:
+    unit: m
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  HGW20CC:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  HGH25CA:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  HGR25R:
+    unit: m
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  R_D2x4:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  R_D3x8:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  B_D3:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
+  P3x8:
+    unit: pcs
+    price: null
+    available: null
+    lead_days: null
+    supplier: ''
+    date: ''
 bearings:
-# Схема записи — Д-202 (egm/bearings.py): type; d, D, B; C, C0 (кН); m (кг); src;
-# est (поля-оценки); series/design/seal; clearance; tol; n_lim; cl_min/cl_max; fit_k; price.
-# type и src обязательны: без type ресурс не считается, без src не отличить каталог от памяти.
-# est: [C, C0] — значение не сверено с каталогом точного обозначения (OQ-09/OQ-73).
-  "61800": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 10.0, D: 19.0, B: 5.0, C: 1.72, C0: 0.83, da: 12.0, m: 0.0051, m_est: true, supplier: "SKF"}
-  "61801": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 12.0, D: 21.0, B: 5.0, C: 1.74, C0: 0.915, da: 14.0, m: 0.0058, m_est: true, supplier: "SKF"}
-  "61802": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 15.0, D: 24.0, B: 5.0, C: 1.9, C0: 1.1, da: 17.0, m: 0.0068, m_est: true, supplier: "SKF"}
-  "61803": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 17.0, D: 26.0, B: 5.0, C: 2.03, C0: 1.27, da: 19.0, m: 0.0075, m_est: true, supplier: "SKF"}
-  "61804": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 20.0, D: 32.0, B: 7.0, C: 4.03, C0: 2.32, da: 22.0, m: 0.0170, m_est: true, supplier: "SKF"}
-  "61805": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 25.0, D: 37.0, B: 7.0, C: 4.36, C0: 2.6, da: 27.0, m: 0.0202, m_est: true, supplier: "SKF"}
-  "61806": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 30.0, D: 42.0, B: 7.0, C: 4.49, C0: 2.9, da: 32.0, m: 0.0235, m_est: true, supplier: "SKF"}
-  "61807": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 35.0, D: 47.0, B: 7.0, C: 4.75, C0: 3.2, da: 37.0, m: 0.0268, m_est: true, supplier: "SKF"}
-  "61808": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 40.0, D: 52.0, B: 7.0, C: 4.94, C0: 3.45, da: 42.0, m: 0.0300, m_est: true, supplier: "SKF"}
-  "61809": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 45.0, D: 58.0, B: 7.0, C: 6.63, C0: 6.1, da: 47.0, m: 0.0364, m_est: true, supplier: "SKF"}
-  "61810": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 50.0, D: 65.0, B: 7.0, C: 6.76, C0: 6.8, da: 52.0, m: 0.0469, m_est: true, supplier: "SKF"}
-  "61811": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 55.0, D: 72.0, B: 9.0, C: 9.04, C0: 8.8, da: 57.0, m: 0.0755, m_est: true, supplier: "SKF"}
-  "61812": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 60.0, D: 78.0, B: 10.0, C: 11.9, C0: 11.4, da: 62.0, m: 0.0965, m_est: true, supplier: "SKF"}
-  "61813": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 65.0, D: 85.0, B: 10.0, C: 12.1, C0: 12.5, m: 0.117, m_est: true, supplier: "SKF"}
-  "61814": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 70.0, D: 90.0, B: 10.0, C: 12.4, C0: 13.2, m: 0.124, m_est: true, supplier: "SKF"}
-  "61815": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 75.0, D: 95.0, B: 10.0, C: 12.5, C0: 10.8, m: 0.132, m_est: true, supplier: "SKF"}
-  "61816": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 80.0, D: 100.0, B: 10.0, C: 12.7, C0: 11.2, m: 0.140, m_est: true, supplier: "SKF"}
-  "61817": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 85.0, D: 110.0, B: 13.0, C: 19.5, C0: 16.6, m: 0.246, m_est: true, supplier: "SKF"}
-  "61818": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 90.0, D: 115.0, B: 13.0, C: 19.5, C0: 17.0, m: 0.259, m_est: true, supplier: "SKF"}
-  "NU1015-MA": {type: roller, src: mem, est: [C, C0], series: "NU10", design: "MA", clearance: CN, tol: P0, d: 75.0, D: 115.0, B: 20.0, C: 57.0, C0: 70.0, m: 1.078, m_est: true, supplier: "ISB", price: 11000}
-  "NU213-ECJ": {type: roller, src: mem, est: [C, C0], series: "NU2", design: "ECJ", clearance: CN, tol: P0, d: 65.0, D: 120.0, B: 23.0, C: 120.0, C0: 116.0, m: 1.255, m_est: true, supplier: "ISB", price: 6600}
-  "NU213EM": {type: roller, src: mem, est: [C, C0], series: "NU2", design: "EM", clearance: CN, tol: P0, d: 65.0, D: 120.0, B: 23.0, C: 120.0, C0: 116.0, m: 1.255, m_est: true, supplier: "ZWZ", price: 3000}
-  # SKF, каталог: C 108, C0 102, n_ref 6700, n_lim 7500, m 0,82 кг (NU 212 ECP/C3; C 108 кН).
-  # Проходит фильтр ресурса robot_std (C ≥ 41,99; C0 ≥ 12,28) при массе 0,82 < 1,25 у NU213.
-  "NU212ECP": {type: roller, src: cat, series: "NU2", design: "ECP", clearance: CN, tol: P0, d: 60.0, D: 110.0, B: 22.0, C: 108.0, C0: 102.0, m: 0.82, n_ref: 6700, n_lim: 7500, supplier: "SKF", price: 11000, price_date: "2026-12-11", note: "C/C0/n_lim — skf.com productid-NU 212 ECP; цена заказчика 2026-12-11"}
-  # KMR, обозначение NU 212 ECP/C3: эквивалент SKF NU 212 ECP — C/C0/n_lim приняты по каталогу
-  # SKF (src: eq), сверить с каталогом KMR (OQ-77). Цена заказчика 2026-12-11 — 4100 ₽.
-  "NU212ECP-KMR": {type: roller, src: cat, series: "NU2", design: "ECP", seal: "open", clearance: C3, tol: P0, d: 60.0, D: 110.0, B: 22.0, C: 113.4, C0: 107.1, Cu: 14.07, m: 0.8, n_ref: 7035, n_lim: 7875, supplier: "KMR", price: 4100, price_date: "2026-12-11", note: "C 113,4 / C0 107,1 / Pu 14,07 кН, m 0,8 кг, n_ref 7035, n_lim 7875 — каталог KMR, роликовые подшипники (En.), стр. NU212ECP"}
-  # SKF NU 213 ECP: C 122, C0 118, n_ref 6300, n_lim 6700, m ≈1,25 кг (productid-NU 213 ECP).
-  "NU213ECP": {type: roller, src: cat, series: "NU2", design: "ECP", clearance: CN, tol: P0, d: 65.0, D: 120.0, B: 23.0, C: 122.0, C0: 118.0, m: 1.25, n_ref: 6300, n_lim: 6700, supplier: "SKF", price: 15000, price_date: "2026-12-11", note: "C/C0/n_lim — skf.com productid-NU 213 ECP; цена заказчика 2026-12-11"}
-  "6-1000917Л": {type: ball, src: mem, est: [C, C0], series: "619", design: "Л", clearance: CN, tol: P6, d: 85.0, D: 120.0, B: 18.0, C: 32.0, C0: 29.6, m: 0.494, m_est: true, supplier: "ГПЗ", price: 1500}
-  "6013-2RS1/C3": {type: ball, src: mem, est: [C, C0], series: "60", seal: "2RS1", clearance: C3, tol: P0, d: 65.0, D: 100.0, B: 18.0, C: 31.9, C0: 25.0, m: 0.449, m_est: true, supplier: "SKF", price: 798}
-  "6-7000113": {type: ball, src: mem, est: [C, C0], series: "160", clearance: CN, tol: P6, d: 65.0, D: 100.0, B: 11.0, C: 20.5, C0: 16.6, m: 0.243, m_est: true, supplier: "6ГПЗ", price: 957}
-  "61819": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 95.0, D: 120.0, B: 13.0, C: 19.9, C0: 18.8, m: 0.271, m_est: true, supplier: "SKF"}
-  "61820": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 100.0, D: 125.0, B: 13.0, C: 20.8, C0: 19.6, m: 0.284, m_est: true, supplier: "SKF"}
-  "61821": {type: ball, src: mem, est: [C, C0], series: "618", clearance: CN, tol: P0, d: 105.0, D: 130.0, B: 13.0, C: 20.8, C0: 19.6, m: 0.297, m_est: true, supplier: "SKF"}
-  "16020ISB": {type: ball, src: mem, est: [C, C0], series: "160", clearance: CN, tol: P0, d: 100.0, D: 150.0, B: 16.0, C: 14, C0: 3.92, m: 0.777, m_est: true, supplier: "ISB", price: 4700}
-  "619242RSISB": {type: ball, src: mem, est: [C, C0], series: "619", seal: "2RS", clearance: CN, tol: P0, d: 120.0, D: 165.0, B: 22.0, C: 62.72, C0: 43.12, m: 1.096, m_est: true, supplier: "ISB", price: 16100}
-  "16024RSISB": {type: ball, src: mem, est: [C, C0], series: "160", seal: "RS", clearance: CN, tol: P0, d: 120.0, D: 180.0, B: 19.0, C: 62.5, C0: 62.9, m: 1.328, m_est: true, supplier: "ISB", price: 12100}
-  "61926ISB": {type: ball, src: mem, est: [C, C0], series: "619", clearance: CN, tol: P0, d: 130.0, D: 180.0, B: 24.0, C: 62.72, C0: 43.12, m: 1.445, m_est: true, supplier: "ISB", price: 15000}
-  "61832MAISB": {type: ball, src: mem, est: [C, C0], series: "618", design: "MA", clearance: CN, tol: P0, d: 160.0, D: 200.0, B: 20.0, C: 10.98, C0: 6.66, m: 1.119, m_est: true, supplier: "ISB", price: 30000}
-
-# Тела качения ПТК (Д-37): type roller | ball; d = Dш, l — длина ролика
-# (у шарика = Ø), мм; необязательные a_w (мм), wall_min (мм) переопределяют limits
-# для этого тела. Ключ — обозначение тела: оно же в ID исполнения и в цене в items.
+  '61800':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 10.0
+    D: 19.0
+    B: 5.0
+    C: 1.72
+    C0: 0.83
+    da: 12.0
+    m: 0.0051
+    m_est: true
+    supplier: SKF
+  '61801':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 12.0
+    D: 21.0
+    B: 5.0
+    C: 1.74
+    C0: 0.915
+    da: 14.0
+    m: 0.0058
+    m_est: true
+    supplier: SKF
+  '61802':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 15.0
+    D: 24.0
+    B: 5.0
+    C: 1.9
+    C0: 1.1
+    da: 17.0
+    m: 0.0068
+    m_est: true
+    supplier: SKF
+  '61803':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 17.0
+    D: 26.0
+    B: 5.0
+    C: 2.03
+    C0: 1.27
+    da: 19.0
+    m: 0.0075
+    m_est: true
+    supplier: SKF
+  '61804':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 20.0
+    D: 32.0
+    B: 7.0
+    C: 4.03
+    C0: 2.32
+    da: 22.0
+    m: 0.017
+    m_est: true
+    supplier: SKF
+  '61805':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 25.0
+    D: 37.0
+    B: 7.0
+    C: 4.36
+    C0: 2.6
+    da: 27.0
+    m: 0.0202
+    m_est: true
+    supplier: SKF
+  '61806':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 30.0
+    D: 42.0
+    B: 7.0
+    C: 4.49
+    C0: 2.9
+    da: 32.0
+    m: 0.0235
+    m_est: true
+    supplier: SKF
+  '61807':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 35.0
+    D: 47.0
+    B: 7.0
+    C: 4.75
+    C0: 3.2
+    da: 37.0
+    m: 0.0268
+    m_est: true
+    supplier: SKF
+  '61808':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 40.0
+    D: 52.0
+    B: 7.0
+    C: 4.94
+    C0: 3.45
+    da: 42.0
+    m: 0.03
+    m_est: true
+    supplier: SKF
+  '61809':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 45.0
+    D: 58.0
+    B: 7.0
+    C: 6.63
+    C0: 6.1
+    da: 47.0
+    m: 0.0364
+    m_est: true
+    supplier: SKF
+  '61810':
+    type: ball
+    src: cat
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 50.0
+    D: 65.0
+    B: 7.0
+    C: 6.24
+    C0: 6.8
+    da: 52.0
+    m: 0.052
+    m_est: true
+    supplier: SKF
+    n_lim: 13000
+    note: 'impod.ru, 61810 ISO: C 6.24 / C0 6.8'
+  '61811':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 55.0
+    D: 72.0
+    B: 9.0
+    C: 9.04
+    C0: 8.8
+    da: 57.0
+    m: 0.0755
+    m_est: true
+    supplier: SKF
+  '61812':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 60.0
+    D: 78.0
+    B: 10.0
+    C: 11.9
+    C0: 11.4
+    da: 62.0
+    m: 0.0965
+    m_est: true
+    supplier: SKF
+  '61813':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 65.0
+    D: 85.0
+    B: 10.0
+    C: 12.1
+    C0: 12.5
+    m: 0.117
+    m_est: true
+    supplier: SKF
+  '61814':
+    type: ball
+    src: cat
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 70.0
+    D: 90.0
+    B: 10.0
+    C: 12.4
+    C0: 13.2
+    m: 0.14
+    m_est: true
+    supplier: SKF
+    n_lim: 4300
+    note: C/C0/m/n_lim — SKF 61814-2RS1 (promxolding.ru); n_lim для 2RS — для открытого консервативно
+  '61815':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 75.0
+    D: 95.0
+    B: 10.0
+    C: 12.5
+    C0: 10.8
+    m: 0.132
+    m_est: true
+    supplier: SKF
+  '61816':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 80.0
+    D: 100.0
+    B: 10.0
+    C: 12.7
+    C0: 11.2
+    m: 0.14
+    m_est: true
+    supplier: SKF
+  '61817':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 85.0
+    D: 110.0
+    B: 13.0
+    C: 19.5
+    C0: 16.6
+    m: 0.246
+    m_est: true
+    supplier: SKF
+  '61818':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 90.0
+    D: 115.0
+    B: 13.0
+    C: 19.5
+    C0: 17.0
+    m: 0.259
+    m_est: true
+    supplier: SKF
+  NU1015-MA:
+    type: roller
+    src: mem
+    est:
+    - C
+    - C0
+    series: NU10
+    design: MA
+    clearance: CN
+    tol: P0
+    d: 75.0
+    D: 115.0
+    B: 20.0
+    C: 57.0
+    C0: 70.0
+    m: 1.078
+    m_est: true
+    supplier: ISB
+    price: 11000
+  NU213-ECJ:
+    type: roller
+    src: mem
+    est:
+    - C
+    - C0
+    series: NU2
+    design: ECJ
+    clearance: CN
+    tol: P0
+    d: 65.0
+    D: 120.0
+    B: 23.0
+    C: 120.0
+    C0: 116.0
+    m: 1.255
+    m_est: true
+    supplier: ISB
+    price: 6600
+  NU213EM:
+    type: roller
+    src: mem
+    est:
+    - C
+    - C0
+    series: NU2
+    design: EM
+    clearance: CN
+    tol: P0
+    d: 65.0
+    D: 120.0
+    B: 23.0
+    C: 120.0
+    C0: 116.0
+    m: 1.255
+    m_est: true
+    supplier: ZWZ
+    price: 3000
+  NU212ECP:
+    type: roller
+    src: cat
+    series: NU2
+    design: ECP
+    clearance: CN
+    tol: P0
+    d: 60.0
+    D: 110.0
+    B: 22.0
+    C: 108.0
+    C0: 102.0
+    m: 0.82
+    n_ref: 6700
+    n_lim: 7500
+    supplier: SKF
+    price: 11000
+    price_date: '2026-12-11'
+    note: C/C0/n_lim — skf.com productid-NU 212 ECP; цена заказчика 2026-12-11
+  NU212ECP-KMR:
+    type: roller
+    src: cat
+    series: NU2
+    design: ECP
+    seal: open
+    clearance: C3
+    tol: P0
+    d: 60.0
+    D: 110.0
+    B: 22.0
+    C: 113.4
+    C0: 107.1
+    Cu: 14.07
+    m: 0.8
+    n_ref: 7035
+    n_lim: 7875
+    supplier: KMR
+    price: 4100
+    price_date: '2026-12-11'
+    note: C 113,4 / C0 107,1 / Pu 14,07 кН, m 0,8 кг, n_ref 7035, n_lim 7875 — каталог KMR, роликовые подшипники (En.), стр. NU212ECP
+  NU213ECP:
+    type: roller
+    src: cat
+    series: NU2
+    design: ECP
+    clearance: CN
+    tol: P0
+    d: 65.0
+    D: 120.0
+    B: 23.0
+    C: 122.0
+    C0: 118.0
+    m: 1.25
+    n_ref: 6300
+    n_lim: 6700
+    supplier: SKF
+    price: 15000
+    price_date: '2026-12-11'
+    note: C/C0/n_lim — skf.com productid-NU 213 ECP; цена заказчика 2026-12-11
+  6-1000917Л:
+    type: ball
+    src: cat
+    est:
+    - C
+    - C0
+    series: '619'
+    design: Л
+    clearance: CN
+    tol: P6
+    d: 85.0
+    D: 120.0
+    B: 18.0
+    C: 31.9
+    C0: 30.0
+    m: 0.72
+    m_est: true
+    supplier: ГПЗ
+    price: 1500
+    n_lim: 7000
+    note: '61917: C 31.9 / C0 30.0 (podshipnik-samara); n_lim 7000 против 11000 — меньшее'
+  6013-2RS1/C3:
+    type: ball
+    src: cat
+    est:
+    - C
+    - C0
+    series: '60'
+    seal: 2RS1
+    clearance: C3
+    tol: P0
+    d: 65.0
+    D: 100.0
+    B: 18.0
+    C: 31.9
+    C0: 25.0
+    m: 0.451
+    m_est: true
+    supplier: SKF
+    price: 798
+    n_lim: 4000
+    note: SKF 6013-2RS1 (nodeshk.com); C3 — по обозначению
+  6-7000113:
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '160'
+    clearance: CN
+    tol: P6
+    d: 65.0
+    D: 100.0
+    B: 11.0
+    C: 20.5
+    C0: 16.6
+    m: 0.243
+    m_est: true
+    supplier: 6ГПЗ
+    price: 957
+  '61819':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 95.0
+    D: 120.0
+    B: 13.0
+    C: 19.9
+    C0: 18.8
+    m: 0.271
+    m_est: true
+    supplier: SKF
+  '61820':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 100.0
+    D: 125.0
+    B: 13.0
+    C: 20.8
+    C0: 19.6
+    m: 0.284
+    m_est: true
+    supplier: SKF
+  '61821':
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    clearance: CN
+    tol: P0
+    d: 105.0
+    D: 130.0
+    B: 13.0
+    C: 20.8
+    C0: 19.6
+    m: 0.297
+    m_est: true
+    supplier: SKF
+  16020ISB:
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '160'
+    clearance: CN
+    tol: P0
+    d: 100.0
+    D: 150.0
+    B: 16.0
+    C: 14
+    C0: 3.92
+    m: 0.777
+    m_est: true
+    supplier: ISB
+    price: 4700
+  619242RSISB:
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '619'
+    seal: 2RS
+    clearance: CN
+    tol: P0
+    d: 120.0
+    D: 165.0
+    B: 22.0
+    C: 62.72
+    C0: 43.12
+    m: 1.096
+    m_est: true
+    supplier: ISB
+    price: 16100
+  16024RSISB:
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '160'
+    seal: RS
+    clearance: CN
+    tol: P0
+    d: 120.0
+    D: 180.0
+    B: 19.0
+    C: 62.5
+    C0: 62.9
+    m: 1.328
+    m_est: true
+    supplier: ISB
+    price: 12100
+  61926ISB:
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '619'
+    clearance: CN
+    tol: P0
+    d: 130.0
+    D: 180.0
+    B: 24.0
+    C: 62.72
+    C0: 43.12
+    m: 1.445
+    m_est: true
+    supplier: ISB
+    price: 15000
+  61832MAISB:
+    type: ball
+    src: mem
+    est:
+    - C
+    - C0
+    series: '618'
+    design: MA
+    clearance: CN
+    tol: P0
+    d: 160.0
+    D: 200.0
+    B: 20.0
+    C: 10.98
+    C0: 6.66
+    m: 1.119
+    m_est: true
+    supplier: ISB
+    price: 30000
 rollers:
-  R_D8x16: {type: roller, d: 8.0, l: 16.0}
-  R_D8x8: {type: roller, d: 8.0, l: 8.0}
-  R_D7x8: {type: roller, d: 7.0, l: 8.0}
-  R_D7x20: {type: roller, d: 7.0, l: 20.0}
-  R_D6x6: {type: roller, d: 6.0, l: 6.0}
-  R_D6x8: {type: roller, d: 6.0, l: 8.0}
-  R_D5x8: {type: roller, d: 5.0, l: 8.0}
-  R_D5x5: {type: roller, d: 5.0, l: 5.0}
-  R_D4x12: {type: roller, d: 4.0, l: 12.0}
-  R_D3x8: {type: roller, d: 3.0, l: 8.0}
-  B_D3: {type: ball, d: 3.0, l: 3.0}
-
-# Штифты цилиндрические закалённые (Д-74): соединение .02–.12 (L2, L3) и штифты венца
-# (ptk_input.yaml → ring_mounts.pin_d). ГОСТ 24296-93 (= ISO 8734): исполнение A — закалённые
-# (550–650 HV30), B — цементированные; поле допуска d — m6. Обозначение «Штифт 3×8 ГОСТ 24296-93».
-# Ключ P<d>; l — стандартные длины, мм (по ISO 8734; короткие длины для малых Ø — доп. таблица
-# ГОСТ 24296 прил. 1, сверить с поставщиком — OQ-26). Цена и наличие — в items по ключу P<d>x<l>.
-# Калькулятор (egm/ptk_join.py) берёт Ø из JOIN.pin_d только из этого списка, длину — наименьшую
-# ≥ стенка .02 + 1.5·d; гнездо в .12 = l − стенка + 0.5. Нет раздела — длина не подбирается.
+  R_D8x16:
+    type: roller
+    d: 8.0
+    l: 16.0
+  R_D8x8:
+    type: roller
+    d: 8.0
+    l: 8.0
+  R_D7x8:
+    type: roller
+    d: 7.0
+    l: 8.0
+  R_D7x20:
+    type: roller
+    d: 7.0
+    l: 20.0
+  R_D6x6:
+    type: roller
+    d: 6.0
+    l: 6.0
+  R_D6x8:
+    type: roller
+    d: 6.0
+    l: 8.0
+  R_D5x8:
+    type: roller
+    d: 5.0
+    l: 8.0
+  R_D5x5:
+    type: roller
+    d: 5.0
+    l: 5.0
+  R_D4x12:
+    type: roller
+    d: 4.0
+    l: 12.0
+  R_D3x8:
+    type: roller
+    d: 3.0
+    l: 8.0
+  B_D3:
+    type: ball
+    d: 3.0
+    l: 3.0
 pins:
-  P3: {d: 3.0, l: [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], std: "ГОСТ 24296-93", tol: m6}
-  P4: {d: 4.0, l: [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 40], std: "ГОСТ 24296-93", tol: m6}
-  P5: {d: 5.0, l: [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 40, 45, 50], std: "ГОСТ 24296-93", tol: m6}
-  P6: {d: 6.0, l: [14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 35, 40, 45, 50, 55, 60], std: "ГОСТ 24296-93", tol: m6}
-
-# Винты фланца выхода (CP-90 этап 2b-2, Д-104): d — номинал, d_tap — Ø под резьбу, мм;
-# F_M — усилие затяжки, кН (кл. 8.8, μ резьбы 0.12 — ориентировочно, сверить, OQ-33).
+  P3:
+    d: 3.0
+    l:
+    - 8
+    - 10
+    - 12
+    - 14
+    - 16
+    - 18
+    - 20
+    - 22
+    - 24
+    - 26
+    - 28
+    - 30
+    std: ГОСТ 24296-93
+    tol: m6
+  P4:
+    d: 4.0
+    l:
+    - 10
+    - 12
+    - 14
+    - 16
+    - 18
+    - 20
+    - 22
+    - 24
+    - 26
+    - 28
+    - 30
+    - 32
+    - 35
+    - 40
+    std: ГОСТ 24296-93
+    tol: m6
+  P5:
+    d: 5.0
+    l:
+    - 12
+    - 14
+    - 16
+    - 18
+    - 20
+    - 22
+    - 24
+    - 26
+    - 28
+    - 30
+    - 32
+    - 35
+    - 40
+    - 45
+    - 50
+    std: ГОСТ 24296-93
+    tol: m6
+  P6:
+    d: 6.0
+    l:
+    - 14
+    - 16
+    - 18
+    - 20
+    - 22
+    - 24
+    - 26
+    - 28
+    - 30
+    - 32
+    - 35
+    - 40
+    - 45
+    - 50
+    - 55
+    - 60
+    std: ГОСТ 24296-93
+    tol: m6
 screws:
-  M3: {d: 3.0, d_tap: 2.5, F_M: 2.2}
-  M4: {d: 4.0, d_tap: 3.3, F_M: 3.9}
-  M5: {d: 5.0, d_tap: 4.2, F_M: 6.4}
-  M6: {d: 6.0, d_tap: 5.0, F_M: 9.0}
-  M8: {d: 8.0, d_tap: 6.8, F_M: 16.5}
-  M10: {d: 10.0, d_tap: 8.5, F_M: 26.2}
-  M12: {d: 12.0, d_tap: 10.2, F_M: 38.3}
-# Кольца стопорные: rings_ext — ГОСТ 13942-86 (вал = d .09), rings_int — ГОСТ 13943-86 (отверстие = D .09);
-# s — толщина кольца, m — ширина канавки H13, d2 — Ø канавки (расточка в отверстии, НЕ Ø кольца свободного), мм;
-# канавки и s — по тексту ГОСТ (opm.ru PDF) и справочнику mtk-fortuna (сверена с PDF: 78→2.0, 102→2.5);
-# m: 40→1.9, 78→2.2, 102→2.8 — литерально из ГОСТ; остальное — в границах объединённых блоков m (m ≈ 1.1·s);
-# сверить с каталогом поставщика (OQ-33).
+  M3:
+    d: 3.0
+    d_tap: 2.5
+    F_M: 2.2
+  M4:
+    d: 4.0
+    d_tap: 3.3
+    F_M: 3.9
+  M5:
+    d: 5.0
+    d_tap: 4.2
+    F_M: 6.4
+  M6:
+    d: 6.0
+    d_tap: 5.0
+    F_M: 9.0
+  M8:
+    d: 8.0
+    d_tap: 6.8
+    F_M: 16.5
+  M10:
+    d: 10.0
+    d_tap: 8.5
+    F_M: 26.2
+  M12:
+    d: 12.0
+    d_tap: 10.2
+    F_M: 38.3
 rings_ext:
-  "10": {s: 1, m: 1.2, d2: 9.5}
-  "12": {s: 1, m: 1.2, d2: 11.3}
-  "15": {s: 1, m: 1.2, d2: 14.1}
-  "17": {s: 1.2, m: 1.4, d2: 16}
-  "20": {s: 1.2, m: 1.4, d2: 18.6}
-  "25": {s: 1.2, m: 1.4, d2: 23.5}
-  "30": {s: 1.2, m: 1.4, d2: 28.5}
-  "35": {s: 1.7, m: 1.9, d2: 33}
-  "40": {s: 1.7, m: 1.9, d2: 37.5}
-  "45": {s: 1.7, m: 1.9, d2: 42.5}
-  "50": {s: 2, m: 2.2, d2: 47}
-  "55": {s: 2, m: 2.2, d2: 52}
-  "60": {s: 2, m: 2.2, d2: 57}
-  "65": {s: 2.5, m: 2.8, d2: 62}
-  "70": {s: 2.5, m: 2.8, d2: 67}
-  "75": {s: 2.5, m: 2.8, d2: 72}
-  "80": {s: 2.5, m: 2.8, d2: 76.5}
+  '10':
+    s: 1
+    m: 1.2
+    d2: 9.5
+  '12':
+    s: 1
+    m: 1.2
+    d2: 11.3
+  '15':
+    s: 1
+    m: 1.2
+    d2: 14.1
+  '17':
+    s: 1.2
+    m: 1.4
+    d2: 16
+  '20':
+    s: 1.2
+    m: 1.4
+    d2: 18.6
+  '25':
+    s: 1.2
+    m: 1.4
+    d2: 23.5
+  '30':
+    s: 1.2
+    m: 1.4
+    d2: 28.5
+  '35':
+    s: 1.7
+    m: 1.9
+    d2: 33
+  '40':
+    s: 1.7
+    m: 1.9
+    d2: 37.5
+  '45':
+    s: 1.7
+    m: 1.9
+    d2: 42.5
+  '50':
+    s: 2
+    m: 2.2
+    d2: 47
+  '55':
+    s: 2
+    m: 2.2
+    d2: 52
+  '60':
+    s: 2
+    m: 2.2
+    d2: 57
+  '65':
+    s: 2.5
+    m: 2.8
+    d2: 62
+  '70':
+    s: 2.5
+    m: 2.8
+    d2: 67
+  '75':
+    s: 2.5
+    m: 2.8
+    d2: 72
+  '80':
+    s: 2.5
+    m: 2.8
+    d2: 76.5
 rings_int:
-  "19": {s: 1, m: 1.1, d2: 20.2}
-  "21": {s: 1, m: 1.1, d2: 22.4}
-  "24": {s: 1.2, m: 1.3, d2: 25.5}
-  "26": {s: 1.2, m: 1.3, d2: 27.5}
-  "32": {s: 1.2, m: 1.3, d2: 33.8}
-  "37": {s: 1.7, m: 1.9, d2: 39}
-  "42": {s: 1.7, m: 1.9, d2: 44.5}
-  "47": {s: 1.7, m: 1.9, d2: 49.5}
-  "52": {s: 1.7, m: 1.9, d2: 55}
-  "58": {s: 1.7, m: 1.9, d2: 61}
-  "65": {s: 1.7, m: 1.9, d2: 68}
-  "72": {s: 1.7, m: 1.9, d2: 75}
-  "78": {s: 2, m: 2.2, d2: 81}
-  "85": {s: 2, m: 2.2, d2: 88.5}
-  "90": {s: 2, m: 2.2, d2: 93.5}
-  "95": {s: 2, m: 2.2, d2: 98.5}
-  "105": {s: 2.5, m: 2.8, d2: 109}
+  '19':
+    s: 1
+    m: 1.1
+    d2: 20.2
+  '21':
+    s: 1
+    m: 1.1
+    d2: 22.4
+  '24':
+    s: 1.2
+    m: 1.3
+    d2: 25.5
+  '26':
+    s: 1.2
+    m: 1.3
+    d2: 27.5
+  '32':
+    s: 1.2
+    m: 1.3
+    d2: 33.8
+  '37':
+    s: 1.7
+    m: 1.9
+    d2: 39
+  '42':
+    s: 1.7
+    m: 1.9
+    d2: 44.5
+  '47':
+    s: 1.7
+    m: 1.9
+    d2: 49.5
+  '52':
+    s: 1.7
+    m: 1.9
+    d2: 55
+  '58':
+    s: 1.7
+    m: 1.9
+    d2: 61
+  '65':
+    s: 1.7
+    m: 1.9
+    d2: 68
+  '72':
+    s: 1.7
+    m: 1.9
+    d2: 75
+  '78':
+    s: 2
+    m: 2.2
+    d2: 81
+  '85':
+    s: 2
+    m: 2.2
+    d2: 88.5
+  '90':
+    s: 2
+    m: 2.2
+    d2: 93.5
+  '95':
+    s: 2
+    m: 2.2
+    d2: 98.5
+  '105':
+    s: 2.5
+    m: 2.8
+    d2: 109
