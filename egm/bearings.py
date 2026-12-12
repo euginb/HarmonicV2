@@ -197,3 +197,18 @@ def self_test():
     a, b = rank_key("A", {**nu, "m": 1.0, "price": 100}, 0.5, 0.6, 1000), rank_key("B", {**nu, "m": 1.2, "price": 100}, 0.5, 0.6, 1000)
     assert a < b
     return True
+
+
+def check_repo():
+    """Валидатор каталога на данных репозитория (п. 4.5): ошибки -> AssertionError."""
+    from pathlib import Path as _P
+    import yaml
+    root = _P(__file__).resolve().parents[1]
+    vp = yaml.safe_load((root / "specs" / "vendor_prices.yaml").read_text(encoding="utf-8"))
+    rows = yaml.safe_load((root / "specs" / "ptk_configs.yaml").read_text(encoding="utf-8"))
+    err, warn = validate(vp.get("bearings") or {},
+                         used={r["bearing"] for r in rows if r.get("bearing")})
+    print(f"каталог подшипников: ошибок {len(err)}, предупреждений {len(warn)}")
+    if err:
+        raise AssertionError("; ".join(err[:5]))
+    return True

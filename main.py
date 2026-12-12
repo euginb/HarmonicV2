@@ -295,7 +295,8 @@ def main(argv):
                            ("shafts_cfg", shafts.check_repo),
                            ("shaft_doc", shaft_doc.self_test),
                            ("design", ptk_design.self_test),
-                           ("bearings", bearings.self_test)):
+                           ("bearings", bearings.self_test),
+                           ("bearings_catalog", bearings.check_repo)):
             try:
                 test()
             except AssertionError as e:
