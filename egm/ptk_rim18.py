@@ -189,6 +189,25 @@ def self_test():
     return True
 
 
+def m_web(D, d, b, t, lim=None, o=None):
+    """R-1/Д-214: масса .18B (двутавр) по геометрии обода — для ранжирования в rim_pick.
+    T	то же, что variant(key="web"), но без cfg/M: массе не нужны. Возвращает (m_г, mass_k)
+    или (None, None), если проточка/стенка не помещаются (тогда в отборе остаётся сплошной)."""
+    p, L = {**RIM18, **(o or {})}, _lim(lim)
+    tt, th = float(p["t_track"]), float(p["t_hub"])
+    r_ct, r_ch = D / 2.0 - tt, d / 2.0 + th
+    hw = r_ct - r_ch
+    if hw >= p["web_h_min"] - 1e-9 and min(tt, th) >= L["t_min"] - 1e-9:
+        w = max(p["web_min"], math.ceil(p["web_k"] * b / p["web_step"] - 1e-9) * p["web_step"])
+        g = (b - w) / 2.0
+        if g >= p["groove_min"] - 1e-9:
+            V_A = math.pi / 4 * (D * D - d * d) * b
+            V = V_A - 2 * math.pi * (r_ct ** 2 - r_ch ** 2) * g
+            m = L["rho"] * 1e-6 * V
+            return round(m, 1), (round(m / (L["rho"] * 1e-6 * V_A), 3) if V_A else 0.0)
+    return None, None
+
+
 def write_report(rows, path=None):
     """reports/cad_report.md: обод .18A/.18B по конфигам (m_g, mass_k, M_ov, dfl,
     bow/bow_max). Файл дополняется блоком за прогон (Д-79, Д-83)."""
