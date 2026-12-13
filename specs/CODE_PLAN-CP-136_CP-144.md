@@ -290,4 +290,6 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] `cad/assy._part_meta` и self-test `cad/ptk_rim` — без `PtkLimits` в `cfg`, штатный fallback
       `_lim(None)` → `specs/ptk_input.yaml`; равенство `_lim(None) == _lim(PtkLimits())` проверено.
 - [x] `variant` для REF `solid`/`web` с `lim` и без — одинаковые словари (числа не меняются).
+- [x] R-2 карта ID rev19.7: `docs/Приёмка-ID-rev19.7.md` (56 строк, база rev19.6 `224cd99`), Д-216
+- [ ] перевыпуск проработок `design --publish` — после приёмки таблицы
 
