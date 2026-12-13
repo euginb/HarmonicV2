@@ -20,11 +20,48 @@ TOL = ("P0", "P6", "P5", "P4")
 SRC = ("cat", "gost", "eq", "est", "mem")
 REQ = ("type", "d", "D", "B", "C", "C0", "m", "src")
 OPT = ("series", "design", "seal", "clearance", "cl_min", "cl_max", "tol", "n_ref", "n_lim",
-       "Cu", "da", "price", "price_date", "supplier", "est", "m_est", "fit_k", "note")
+       "Cu", "da", "price", "price_date", "supplier", "est", "m_est", "fit_k", "Lwe", "note")
 MASS_K = {"ball": 0.66, "roller": 0.87}      # m / сплошное кольцо D×d×B (оценка OQ-73)
 CC0 = {"ball": (0.85, 2.2), "roller": (0.6, 1.4)}
 RHO = 7.85e-6                                # кг/мм³
-SEL = {"rim_brg_b_k": 0.6, "brg_thin_k": 0.12, "brg_cl_k": 0.5}   # Д-200: в ID не входят
+SEL = {"rim_brg_b_k": 0.6, "brg_thin_k": 0.12, "brg_cl_k": 0.5,   # Д-200: в ID не входят
+       "lwe_k": 0.65,        # Д-211: Lwe ролика по умолчанию = lwe_k·B (оценка)
+       "ball_sup_k": 0.5}    # Д-211: шарик — обод должен перекрывать ≥ ball_sup_k·B кольца
+CODES = ("STAT", "LIFE", "SPEED", "WIDTH", "THIN", "FIT")   # Д-209: коды причин отказа
+# ISO 5753-1, радиальный зазор шариковых радиальных однорядных, мкм: (d свыше, d до), класс -> (min, max).
+# ПО ПАМЯТИ (таблица SKF) — сверить с каталогом поставщика; выведенный зазор всегда с предупреждением.
+ISO_CL_BALL = (
+    (10, 18, {"C2": (0, 9), "CN": (3, 18), "C3": (11, 25), "C4": (18, 33), "C5": (25, 45)}),
+    (18, 24, {"C2": (0, 10), "CN": (5, 20), "C3": (13, 28), "C4": (20, 36), "C5": (28, 48)}),
+    (24, 30, {"C2": (1, 11), "CN": (5, 20), "C3": (13, 28), "C4": (23, 41), "C5": (30, 53)}),
+    (30, 40, {"C2": (1, 11), "CN": (6, 20), "C3": (15, 33), "C4": (28, 46), "C5": (40, 64)}),
+    (40, 50, {"C2": (1, 11), "CN": (6, 23), "C3": (18, 36), "C4": (30, 51), "C5": (45, 73)}),
+    (50, 65, {"C2": (1, 15), "CN": (8, 28), "C3": (23, 43), "C4": (38, 61), "C5": (55, 90)}),
+    (65, 80, {"C2": (1, 15), "CN": (10, 30), "C3": (25, 51), "C4": (46, 71), "C5": (65, 105)}),
+    (80, 100, {"C2": (1, 18), "CN": (12, 36), "C3": (30, 58), "C4": (53, 84), "C5": (75, 120)}),
+    (100, 120, {"C2": (2, 20), "CN": (15, 41), "C3": (36, 66), "C4": (61, 97), "C5": (90, 140)}),
+    (120, 140, {"C2": (2, 23), "CN": (18, 48), "C3": (41, 81), "C4": (71, 114), "C5": (105, 160)}),
+)
+
+
+def clear_range(b):
+    """Д-211 (R-8a): -> (cl_min, cl_max, src). src: rec — из записи; iso — выведен по ISO 5753-1
+    (только ball, по d и классу); '' — неизвестен."""
+    if b.get("cl_min") is not None:
+        return float(b["cl_min"]), b.get("cl_max"), "rec"
+    cls = b.get("clearance")
+    if not cls or b.get("type") != "ball":
+        return None, None, ""
+    for lo, hi, t in ISO_CL_BALL:
+        if lo < float(b["d"]) <= hi and cls in t:
+            return float(t[cls][0]), float(t[cls][1]), "iso"
+    return None, None, ""
+
+
+def _w(code, txt, need=None, have=None, unit=""):
+    """Д-209: причина отказа — машинный код + текст для заказчика."""
+    r = lambda x: None if x is None else round(float(x), 3)
+    return {"code": code, "need": r(need), "have": r(have), "unit": unit, "txt": txt}
 
 
 def est_fields(b):
@@ -92,8 +129,16 @@ def validate(bears, used=()):
             warn.append(f"{w}: C/C0 не проверены (src {b['src']}, est {sorted(e)})")
         if b.get("n_lim") is None:
             warn.append(f"{w}: нет n_lim — скорость не проверяется")
-        if thin(b) and b.get("cl_min") is None:
-            warn.append(f"{w}: тонкостенный — нет cl_min, в rim не пройдёт отбор (OQ-75)")
+        cl, _, src = clear_range(b)
+        if src == "iso":
+            warn.append(f"{w}: зазор {b['clearance']} выведен по ISO 5753-1 (min {cl:g} мкм) — "
+                        f"сверить с каталогом (Д-211)")
+        if thin(b) and cl is None:
+            warn.append(f"{w}: тонкостенный — нет cl_min/clearance, в rim не пройдёт отбор (OQ-75)")
+        if b.get("fit_k") is not None and not 0.0001 <= float(b["fit_k"]) <= 0.0008:
+            warn.append(f"{w}.fit_k {b['fit_k']}: вне 0.0001…0.0008 (натяг = fit_k·D) — проверьте")
+        if b["type"] == "roller" and b.get("Lwe") is None:
+            warn.append(f"{w}: нет Lwe — берётся {SEL['lwe_k']:g}·B (оценка, Д-211)")
     for k in used:
         if k not in bears:
             err.append(f"используемый подшипник {k} отсутствует в каталоге")
@@ -134,32 +179,39 @@ def life(b, P1, M_ref, prof, rev=""):
 
 
 def check(b, P1, M_t, lim, prof, l=None, fit=None, sel=None):
-    """Д-200, фильтры 2…6 -> список причин отказа (пусто — проходит)."""
+    """Д-200, фильтры 2…6 -> список причин [{code, need, have, unit, txt}] (пусто — проходит).
+    M_t — целевой момент строки (Д-209), не ёмкость кандидата. fit — натяг, мм."""
     s, out = {**SEL, **(sel or {})}, []
     k_em = prof.get("k_em", 2.0) if prof else 2.0
     need = P1 * M_t * max(lim.s0_peak, lim.s0_em * k_em) / 1000
     if b["C0"] < need - 1e-9:
-        out.append(f"статика: C0 {b['C0']:g} < {need:.2f} кН")
+        out.append(_w("STAT", f"статика: C0 {b['C0']:.1f} < {need:.2f} кН", need, b["C0"], "кН"))
     if prof:
         cr = c_req(b["type"], P1, M_t, prof)
         if b["C"] < cr - 1e-9:
-            out.append(f"ресурс: C {b['C']:g} < {cr:.2f} кН")
+            out.append(_w("LIFE", f"ресурс: C {b['C']:.1f} < {cr:.2f} кН", cr, b["C"], "кН"))
         if b.get("n_lim") is not None and b["n_lim"] < prof["n_in_max"]:
-            out.append(f"скорость: n_lim {b['n_lim']:g} < {prof['n_in_max']:g}")
+            out.append(_w("SPEED", f"скорость: n_lim {b['n_lim']:g} < {prof['n_in_max']:g}",
+                          prof["n_in_max"], b["n_lim"], "об/мин"))
     if l is not None and b["B"] < s["rim_brg_b_k"] * l - 1e-9:
-        out.append(f"ширина: B {b['B']:g} < {s['rim_brg_b_k']:g}·l")
+        out.append(_w("WIDTH", f"ширина: B {b['B']:g} < {s['rim_brg_b_k']:g}·l",
+                      s["rim_brg_b_k"] * l, b["B"], "мм"))
+    if l is not None and b["type"] == "ball" and l < s["ball_sup_k"] * b["B"] - 1e-9:   # Д-211
+        out.append(_w("WIDTH", f"шарик: опора обода l {l:g} < {s['ball_sup_k']:g}·B {b['B']:g}",
+                      s["ball_sup_k"] * b["B"], l, "мм"))
     if fit is not None and thin(b, s["brg_thin_k"]):
-        cl = b.get("cl_min")
+        cl = clear_range(b)[0]
         if cl is None or b.get("clearance") not in ("C3", "C4", "C5"):
-            out.append("тонкостенный: нет зазора C3+/cl_min (OQ-75)")
+            out.append(_w("THIN", "тонкостенный: нет зазора C3+/cl_min (OQ-75)"))
         elif 800 * fit > s["brg_cl_k"] * cl + 1e-9:
-            out.append(f"тонкостенный: натяг съедает {800 * fit:.0f} мкм > {s['brg_cl_k']:g}·{cl:g}")
+            out.append(_w("FIT", f"натяг съедает {800 * fit:.1f} мкм > {s['brg_cl_k']:g}·{cl:g}",
+                          s["brg_cl_k"] * cl, 800 * fit, "мкм"))
     return out
 
 
 def rank_key(k, b, m_ecc_kg, m_rim_kg, l10h=0.0):
     """Д-200: масса ряда -> цена -> больший ресурс -> ключ."""
-    return (round(b["m"] + m_ecc_kg + m_rim_kg, 4), b.get("price", 1e9), -l10h, k)
+    return (round(b["m"] + m_ecc_kg + m_rim_kg, 4), b.get("price") or 1e9, -l10h, k)
 
 
 def self_test():
@@ -177,12 +229,20 @@ def self_test():
     assert check(nu, 5.581, 1100, lim, prof, l=20, fit=0.048) == [], check(nu, 5.581, 1100, lim, prof)
     b619 = {"type": "ball", "d": 95, "D": 120, "B": 13, "C": 19.5, "C0": 20.8, "m": 0.271,
             "src": "mem", "est": ["C", "C0"]}
+    codes = lambda ws: {w["code"] for w in ws}
     why = check(b619, 5.581, 1100, lim, prof, l=24, fit=0.048)
-    assert any(w.startswith("ресурс") for w in why), why
-    assert any(w.startswith("ширина") for w in why), why
-    assert any(w.startswith("тонкостенный") for w in why) and thin(b619) and not thin(nu)
-    assert any(w.startswith("статика") for w in check({**nu, "C0": 12.0}, 5.581, 1100, lim, prof))
-    assert check({**nu, "n_lim": 1000}, 5.581, 1100, lim, prof)[-1].startswith("скорость")
+    assert {"LIFE", "WIDTH", "THIN"} <= codes(why) and thin(b619) and not thin(nu), why
+    assert all(set(w) == {"code", "need", "have", "unit", "txt"} for w in why)
+    assert "STAT" in codes(check({**nu, "C0": 12.0}, 5.581, 1100, lim, prof))
+    assert "SPEED" in codes(check({**nu, "n_lim": 1000}, 5.581, 1100, lim, prof))
+    assert "WIDTH" in codes(check(b619, 5.581, 1100, lim, prof, l=6))          # шарик: 6 < 0.5·13
+    # Д-211 (R-8a): зазор по ISO 5753-1, натяг против зазора
+    assert clear_range({**b619, "clearance": "C3"}) == (30.0, 58.0, "iso")
+    assert clear_range({**b619, "clearance": "C4", "cl_min": 60})[0] == 60.0
+    c4 = {**b619, "clearance": "C4"}
+    assert "FIT" in codes(check(c4, 5.581, 1100, lim, prof, l=24, fit=0.048))  # 38.4 > 0.5·53
+    assert not {"FIT", "THIN"} & codes(check(c4, 5.581, 1100, lim, prof, l=24, fit=0.024))
+    assert rank_key("B", {"m": 1.0, "price": 10}, 0, 0) < rank_key("A", {"m": 1.0, "price": None}, 0, 0)
     assert abs(m_est(nu) - 1.255) < 0.01
     e, w = validate({"NU": nu, "B619": b619, "_x": {}}, used=("NU",))
     assert not e and any("C/C0 не проверены" in x for x in w), (e, w)

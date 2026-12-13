@@ -629,6 +629,26 @@ bearings:
     m: 0.284
     m_est: true
     supplier: SKF
+  # Д-211 (R-8a): исполнения с увеличенным зазором для тонкостенных 618xx; cl_min/cl_max — по ISO 5753-1
+  # (выводятся кодом, предупреждение). При rim_fit_k 0.0004 не проходит ни C3, ни C4; C4 проходит при
+  # fit_k 0.0002 — решение заказчика (OQ-75), строку fit_k раскомментировать. Наличие C4 — сверить.
+  '61810/C3': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C3, tol: P0, d: 50.0,
+               D: 65.0, B: 7.0, C: 6.24, C0: 6.8, m: 0.052, m_est: true, supplier: SKF, n_lim: 13000}
+  '61810/C4': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C4, tol: P0, d: 50.0,
+               D: 65.0, B: 7.0, C: 6.24, C0: 6.8, m: 0.052, m_est: true, supplier: SKF, n_lim: 13000}
+               # fit_k: 0.0002
+  '61814/C3': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C3, tol: P0, d: 70.0,
+               D: 90.0, B: 10.0, C: 12.4, C0: 13.2, m: 0.14, m_est: true, supplier: SKF, n_lim: 4300}
+  '61814/C4': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C4, tol: P0, d: 70.0,
+               D: 90.0, B: 10.0, C: 12.4, C0: 13.2, m: 0.14, m_est: true, supplier: SKF, n_lim: 4300}
+  '61819/C3': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C3, tol: P0, d: 95.0,
+               D: 120.0, B: 13.0, C: 19.9, C0: 18.8, m: 0.271, m_est: true, supplier: SKF}
+  '61819/C4': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C4, tol: P0, d: 95.0,
+               D: 120.0, B: 13.0, C: 19.9, C0: 18.8, m: 0.271, m_est: true, supplier: SKF}
+  '61820/C3': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C3, tol: P0, d: 100.0,
+               D: 125.0, B: 13.0, C: 20.8, C0: 19.6, m: 0.284, m_est: true, supplier: SKF}
+  '61820/C4': {type: ball, src: mem, est: [C, C0], series: '618', clearance: C4, tol: P0, d: 100.0,
+               D: 125.0, B: 13.0, C: 20.8, C0: 19.6, m: 0.284, m_est: true, supplier: SKF}
   '61821':
     type: ball
     src: mem

@@ -174,6 +174,15 @@ def run_ptk(prices):
                                f"{need:g} | {r['M']:g} | {defi:+.0%} |"))
     lim_rows.sort(key=lambda x: -x[0])
     brg_lim = "\n".join(x[1] for x in lim_rows[:12]) or "—"
+    cnt, n_fail = {}, 0                          # Д-209: сводка причин под таблицей Д-203
+    for r in rows:
+        o = r.get("rim") if not r["excluded"] else None
+        if o and o.get("brg_pass") is False:
+            n_fail += 1
+            for c in {w.get("code") for w in o.get("brg_why") or [] if isinstance(w, dict)}:
+                cnt[c] = cnt.get(c, 0) + 1
+    brg_lim += (f"\n\nПодшипник не прошёл Д-200 (Д-209): строк {n_fail}"
+                + (": " + ", ".join(f"{c} {cnt.get(c, 0)}" for c in bearings.CODES) if n_fail else ""))
     tpl = (TPL / "SPEC-10_PTK_CALC.md.tmpl").read_text(encoding="utf-8")
     used = {r["mount"] for r in rows if not r["excluded"] and r.get("mount")}
     subs = "\n\n".join(f"### Крепление `{k}`\n\n" + ptk.phasing_table(lim, h)
@@ -269,6 +278,11 @@ def main(argv):
     mode = "all"
     if args and args[0] in ("calc", "design", "all"):
         mode = args.pop(0)
+    ptk.PROGRESS["quiet"] = "--quiet" in args                        # Д-210
+    if "--l-cache-verify" in args:                                   # Д-213
+        i = args.index("--l-cache-verify")
+        nxt = args[i + 1] if i + 1 < len(args) else ""
+        ptk._L_CACHE["verify"] = int(nxt) if nxt.isdigit() else 5
     for kind in DEST:
         shutil.rmtree(OUT / kind, ignore_errors=True)
     fails = []
@@ -315,6 +329,7 @@ def main(argv):
             prices = config.load(config.cfg_file(APP, "configs.vendor_prices"))
             fails += products.check_app(APP, prods)   # Д-79: разделы продуктов есть в реестре
             fails += run_ptk(prices)
+            fails += [f"l-кэш --l-cache-verify: {x}" for x in ptk._L_CACHE["bad"]]   # Д-213
             _rows = ptk_doc.load_specs(OUT / "specs") if (OUT / "specs").exists() else []
             if _rows:                                  # Д-202: схема и цены каталога
                 _be, _bw = bearings.validate(prices.get("bearings") or {},

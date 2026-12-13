@@ -63,7 +63,8 @@ class PtkLimits:
     rim_bow_max: float = 0.005    # Д-198/OQ-72: прогиб дорожки .18B вдоль тела, мм; 0.5·бомбина
     rim_brg_b_max_k: float = 1.0  # Д-203: B подшипника <= k·b обода (полная опора кольца)
     rim_brg_b_over: float = 2.0   # Д-203: допуск свеса кольца за обод, мм (по 1 на сторону)
-    rim_brg_b_mode: str = "penalty"  # strict — свес сверх допуска исключает; penalty — C_eff и предупреждение
+    rim_brg_b_mode: str = "strict"   # Д-203/Д-205: как в ptk_input.yaml; penalty — C_eff и предупреждение
+    l_ld_max: float = 3.0         # Д-212 (R-6): поиск l (Д-208) не длиннее l_ld_max·d; в ID не входит
     sep_sigma_m1: float = 509.0   # σ₋₁ материала сепаратора, МПа (40Х, materials.yaml; CP-94)
     sep_K: float = 2.0            # концентрация напряжений в углах окон сепаратора (OQ-44)
     sep_S: float = 2.5            # запас многоцикловой усталости перемычки (OQ-44)
@@ -834,6 +835,7 @@ def joint_self_test():
     assert kin_self_test()                                  # CP-144 работа 2 (Д-192)
     assert duty.self_test()                                 # Д-201
     assert bearings.self_test()                             # Д-202
+    assert rim_pick_self_test()                             # Д-209, Д-211
     assert ptk_rim18.self_test()                            # CP-144 работа 4 (Д-198)
     from egm.cad import ptk_rim as _cad_rim                 # объём по модели; STEP — при cadquery
     assert _cad_rim.self_test()
@@ -992,64 +994,100 @@ def _p1(r, brg, lim):
     if o and o.get("M_ov"):
         rm = (o["D"] + o["d"]) / 4
         return o["dfl_allow"] * lim.E_mod * o["b"] * o["t"] ** 3 / 12 / (lim.rim_k_ov * rm ** 3 * o["M_ov"])
+    if abs(lim.s0_brg - 1.0) > 1e-9:
+        r.warnings.append("P1 = 1000·C0/M_B верно при s0_brg = 1 — ресурс приближённый (Д-202)")
     return 1000.0 * brg["C0"] / r.M_B if r.M_B else 0.0
 
 
-def rim_pick(Dg, l, a, MB1, need_d, bears, lim):
+def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None):
     """CP-96: подшипник под обод .18 -> (ключ | None, обод). Кандидаты: d >= need_d,
     D <= Dг - 2·rim_t_min, натяг по Ляме проходит; берётся наибольший min(M_B, M_ov).
 
     MB1 — M_B пакета на 1 Н C0. Овализация: δ = rim_k_ov·P·r³/(E·I), I = l·t³/12,
     P = 1000·M/(s0·MB1) — сила ряда на 1 Н·м пакета, Н; δ <= rim_dfl_k·a_ω -> M_ov (OQ-48).
-    Натяг (кольцо подшипника жёсткое): σθ = E·(δ/D)·k/(k + ν), k = (Dг²+D²)/(Dг²−D²)."""
+    Натяг (кольцо подшипника жёсткое): σθ = E·(δ/D)·k/(k + ν), k = (Dг²+D²)/(Dг²−D²).
+
+    Д-209: проверки Д-200 — при целевом моменте M_tgt (M_req строки); без него — при M_ov обода.
+    Ёмкость самого кандидата в проверку не идёт (иначе статика требует C0 ≥ 2·C0). Запасной выбор
+    (никто не прошёл) — наибольший M_cap = min(C0_eff·MB1, M_ov), в записи brg_pass: false и brg_why.
+    Д-211: ролик — C, C0 по опоре min(Lwe, l)/Lwe (ISO 281: L_we^(7/9), ISO 76: линейно);
+    шарик — без понижения, опора — WIDTH в bearings.check; натяг — fit_k записи, иначе rim_fit_k."""
     best, best_ok, allow = None, None, lim.rim_dfl_k * a
     b_lim = max(lim.rim_brg_b_max_k * l, l + lim.rim_brg_b_over)
     prof = bearings.duty_profile(lim.duty)[0] if getattr(lim, "duty", "") else None
+    P1 = 1000.0 / (lim.s0_brg * MB1) if MB1 > 0 else 0.0          # Н на 1 Н·м, от кандидата не зависит
     for k, b in bears.items():
         if (k.startswith("_") or b["d"] < need_d - 1e-9
                 or b["D"] > Dg - 2 * lim.rim_t_min + 1e-9):
             continue
         if b["B"] > b_lim + 1e-9 and lim.rim_brg_b_mode == "strict":   # Д-203
             continue
-        b_eff = min(b["B"], l)                     # Д-203: опора кольца — по ширине обода
-        kc, kc0 = (b_eff / b["B"]) ** (7 / 9), b_eff / b["B"]
+        kind = b.get("type") or "ball"
+        if kind == "roller":                       # Д-211: опора ролика по Lwe
+            lwe = float(b.get("Lwe") or bearings.SEL["lwe_k"] * b["B"])
+            sup = min(lwe, l) / lwe
+            kc, kc0 = sup ** (7 / 9), sup
+        else:
+            lwe, kc, kc0 = None, 1.0, 1.0
         C, C0 = b["C"] * kc, b["C0"] * kc0
+        fk = float(b.get("fit_k") or lim.rim_fit_k)     # Д-211 (R-8a)
         t, rm = (Dg - b["D"]) / 2, (Dg + b["D"]) / 4
-        P1 = 1000.0 / (lim.s0_brg * MB1) if MB1 > 0 else 0.0      # Н на 1 Н·м
         M_ov = (allow * lim.E_mod * l * t ** 3 / 12 / (lim.rim_k_ov * rm ** 3 * P1)
                 if P1 else 0.0)
         kk = (Dg ** 2 + b["D"] ** 2) / (Dg ** 2 - b["D"] ** 2)
-        s_fit = lim.E_mod * lim.rim_fit_k * kk / (kk + lim.nu)
+        s_fit = lim.E_mod * fk * kk / (kk + lim.nu)
         if s_fit > lim.rim_sigma_fit + 1e-9:
             continue
         m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * l
-        M_t = min(C0 * MB1, M_ov)
+        M_cap = min(C0 * MB1, M_ov)
+        M_t = float(M_tgt) if M_tgt else M_ov                      # Д-209
         rec = {"D": round(Dg, 3), "d": b["D"], "b": l, "t": round(t, 3),
-               "fit": round(lim.rim_fit_k * b["D"], 4), "s_fit": round(s_fit, 1),
+               "fit": round(fk * b["D"], 4), "fit_k": fk, "s_fit": round(s_fit, 1),
                "dfl_allow": round(allow, 4), "M_ov": math.floor(10 * M_ov) / 10,
                "m_g": round(m, 1), "B_brg": b["B"], "b_over": round(b["B"] - l, 2),
-               "C_eff": round(C, 1), "C0_eff": round(C0, 1),
-               "MB1": round(MB1, 4), "M_B": round(C0 * MB1, 1)}
-        key = (M_t, C0, -b["D"], -b.get("price", 1e9))
-        if best is None or key > best[0]:
-            best = (key, k, rec)
-        # 4c (Д-200): фильтры bearings.check; прошедшие предпочитаются, остальные — с причиной
-        cand = {"type": b.get("type") or "ball", "d": b["d"], "D": b["D"], "B": b["B"],
+               "Lwe": round(lwe, 2) if lwe else None, "C_eff": round(C, 1), "C0_eff": round(C0, 1),
+               "MB1": round(MB1, 4), "M_B": round(C0 * MB1, 1), "M_t": round(M_t, 1)}
+        key = (M_cap, C0, -b["D"], -(b.get("price") or 1e9))
+        cand = {"type": kind, "d": b["d"], "D": b["D"], "B": b["B"],
                 "C": C, "C0": C0, "m": float(b.get("m") or 0.0), "price": b.get("price"),
-                "n_lim": b.get("n_lim"), "cl_min": b.get("cl_min"),
+                "n_lim": b.get("n_lim"), "cl_min": b.get("cl_min"), "cl_max": b.get("cl_max"),
                 "clearance": b.get("clearance"), "src": b.get("src") or ""}
-        why = bearings.check(cand, P1, M_t, lim, prof, l=l, fit=lim.rim_fit_k * b["D"]) if prof else []
+        why = bearings.check(cand, P1, M_t, lim, prof, l=l, fit=fk * b["D"]) if prof else []
         l10h = 0.0
         if prof and M_t > 0:
             l10h = float((bearings.life(cand, P1, M_t, prof, lim.duty) or {}).get("L10h") or 0.0)
         rk = bearings.rank_key(k, {"m": float(b.get("m") or 0.0), "price": b.get("price")},
                                0.0, m / 1000.0, l10h)
+        rec["brg_pass"] = not why
+        if why:
+            rec["brg_why"] = why
+        if best is None or key > best[0]:
+            best = (key, k, rec)
         if not why and (best_ok is None or rk < best_ok[0]):
-            best_ok = (rk, k, dict(rec))
-        elif why:
-            rec["brg_why"] = why[:3]
+            best_ok = (rk, k, rec)
     pick = best_ok or best
     return (pick[1], pick[2]) if pick else (None, {})
+
+
+def rim_pick_self_test():
+    """Д-209/Д-211: при M_tgt проходит роликовый NU212 (Dг 160.1, l 20, P1 5.581); тонкостенный
+    61819 — запасной выбор с LIFE/THIN; ролик понижается по Lwe, шарик — нет."""
+    lim = replace(PtkLimits(), duty="robot_std", rim_brg_b_mode="strict")
+    MB1 = 1000.0 / 5.581
+    nu = {"type": "roller", "d": 60.0, "D": 110.0, "B": 22.0, "C": 113.4, "C0": 107.1, "m": 0.8, "src": "cat"}
+    b6 = {"type": "ball", "d": 95.0, "D": 120.0, "B": 13.0, "C": 19.9, "C0": 18.8, "m": 0.271, "src": "mem"}
+    k, o = rim_pick(160.1, 20.0, 1.0, MB1, 0.0, {"NU": nu, "B6": b6}, lim, M_tgt=1100.0)
+    assert k == "NU" and o["brg_pass"] and "brg_why" not in o, (k, o)
+    k, o = rim_pick(160.1, 20.0, 1.0, MB1, 0.0, {"B6": b6}, lim, M_tgt=1100.0)
+    assert k == "B6" and o["brg_pass"] is False
+    assert {"LIFE", "THIN"} <= {w["code"] for w in o["brg_why"]}, o["brg_why"]
+    k, o = rim_pick(160.1, 8.0, 1.0, MB1, 0.0, {"NU": {**nu, "B": 10.0, "Lwe": 10.0}}, lim, M_tgt=1100.0)
+    assert abs(o["C0_eff"] - round(0.8 * 107.1, 1)) < 0.05, o           # опора 8 из Lwe 10
+    k, o = rim_pick(160.1, 11.0, 1.0, MB1, 0.0, {"B6": b6}, lim, M_tgt=1100.0)
+    assert abs(o["C0_eff"] - 18.8) < 0.05, o                            # шарик без понижения
+    lo, hi, _ = _l_bounds({"d": 8.0}, lim)
+    assert lo == 8.0 and hi <= 24.0 + 1e-9, (lo, hi)                    # l_ld_max·d = 24
+    return True
 
 
 def _ring_allow(lim):
@@ -1193,7 +1231,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             by = "обод"
         MB1 = ptk_force.torque(n, z, a, R, D, rol["l"], rol.get("type", "roller"),
                                {"C0": 1000.0, "B": rol["l"]}, lim, lim.rows)["M_B"] / 1000
-        bk, r.rim = rim_pick(2 * R - D, rol["l"], a, MB1, need_d, bears, lim)
+        bk, r.rim = rim_pick(2 * R - D, rol["l"], a, MB1, need_d, bears, lim,
+                             M_tgt=float(m_req) if m_req else None)      # Д-209
         brg = bears.get(bk) if bk else None
         if brg is None:
             r.errors.append(f"обод .18: нет подшипника с d >= {need_d:.1f} и D <= "
@@ -1208,6 +1247,9 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             if rol["l"] > brg["B"] + 1e-9:                # CP-96: обод шире подшипника
                 r.warnings.append(f"обод .18 шире подшипника {bk}: {rol['l']:g} > {brg['B']:g} мм — "
                                   f"консоль {((rol['l'] - brg['B']) / 2):.2f} мм на сторону (OQ-48)")
+            if r.rim.get("brg_pass") is False:            # Д-209: никто не прошёл — показан запасной
+                r.warnings.append(f"подшипник {bk} не прошёл Д-200 при M {r.rim['M_t']:g} Н·м: "
+                                  + "; ".join(w["txt"] for w in r.rim.get("brg_why") or []))
     if dR > 1e-9:                                       # CP-95: R_Σ поднят под требуемый момент
         by = "M_req"
     rho_k = ptk_profile.curv_radius_min(a, R, z)
@@ -1504,7 +1546,26 @@ def sep_scan(r, lim, bears, rol):
 
 
 # ─── Д-208: кэш оптимальной длины тела ─────────────────────────────────────────
-_L_CACHE = {"path": None, "data": None, "dirty": False, "hit": 0, "miss": 0}
+_L_CACHE = {"path": None, "data": None, "dirty": False, "hit": 0, "miss": 0, "verify": 0, "bad": []}
+L_CACHE_REV = 2          # Д-213: смена формул поиска l -> новый ключ (старые записи не читаются)
+PROGRESS = {"quiet": False, "t0": None}                 # Д-210
+
+
+def _hms(s):
+    s = int(max(0, s))
+    return f"{s // 3600:d}:{s % 3600 // 60:02d}:{s % 60:02d}"
+
+
+def _prog(msg, sub=False):
+    """Д-210: строка прогресса в stderr, flush; --quiet отключает. Без перерисовки — годится для логов."""
+    if PROGRESS["quiet"]:
+        return
+    import sys, time
+    now = time.time()
+    if PROGRESS["t0"] is None:
+        PROGRESS["t0"] = now
+    tail = "" if sub else f" | {_hms(now - PROGRESS['t0'])}"
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}{tail}", file=sys.stderr, flush=True)
 
 
 def _l_cache_path():
@@ -1517,10 +1578,42 @@ def _lim_digest(lim):
     return hashlib.sha1(json.dumps(raw, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
-def _l_key(lim, u, d, gen, mount, m_req, mat):
+def _digest(obj):
+    import dataclasses, hashlib, json
+    enc = lambda o: dataclasses.asdict(o) if dataclasses.is_dataclass(o) else str(o)
+    return hashlib.sha1(json.dumps(obj, sort_keys=True, default=enc).encode()).hexdigest()[:16]
+
+
+def _l_key(lim, u, r0, gen, mount, mounts, fast, m_req, mat, bears):
+    """Д-213 (R-4): ключ l_опт = ревизии + limits + тело (без l) + крепление (значения) + fast +
+    M_req + материал целиком + каталог подшипников (rim_pick зависит от него напрямую)."""
     import hashlib
-    s = f"{_lim_digest(lim)}|{u}|{d:g}|{gen}|{mount}|{m_req:g}|{(mat or {}).get('ref', '')}"
+    body = {k: r0.get(k) for k in GEOM_ROLLER if k != "l"}
+    brg = {k: v for k, v in bears.items() if not k.startswith("_")}
+    s = "|".join([str(L_CACHE_REV), str(GEOM_REV), _lim_digest(lim), str(u), _digest(body), gen,
+                  str(mount), _digest(mounts), _digest(fast), f"{m_req:g}", _digest(mat or {}),
+                  _digest(brg)])
     return hashlib.sha1(s.encode()).hexdigest()[:20]
+
+
+def _l_crit(r, l):
+    """Д-212: достигнут M_req -> min D²·B, D, l; иначе наибольший M, затем D²·B."""
+    D, B = float(r.d_out or 0.0), float(r.width or 0.0)
+    return (0, D * D * B, D, l) if r.ok else (1, -float(r.M or 0.0), D * D * B, l)
+
+
+def _l_bounds(r0, lim):
+    """Д-212 (R-6): диапазон поиска l -> (lo, l_max, что ограничило). B_max — маршрут .01 (Д-191)."""
+    d = float(r0["d"])
+    lo = max(d, lim.sep_l_scan_min)
+    hb0 = min(lim.band_h_list or (0.0,))
+    cand = [(float(lim.sep_l_scan_max), "sep_l_scan_max"),
+            (lim.l_ld_max * d, f"l_ld_max·d = {lim.l_ld_max:g}·{d:g}")]
+    bm = _b_max(lim)
+    if bm:
+        cand.append(((bm[0] - (lim.rows + 1) * lim.row_gap) / lim.rows - hb0, f"B_max {bm[0]:g} ({bm[1]})"))
+    hi, why = min(cand)
+    return lo, max(lo, hi), why
 
 
 def l_cache_load(rebuild=False):
@@ -1552,39 +1645,43 @@ def l_cache_save():
     _L_CACHE["dirty"] = False
 
 
-def _search_l(rid, r0, u, gen, bears, lim, mounts, fast, m_req, mat):
-    """Перебор l на настоящей геометрии: каждая l — свой solve (dR, подшипник, B).
-    Критерий: достижимый M_req — наименьшие (D, B, l), иначе наибольший M. Грубая сетка
-    с ранним выходом после двух ухудшений, затем уточнение вокруг лучшей."""
-    lo = max(float(r0["d"]), lim.sep_l_scan_min)
-    hi = float(lim.sep_l_scan_max)
-    coarse = 6.0 if hi - lo > 24 else 4.0
+def _search_l(rid, r0, u, gen, bears, lim, mounts, fast, m_req, mat, grp=(), tag=""):
+    """Д-208 + Д-212 (R-5/R-6): перебор l на настоящей геометрии, без раннего выхода.
+    Диапазон [lo, l_max] (_l_bounds). Сетка — точки излома M(l): каталожные l группы,
+    B − rim_brg_b_over и B/rim_brg_b_max_k подшипников каталога (на них strict Д-203 открывает
+    следующий подшипник), плюс равномерно через 2 мм; затем ±2 мм вокруг двух лучших.
+    -> (l, строка, info для кэша)."""
+    lo, hi, hi_why = _l_bounds(r0, lim)
+    q = lambda x: round(round(x * 2) / 2, 3)                   # сетка 0.5 мм
+    pts = {q(lo), q(hi)} | {q(float(p["l"])) for _, p in grp}
+    for k, b in bears.items():
+        if not k.startswith("_") and b.get("B"):
+            pts |= {q(b["B"] - lim.rim_brg_b_over), q(b["B"] / max(lim.rim_brg_b_max_k, 1e-9))}
+    x = lo
+    while x <= hi + 1e-9:
+        pts.add(q(x))
+        x += 2.0
+    seen = {}
 
     def probe(l):
-        r = solve(u, rid, dict(r0, l=float(l)), gen, bears, lim, mounts, fast, m_req, mat)
-        k = (0, r.d_out, r.width, l) if r.ok else (1, -(r.M or 0.0), 0.0, l)
-        return k, r, l
+        if l not in seen:
+            r = solve(u, rid, dict(r0, l=float(l)), gen, bears, lim, mounts, fast, m_req, mat)
+            seen[l] = (_l_crit(r, l), r, l)
+            _prog(f"  {tag} l {l:g}: D {r.d_out:g} B {r.width:g} M {float(r.M or 0):.1f}"
+                  f"{' ok' if r.ok else ''} [{len(seen)}]", sub=True)
+        return seen[l]
 
-    best, worse, l = None, 0, lo
-    while l <= hi + 1e-9:
-        c = probe(round(l, 3))
-        if best is None or c[0] < best[0]:
-            best, worse = c, 0
-        else:
-            worse += 1
-        if best is not None and worse >= 2 and l > best[2] + coarse:
-            break
-        l += coarse
-    lb = best[2]
-    refine = max(1.0, lim.sep_l_scan_step)
-    l = max(lo, lb - coarse)
-    while l <= min(hi, lb + coarse) + 1e-9:
-        if abs(l - lb) > 1e-9:
-            c = probe(round(l, 3))
-            if c[0] < best[0]:
-                best = c
-        l += refine
-    return best[2], best[1]
+    for p in sorted(p for p in pts if lo - 1e-9 <= p <= hi + 1e-9):
+        probe(p)
+    st = max(1.0, lim.sep_l_scan_step)
+    for c in sorted(seen.values(), key=lambda c: c[0])[:2]:
+        x = c[2] - 2.0
+        while x <= c[2] + 2.0 + 1e-9:
+            if lo - 1e-9 <= x <= hi + 1e-9:
+                probe(q(x))
+            x += st
+    best = min(seen.values(), key=lambda c: c[0])
+    return best[2], best[1], {"lo": lo, "hi": hi, "hi_why": hi_why, "probes": len(seen)}
 
 
 def _fit_len(u, cand, grp, gen, bears, lim, mounts, fast, m_req, mat=None):
@@ -1601,15 +1698,26 @@ def _fit_len(u, cand, grp, gen, bears, lim, mounts, fast, m_req, mat=None):
         return base
     if base.ok and base.M_by != "сепаратор":
         return base
-    key = _l_key(lim, u, float(r0["d"]), gen, base.mount, float(m_req or 0.0), mat)
+    key = _l_key(lim, u, r0, gen, base.mount, mounts, fast, float(m_req or 0.0), mat, bears)
     cache = l_cache_load()
-    if key in cache:
-        l = float(cache[key])
+    ent = cache.get(key)
+    run = lambda x: solve(u, rid, dict(r0, l=float(x)), gen, bears, lim, mounts, fast, m_req, mat)
+    if isinstance(ent, dict) and ent.get("rev") == L_CACHE_REV:
+        l = float(ent["l"])
         _L_CACHE["hit"] += 1
-        r = solve(u, rid, dict(r0, l=l), gen, bears, lim, mounts, fast, m_req, mat)
+        r = run(l)
+        if _L_CACHE["verify"] > 0:                    # Д-213: --l-cache-verify N — первые N попаданий
+            _L_CACHE["verify"] -= 1
+            lo, hi, _ = _l_bounds(r0, lim)
+            st = max(1.0, lim.sep_l_scan_step)
+            for x in (l - st, l + st):
+                if lo - 1e-9 <= x <= hi + 1e-9 and _l_crit(run(x), x) < _l_crit(r, l):
+                    _L_CACHE["bad"].append(f"u={u} {rid} {gen} M_req {float(m_req or 0):g}: l {l:g} "
+                                           f"из кэша хуже соседней {x:g} (ключ {key})")
     else:
-        l, r = _search_l(rid, r0, u, gen, bears, lim, mounts, fast, m_req, mat)
-        cache[key] = float(l)
+        l, r, info = _search_l(rid, r0, u, gen, bears, lim, mounts, fast, m_req, mat, grp=grp,
+                               tag=f"u={u} {rid}")
+        ent = cache[key] = {"l": float(l), "rev": L_CACHE_REV, **info}
         _L_CACHE["dirty"] = True
         _L_CACHE["miss"] += 1
         l_cache_save()                                  # Д-208: копим кэш даже при прерванном прогоне
@@ -1619,6 +1727,8 @@ def _fit_len(u, cand, grp, gen, bears, lim, mounts, fast, m_req, mat=None):
     if abs(float(r0["l"]) - l) > lim.sep_l_scan_step / 2 + 1e-9:
         r.warnings.append(f"длина тела {l:g} мм не каталожная (каталог {float(r0['l']):g}) — "
                           f"тело .04 по размеру, Д-208 (кэш l)")
+    if ent.get("hi") is not None and l >= float(ent["hi"]) - 0.25:
+        r.warnings.append(f"длина тела {l:g} мм упёрлась в предел поиска: {ent.get('hi_why')} (Д-212)")
     return r
 
 
@@ -1660,10 +1770,12 @@ def sweep(rollers, bears, lim, mounts, fast, mode="first_ok", mats=None):
     вариант); для u с вариантами — обратная постановка solve() по каждому варианту (u, M_req).
     CP-116 (Д-127): тела одного диаметра — одна группа, из каталога берётся лучшее (длина тела не
     печатается по вариантам); в строке — l_опт и наибольший M_sep того же диаметра."""
+    import time as _time
     out = []
     for u in lim.u_list:
         variants = lim.u_calc.get(u) or {}
         if variants:                                    # CP-99: обратная постановка по вариантам
+            jobs = []
             for m, prm in sorted(variants.items()):
                 rl, ms, gs = _scope(prm, rollers, mounts, lim, f"u_calc[{u}][{m:g}]")
                 vl = _variant_limits(lim, prm)
@@ -1673,13 +1785,23 @@ def sweep(rollers, bears, lim, mounts, fast, mode="first_ok", mats=None):
                         for gen in gs:
                             # CP-115: all — строка на крепление, иначе вторая плита теряется молча
                             for key, h in (ms.items() if mode == "all" else [(None, None)]):
-                                one = ms if key is None else {key: h}
-                                cand = [solve(u, rid, rol, gen, bears, vl, one, fast, m, mt)
-                                        for rid, rol in grp]
-                                out.append(_fit_len(u, cand, grp, gen, bears, vl, one, fast, m, mt)
-                                           if gen == "rim" else _pick(cand))
+                                jobs.append((m, vl, mt, grp, gen, ms if key is None else {key: h}))
+            _prog(f"calc u={u}: вариантов {len(variants)}, заданий {len(jobs)}")   # Д-210
+            t_u = _time.time()
+            for i, (m, vl, mt, grp, gen, one) in enumerate(jobs, 1):
+                _prog(f"calc u={u}/{m:g} тело {i}/{len(jobs)} {grp[0][0]} {gen} …")
+                cand = [solve(u, rid, rol, gen, bears, vl, one, fast, m, mt) for rid, rol in grp]
+                row = (_fit_len(u, cand, grp, gen, bears, vl, one, fast, m, mt)
+                       if gen == "rim" else _pick(cand))
+                out.append(row)
+                l_txt = (f"l {float(grp[0][1]['l']):g}→{row.sep_l_req:g}" if row.sep_l_req else "l кат.")
+                eta = (_time.time() - t_u) / i * (len(jobs) - i)
+                _prog(f"calc u={u}/{m:g} тело {i}/{len(jobs)} {row.roller} | {l_txt} | M {float(row.M or 0):.1f}"
+                      f"{' ok' if row.ok else ''} | кэш {_L_CACHE['hit']}/{_L_CACHE['hit'] + _L_CACHE['miss']}"
+                      f" | ~{_hms(eta)}")
             continue
         prm = lim.u_def.get(u, {})
+        _prog(f"calc u={u}: прямой расчёт")                                        # Д-210
         rl, ms, gs = _scope(prm, rollers, mounts, lim, f"u_calc[{u}].ALL")
         for ref in _mat_scope(prm, lim):                # CP-102: материалы слоя u
             mt = _mat(lim, ref, mats)
@@ -1723,10 +1845,14 @@ def _body(r):
     return f"{r['M_body_gen']:g} / {r['M_body_ring']:g} / {w} ({r['M_by_body']})"
 
 
-def _route_apply(rows):
-    """CP-141 (Д-161): сверка высоты .01 с ресурсом маршрута — после расчёта.
-    Сравнивается длина венца .01: B, у mono — B + z_h (Д-189). M, ID, M_req не меняются;
-    код «Р1» — в Статус (tech), жёсткий режим только при fixed: true (внешний ресурс)."""
+_ROUTE = {}
+
+
+def _route_res():
+    """Д-191: ресурс маршрута .01, реально ограничивающий высоту -> (op, res, cap, margin) | None.
+    Общий для _route_apply и _b_max (Д-212). Кэш на процесс."""
+    if "v" in _ROUTE:
+        return _ROUTE["v"]
     import yaml
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
@@ -1734,18 +1860,40 @@ def _route_apply(rows):
     prods = yaml.safe_load((root / "specs/products.yaml").read_text(encoding="utf-8"))
     rt = ((prods.get("PTK") or {}).get("parts") or {}).get("01", {}).get("route") or []
     cand = []
-    for o in rt:                                   # Д-191: ресурс, который реально ограничивает высоту
+    for o in rt:
         d0 = res.get(o.get("res")) or {}
         cv = ((d0.get("capability") or {}).get("part_max_h") or {}).get("value")
         if isinstance(cv, (int, float)):
             cand.append((float(cv), o))
-    op = min(cand)[1] if cand else None            # у .01 это ЭЭО SE-1, а не токарная (400)
+    op = min(cand, key=lambda c: c[0])[1] if cand else None
     if not op:
-        return rows
+        _ROUTE["v"] = None
+        return None
     d = res[op["res"]] or {}
     cap = ((d.get("capability") or {}).get("part_max_h") or {}).get("value")
+    _ROUTE["v"] = (op, d, cap, d.get("res_margin", 5.0))
+    return _ROUTE["v"]
+
+
+def _b_max(lim):
+    """Д-212 (R-6): наибольшая длина пакета B по маршруту .01 = cap − z_h(mono) − res_margin."""
+    rr = _route_res()
+    if not rr or not isinstance(rr[2], (int, float)):
+        return None
+    z_h = float(lim.ring_z_h) if getattr(lim, "ring_joint", "bolts") == "mono" else 0.0
+    mg = float(rr[3]) if rr[3] is not None else 0.0
+    return float(rr[2]) - z_h - mg, f"{rr[0]['res']} {rr[2]:g} − z_h {z_h:g} − запас {mg:g}"
+
+
+def _route_apply(rows):
+    """CP-141 (Д-161): сверка высоты .01 с ресурсом маршрута — после расчёта.
+    Сравнивается длина венца .01: B, у mono — B + z_h (Д-189). M, ID, M_req не меняются;
+    код «Р1» — в Статус (tech), жёсткий режим только при fixed: true (внешний ресурс)."""
+    rr = _route_res()                              # у .01 это ЭЭО SE-1, а не токарная (400)
+    if not rr:
+        return rows
+    op, d, cap, margin = rr                        # Д-161: res_margin по умолчанию 5.0
     fixed = bool(d.get("fixed"))
-    margin = d.get("res_margin", 5.0)          # Д-161: умолчание 5.0; null — требует подтверждения
     for r in rows:
         g = getattr(r, "geom", None) or {}
         z_h = float((g.get("ring_joint") or {}).get("z_h") or 0.0)
