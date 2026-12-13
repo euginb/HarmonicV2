@@ -1056,8 +1056,13 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None):
         l10h = 0.0
         if prof and M_t > 0:
             l10h = float((bearings.life(cand, P1, M_t, prof, lim.duty) or {}).get("L10h") or 0.0)
+        try:                                                  # R-1/Д-214: масса .18B, не A
+            from egm import ptk_rim18 as _r18
+            m_b = _r18.m_web(Dg, b["D"], l, t, lim)[0] or m
+        except Exception:
+            m_b = m
         rk = bearings.rank_key(k, {"m": float(b.get("m") or 0.0), "price": b.get("price")},
-                               0.0, m / 1000.0, l10h)
+                               0.0, m_b / 1000.0, l10h)      # эксцентрик — в _mass, не здесь
         rec["brg_pass"] = not why
         if why:
             rec["brg_why"] = why
