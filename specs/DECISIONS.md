@@ -1685,3 +1685,14 @@ lim)` считает V = V_A − 2π(r_ct² − r_ch²)·g по тем же фо
 - R-2: карта ID rev19.6 (`docs/Приёмка-ID-rev19.6.md`, 28 строк) — для ревизии заказчиком;
   перевыпуск ID — вместе с публикацией после пересчёта.
 
+## Д-215 — lim от PtkLimits до обода .18 (rev19.8)
+
+`lim` протянут до последнего места, где он терялся: колонка `m .18 A/B` в `calc` (`main.py`,
+`ptk_rim18.variant(dict(r), "web", lim=lim)`). Уже были с `lim`: `ptk_layout._one` (стр. 772),
+`ptk_design.design` (стр. 122), `egm/cad/ptk_rim.geom` (стр. 16). Где `lim` недоступен (`egm/cad/assy`,
+`_part_meta`: в `cfg` нет `PtkLimits`; self-test `cad/ptk_rim`) — `variant` берёт `_lim(None)`, то есть
+`specs/ptk_input.yaml`; это и есть штатный путь «при отсутствии — из спецификации». Проверка: `_lim(None)`
+равен `_lim(PtkLimits())` по всем ключам, и `variant` для трёх REF в обоих исполнениях даёт байт-в-байт
+те же словари с `lim` и без — числа не меняются (E, nu, rho, k_ov, s_fit, t_min, bow_max берутся из
+`limits` спецификации, а не из варианта `u_calc`).
+
