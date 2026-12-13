@@ -212,10 +212,15 @@ def write_report(rows, path=None):
         return 0
     path = _P(path) if path else _P(__file__).resolve().parents[1] / "reports" / "cad_report.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    head = "" if path.exists() and path.stat().st_size else \
-        "# Отчёт построения чертежей (code-first, НЕ ПРАВИТЬ РУКАМИ)\n\n"
-    with path.open("a", encoding="utf-8", newline="\n") as fh:
-        fh.write(head + "## Обод .18 — варианты A/B (CP-144 работа 4)\n\n"
-                 "| ID | Деталь | m, г | mass_k | M_ov, Н·м | dfl | bow / bow_max, мм |\n"
-                 "|---|---|---|---|---|---|---|\n" + "\n".join(out) + "\n")
+    import re                                   # R-3: блок между маркерами, без дозаписи
+    block = ("<!-- rim18 -->\n## Обод .18 — варианты A/B (CP-144 работа 4)\n\n"
+             "| ID | Деталь | m, г | mass_k | M_ov, Н·м | dfl | bow / bow_max, мм |\n"
+             "|---|---|---|---|---|---|---|\n" + "\n".join(out) + "\n<!-- /rim18 -->\n")
+    txt = (path.read_text(encoding="utf-8") if path.exists() and path.stat().st_size
+           else "# Отчёт построения чертежей (code-first, НЕ ПРАВИТЬ РУКАМИ)\n\n")
+    if "<!-- rim18 -->" in txt:
+        txt = re.sub(r"<!-- rim18 -->.*?<!-- /rim18 -->\n?", lambda _: block, txt, flags=re.S)
+    else:
+        txt = txt.rstrip("\n") + "\n\n" + block
+    path.write_text(txt, encoding="utf-8", newline="\n")
     return len(out)

@@ -1,0 +1,345 @@
+05e510c5076799b5be0d:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+07be971581e291e56f4a:
+  hi: 12.0
+  hi_why: l_ld_max·d = 3·4
+  l: 10.0
+  lo: 4.0
+  probes: 9
+  rev: 2
+0de19c221924359310c3: 33.0
+147198de477ba279ebf4:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 18.0
+  lo: 6.0
+  probes: 13
+  rev: 2
+1cc8d5b65d67b6d883a7:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 13.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+1d0f61292bc620c136d6:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 8.0
+  lo: 8.0
+  probes: 16
+  rev: 2
+234f1f10f87ca6b15361: 33.0
+2aba44b01fec06c10b58:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 16.0
+  lo: 8.0
+  probes: 17
+  rev: 2
+30bba9915ce1caa6345e:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 18.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+30d528c5cf42af355480:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 21.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+31ea8c8c466085ca02e7:
+  hi: 9.0
+  hi_why: l_ld_max·d = 3·3
+  l: 9.0
+  lo: 4.0
+  probes: 6
+  rev: 2
+33a2d82c6faf9d832cdc:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 9.0
+  lo: 7.0
+  probes: 15
+  rev: 2
+3d374da74a20e91440c2:
+  hi: 12.0
+  hi_why: l_ld_max·d = 3·4
+  l: 12.0
+  lo: 4.0
+  probes: 9
+  rev: 2
+4804246424410d2f06c2:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+4d57321a5fcaa3891656:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 18.0
+  lo: 6.0
+  probes: 13
+  rev: 2
+5c696a87a00efc72534c:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 21.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+5cf83b1e21a19533706e: 39.0
+5e9a40378eec5b95193f: 37.0
+61bed18d980972f39fdf:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 13.0
+  lo: 6.0
+  probes: 13
+  rev: 2
+63bca76264ab728d8d45:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 11.0
+  lo: 6.0
+  probes: 12
+  rev: 2
+6fdb344c0d47603bddaa:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 19.0
+  lo: 8.0
+  probes: 16
+  rev: 2
+713a517cf7642259fb44:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 17.0
+  lo: 8.0
+  probes: 17
+  rev: 2
+7154c81e28ef2e2f22f8:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 19.0
+  lo: 8.0
+  probes: 16
+  rev: 2
+72ebaa0478d3394c1f2a:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 12.0
+  lo: 6.0
+  probes: 13
+  rev: 2
+7f7ca420713baafee3d6:
+  hi: 9.0
+  hi_why: l_ld_max·d = 3·3
+  l: 9.0
+  lo: 4.0
+  probes: 6
+  rev: 2
+80f50fa12772b1862cac:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+87272211b324944c9bde: 29.0
+91e2c0e6dd79f0cb47f8:
+  hi: 9.0
+  hi_why: l_ld_max·d = 3·3
+  l: 8.0
+  lo: 4.0
+  probes: 6
+  rev: 2
+92c1e5001149603e87b7:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 18.0
+  lo: 6.0
+  probes: 13
+  rev: 2
+9395897306e78607066a:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 20.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+952c4473a1596c12e3f2: 30.0
+9627d434caf1ad16dbbc:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+9632db205f223bc14121:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 12.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+9c05987712813c3cbcfe:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 15.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+a0b034aa8961e5be2782:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 24.0
+  lo: 8.0
+  probes: 16
+  rev: 2
+a40fe7c6db42be49575d:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+a56524088e8cd64203c4:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 21.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+a9ee853d0160edcb5e52:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 24.0
+  lo: 8.0
+  probes: 16
+  rev: 2
+b2b6e39450a50aecb4ea:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 8.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+b83c6dd2214eea4eaf39: 20.0
+bc91d95add33f5265b2a:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 24.0
+  lo: 8.0
+  probes: 16
+  rev: 2
+c145281edbbaa16e7318:
+  hi: 9.0
+  hi_why: l_ld_max·d = 3·3
+  l: 9.0
+  lo: 4.0
+  probes: 6
+  rev: 2
+c728832013b7d8df9486:
+  hi: 12.0
+  hi_why: l_ld_max·d = 3·4
+  l: 7.0
+  lo: 4.0
+  probes: 9
+  rev: 2
+c82d7acb6437eb783235:
+  hi: 12.0
+  hi_why: l_ld_max·d = 3·4
+  l: 6.0
+  lo: 4.0
+  probes: 9
+  rev: 2
+cbdaaa3428bae68254bb: 27.0
+cedd28aa2c847d1f1196:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+d523d0dae10247ab8a7b:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 18.0
+  lo: 6.0
+  probes: 13
+  rev: 2
+d91bc854c3c7bd5bb56d:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 13.0
+  lo: 8.0
+  probes: 17
+  rev: 2
+d9a2edd081420eddd5a4: 23.0
+db57ca029794d98191b0:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+ddf4b7089e65c8faf461:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 8.0
+  lo: 8.0
+  probes: 16
+  rev: 2
+ebef9f4e9399d8bf7ac3:
+  hi: 15.0
+  hi_why: l_ld_max·d = 3·5
+  l: 15.0
+  lo: 5.0
+  probes: 10
+  rev: 2
+ecd53564a727605d9714:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 21.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+f1c777e8a47a685f8c07:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 20.0
+  lo: 7.0
+  probes: 14
+  rev: 2
+f46056474b3e6f9b3715:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 10.0
+  lo: 7.0
+  probes: 15
+  rev: 2
+f94c58bb65b26d6efa6b:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 18.0
+  lo: 6.0
+  probes: 13
+  rev: 2
+ffcbd943752c236e2a2c:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 17.0
+  lo: 6.0
+  probes: 13
+  rev: 2

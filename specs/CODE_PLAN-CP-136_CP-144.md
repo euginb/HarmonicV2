@@ -275,4 +275,10 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 
 Инструменты: `tools/mkctx_cp144m.py` — сборка контекста с `duty.py`, `duty.yaml`,
 `ptk_rim18.py`, `ptk_doc.py` и сверочной таблицей.
+- [x] R-0 Д-209 (M_tgt в rim_pick, brg_pass/brg_why с кодами, предупреждение строки)
+- [x] R-8a Д-211 (Lwe/шарик без понижения, ISO-зазоры в validate, fit_k, позиции C3/C4)
+- [x] R-5/R-6 Д-212 (l ≤ l_ld_max·d и B_max маршрута, сетка изломов, min D²·B)
+- [x] R-4 Д-213 (ключ кэша rev2, --l-cache-verify), Д-210 (прогресс в консоли)
+- [ ] замер полного --self-test и скоуп u=10/300 после патча
+- [ ] R-1 (масса .18B/эксцентрик), R-2 (ID), R-3 (SPEC-11, cad_report), полный билд кэша
 

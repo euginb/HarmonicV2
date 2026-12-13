@@ -365,6 +365,10 @@ limits:
   rim_brg_b_max_k: 1.0
   rim_brg_b_over: 2.0
   rim_brg_b_mode: strict
+  # Д-212 (R-6): поиск длины тела (Д-208) — l ≤ min(sep_l_scan_max, l_ld_max·d,
+  # (B_max − (rows+1)·row_gap)/rows − hb_min); B_max — маршрут .01 (resources.yaml, Д-191).
+  # Каталожные строки не ограничивает. В ID не входит.
+  l_ld_max: 3.0
 
   # CP-130 (Д-140): овализация венца .01 — предел M_ov шага 1 (OQ-51: k_w — оценка до МКЭ).
   # ring_ov_mode: free — венцы раздельно (шайбы .05, крепёж трением); pack — венцы связаны
