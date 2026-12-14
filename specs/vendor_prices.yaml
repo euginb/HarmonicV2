@@ -476,6 +476,55 @@ bearings:
     supplier: ZWZ
     price: 3000
     note: 'NSK NU213EM (podshipnikinform): C 108 / C0 119, m 1.18; EM — не EC: C ниже, чем у NU213ECP (122). n_lim не найден'
+  NU209ECM:
+    type: roller
+    src: mem
+    est:
+    - C
+    - C0
+    - m
+    - n_lim
+    series: NU2
+    design: ECM
+    seal: open
+    clearance: CN
+    tol: P0
+    d: 45.0
+    D: 85.0
+    B: 19.0
+    C: 76.5
+    C0: 69.5
+    m: 0.47
+    n_ref: 8000
+    n_lim: 9000
+    supplier: SKF
+    price: 1500
+    price_date: '2026-12-13'
+    note: переходная ширина 19 мм (OQ-77); d/D/B и цена — заказчик 2026-12-13; C/C0/m/n_lim — по памяти, сверить productid-NU 209 ECM
+  '2-46114Л':
+    type: roller
+    src: mem
+    est:
+    - C
+    - C0
+    - m
+    - n_lim
+    series: '46'
+    design: Л
+    seal: open
+    clearance: CN
+    tol: P0
+    d: 70.0
+    D: 110.0
+    B: 20.0
+    C: 78.0
+    C0: 62.0
+    m: 0.75
+    n_lim: 5600
+    supplier: 3ГПЗ
+    price: 1600
+    price_date: '2026-12-13'
+    note: переходная ширина 20 мм (OQ-77); d/D/B и цена — заказчик 2026-12-13; C/C0/m/n_lim — по памяти, сверить ГОСТ 8328
   NU212ECP:
     type: roller
     src: cat
