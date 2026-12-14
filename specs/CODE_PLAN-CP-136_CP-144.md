@@ -284,4 +284,14 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] R-1 масса .18B в `rank_key` через `ptk_rim18.m_web` (Д-214); эксцентрик — в `_mass` (OQ)
 - [x] R-3 SPEC-11 `18A/18B` + блок `<!-- rim18 -->` в `cad_report.md` (перепись между маркерами)
 - [ ] R-2 карта ID `docs/Приёмка-ID-rev19.6.md` — ревизия заказчиком, перевыпуск после пересчёта
+### rev19.8 — протяжка lim (Д-215)
+
+- [x] `main.py` (`m .18 A/B`) передаёт `lim`; `ptk_layout`, `ptk_design`, `cad/ptk_rim` уже передают.
+- [x] `cad/assy._part_meta` и self-test `cad/ptk_rim` — без `PtkLimits` в `cfg`, штатный fallback
+      `_lim(None)` → `specs/ptk_input.yaml`; равенство `_lim(None) == _lim(PtkLimits())` проверено.
+- [x] `variant` для REF `solid`/`web` с `lim` и без — одинаковые словари (числа не меняются).
+- [x] R-2 карта ID rev19.7: `docs/Приёмка-ID-rev19.7.md` (56 строк, база rev19.6 `224cd99`), Д-216
+- [ ] перевыпуск проработок `design --publish` — после приёмки таблицы
+- [x] Д-217: дедуп строк сети по ID в `sweep` (56 → 52), пары — в `docs/Приёмка-ID-rev19.7.md`
+- [ ] перевыпуск проработок `design --publish` — после пересчёта и приёмки таблицы
 

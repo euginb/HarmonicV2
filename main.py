@@ -143,7 +143,7 @@ def run_ptk(prices):
             b_m = 0.0
             try:
                 from egm import ptk_rim18
-                b_m = ptk_rim18.variant(dict(r), "web").get("m_g") or 0.0
+                b_m = ptk_rim18.variant(dict(r), "web", lim=lim).get("m_g") or 0.0
             except (ValueError, KeyError, TypeError, ZeroDivisionError):
                 b_m = 0.0
             m18 = f"{a_m:g} / {b_m:g}" if b_m else f"{a_m:g} / —"

@@ -1827,7 +1827,24 @@ def sweep(rollers, bears, lim, mounts, fast, mode="first_ok", mats=None):
         if not r.excluded and r.sep and not r.sep_l_req:
             r.sep_l_req, r.sep_M_cap = sep_scan(r, lim, bears, rollers.get(r.roller) or {})
     _route_apply(out)
-    return out
+    keep, seen = [], {}          # Д-217: один ID — одна строка (варианты M_req одной геометрии)
+    for r in out:
+        k = (getattr(r, "u", None), getattr(r, "id", None), getattr(r, "mount", None),
+             getattr(r, "gen", None))
+        p0 = seen.get(k) if k[1] else None
+        if p0 is None:
+            if k[1]:
+                seen[k] = r
+            keep.append(r)
+            continue
+        a, b = float(getattr(p0, "M_req", 0) or 0), float(getattr(r, "M_req", 0) or 0)
+        if b > a:
+            p0.M_req = r.M_req
+        note = f"варианты M_req {a:g}/{b:g} дали одну геометрию — строка объединена (Д-217)"
+        for w in [note] + list(getattr(r, "warnings", []) or []):
+            if w not in p0.warnings:
+                p0.warnings.append(w)
+    return keep
 
 def two_stage(u, lim):
     """Д-11: u = u1·u2, обе ступени в u_min..u_max, ступени по возможности равны."""
