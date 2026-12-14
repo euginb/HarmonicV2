@@ -800,6 +800,10 @@ rollers:
     type: roller
     d: 8.0
     l: 16.0
+  R_D8x20:
+    type: roller
+    d: 8.0
+    l: 20.0
   R_D8x8:
     type: roller
     d: 8.0
@@ -808,6 +812,10 @@ rollers:
     type: roller
     d: 7.0
     l: 8.0
+  R_D7x17:
+    type: roller
+    d: 7.0
+    l: 17.0
   R_D7x20:
     type: roller
     d: 7.0
@@ -820,6 +828,14 @@ rollers:
     type: roller
     d: 6.0
     l: 8.0
+  R_D6x12:
+    type: roller
+    d: 6.0
+    l: 12.0
+  R_D6x18:
+    type: roller
+    d: 6.0
+    l: 18.0
   R_D5x16:
     type: roller
     d: 5.0
@@ -832,6 +848,10 @@ rollers:
     type: roller
     d: 5.0
     l: 5.0
+  R_D4x8:
+    type: roller
+    d: 4.0
+    l: 8.0
   R_D4x12:
     type: roller
     d: 4.0
