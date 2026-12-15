@@ -172,24 +172,33 @@ def parts(cid, ecc):
 
 
 def spacers(d_root, d_out, d_bc, d_clear, l, pitch, rows, lim):
-    """Шайбы .05 (Д-53): венец ряда k занимает zc ± l/2 (egm/cad/assy.plan), шайбы — остальное.
+    """Шайбы .05 (Д-53): места — точно по кромкам окон сепаратора (Д-223).
 
-    У торца h = row_gap + (шаг − l)/2, между рядами h = row_gap + шаг − l; dвн = DВ + 2·spacer_gap,
-    поэтому тела и сепаратор шайб не касаются; осевую фиксацию тел даёт окно сепаратора."""
+    Окно шире тела на sep_gap (h = l + g), поэтому шайба занимает ровно промежуток между окнами:
+    торец h = row_gap + (pitch − l − g)/2, между рядами h = row_gap + pitch − l − g.
+    dвн = DВ + 2·spacer_gap — тела и сепаратор шайб не касаются; осевую фиксацию тел даёт окно."""
     r_in = d_root / 2 + lim.spacer_gap
-    h_end = round(lim.row_gap + (pitch - l) / 2, 3)
-    h_mid = round(lim.row_gap + pitch - l, 3)
-    pos, var, z = [], {}, 0.0
-    for j in range(rows + 1):
-        h = h_end if j in (0, rows) else h_mid
+    g = float(getattr(lim, "sep_gap", 0.0) or 0.0)
+    hw = l + g
+    starts = [lim.row_gap + k * (pitch + lim.row_gap) + (pitch - hw) / 2 for k in range(rows)]
+    length = rows * pitch + (rows + 1) * lim.row_gap
+    edges = [0.0] + [x for s0 in starts for x in (s0, s0 + hw)] + [length]
+    h_end = round(lim.row_gap + (pitch - l - g) / 2, 3)
+    h_mid = round(lim.row_gap + pitch - l - g, 3)
+    pos, var = [], {}
+    for k in range(rows + 1):
+        z0, z1 = edges[2 * k], edges[2 * k + 1]
+        h = round(z1 - z0, 3)
+        if h <= 1e-9:
+            continue
         v = var.setdefault(h, chr(ord("A") + len(var)))
-        pos.append({"pos": j, "z": round(z, 3), "h": h, "variant": v})
-        z += h + l
+        pos.append({"pos": k, "z": round(z0, 3), "h": h, "variant": v})
     web = round(d_bc / 2 - d_clear / 2 - r_in, 2)
     warns = [] if web > 0 else [f"шайба .05: dвн {2 * r_in:.2f} заходит на отверстия Dотв "
                                 f"{d_bc:g} — уменьшить spacer_gap (Д-53)"]
     return {"r_in": round(r_in, 3), "d_out": d_out, "h_end": h_end, "h_mid": h_mid,
             "web": web, "pos": pos, "warnings": warns}
+
 
 
 def spacer_parts(cid, sp, rows):
@@ -274,8 +283,8 @@ def self_test():
     assert [q["id"] for q in p] == ["PTK-T.02", "PTK-T.03A", "PTK-T.03B", "PTK-T.03C",
                                     "PTK-T.03D"], p
     sp = spacers(69.8, 88.0, 80.0, 4.5, 4.2, 7.0, 4, lim)           # Д-53
-    assert (sp["h_end"], sp["h_mid"]) == (2.4, 3.8) and not sp["warnings"], sp
-    assert abs(sum(x["h"] for x in sp["pos"]) + 4 * 4.2 - 33.0) < 1e-6, ("шайбы + венцы = B", sp)
+    assert (sp["h_end"], sp["h_mid"]) == (2.375, 3.75) and not sp["warnings"], sp   # Д-223: минус sep_gap
+    assert abs(sum(x["h"] for x in sp["pos"]) + 4 * 4.25 - 33.0) < 1e-6, ("шайбы + окна = B", sp)   # Д-223: окно l+sep_gap
     q = spacer_parts("PTK-T", sp, 4)
     assert [(x["id"], x["pos"]) for x in q] == [("PTK-T.05A", [0, 4]), ("PTK-T.05B", [1, 2, 3])], q
     assert q[0]["rows"] == [1, 4] and q[1]["rows"] == [1, 2, 3, 4], q
