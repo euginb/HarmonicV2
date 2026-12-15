@@ -476,6 +476,73 @@ bearings:
     supplier: ZWZ
     price: 3000
     note: 'NSK NU213EM (podshipnikinform): C 108 / C0 119, m 1.18; EM — не EC: C ниже, чем у NU213ECP (122). n_lim не найден'
+  NU209ECM:
+    type: roller
+    src: cat
+    est:
+    - m
+    series: NU2
+    design: ECM
+    seal: open
+    clearance: CN
+    tol: P0
+    d: 45.0
+    D: 85.0
+    B: 19.0
+    C: 69.5
+    C0: 64.0
+    Cu: 8.15
+    da: 52.0
+    m: 0.53
+    n_ref: 9000
+    n_lim: 9500
+    supplier: SKF
+    price: 1500
+    price_date: '2026-12-13'
+    note: SKF Explorer, каталог (нем.) 2026-12-14 — C 69,5 / C0 64 / Pu 8,15 кН, n_ref 9000, n_lim 9500, da 52, D1 ≈72,47, F 54,5, s ≤1,2, kr 0,15, e 0,2, Y 0,6; m — оценка OQ-73 (0.530 кг)
+  '2-46114Л':
+    type: ball
+    src: cat
+    est:
+    - C
+    - C0
+    - m
+    series: '46'
+    design: Л
+    seal: open
+    clearance: CN
+    d: 70.0
+    D: 110.0
+    B: 20.0
+    C: 33.7
+    C0: 31.4
+    m: 0.55
+    supplier: 3ГПЗ (ЕПК Саратов)
+    price: 1600
+    price_date: '2026-12-13'
+    note: радиально-упорный шариковый, угол контакта 26° (серия 46000), сепаратор Л, класс точности 2 по ГОСТ 520 (в tol не маппится), аналог ISO 7014 AC; C/C0/m — данные заказчика 2026-12-14, приблизительные (est); НЕ ролик — ширину 20 мм роликом не закрывает (Д-220)
+  '30209J2/Q':
+    type: roller
+    src: cat
+    est:
+    - m
+    series: '302'
+    design: J2/Q
+    seal: open
+    clearance: CN
+    d: 45.0
+    D: 85.0
+    B: 20.75
+    C: 81.6
+    C0: 76.5
+    Cu: 8.65
+    m: 0.475
+    n_ref: 6300
+    n_lim: 8000
+    supplier: SKF
+    price: 1100
+    price_date: '2026-12-14'
+    note: конический роликовый однорядный SKF Explorer; T 20,75 — общая ширина (в поле B), кольцо внутр. B 19, наружн. C 16; e 0,4, Y 1,5, Y0 0,8; Pu 8,65 кН; осевая нагрузка односторонняя — в модели не учитывается
   NU212ECP:
     type: roller
     src: cat
