@@ -1354,8 +1354,10 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         if r.rim:                                        # CP-96: обод .18 — по одному на ряд
             r.parts.append({"id": f"{r.id}.18", "name": "обод генератора", "variant": "",
                             "rows": list(range(1, lim.rows + 1))})
-        if not mono:                                    # CP-136b: у монолита шайб .05 нет (Д-151)
-            r.spacer = ptk_parts.spacers(d_root, r.d_out, r.d_bc, r.geom["fastener"]["d_clear"],
+        if True:                                        # Д-223: шайбы .05 и при монолите (зазоры)
+            d_out_sp = r.d_out if not mono else round(float(r.d_root) - 2 * lim.spacer_gap, 3)
+            d_clr = (r.geom.get("fastener") or {}).get("d_clear", 0.0)   # mono: крепежа нет
+            r.spacer = ptk_parts.spacers(d_root, d_out_sp, r.d_bc, d_clr,
                                          rol["l"], pitch, lim.rows, lim)
             r.warnings += r.spacer.pop("warnings")
             r.parts += ptk_parts.spacer_parts(r.id, r.spacer, lim.rows)
