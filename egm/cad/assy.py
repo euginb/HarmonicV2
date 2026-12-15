@@ -120,7 +120,7 @@ def plan(cfg):
     rol, brg = g["roller"], g.get("bearing")
     a, R, n, cid = cfg["a_w"], cfg["R_sum"], int(cfg["n"]), cfg["id"]
     gap = g["limits"]["row_gap"]
-    pitch = max(rol["l"], brg["B"]) if brg else rol["l"]
+    pitch = (max(rol["l"], brg["B"]) if brg else rol["l"]) + float(cfg.get("hb") or 0.0)   # CP-95b/Д-222: шаг ряда = max(l, B) + пояс; иначе пакет не в окнах
     by = {(_nn(p["id"]), r): p for p in cfg["parts"] for r in p["rows"]}
     ball = rol.get("type") == "ball"
     mono = bool(g.get("ring_joint"))          # CP-136d: монолит — один экземпляр .01 у корня
