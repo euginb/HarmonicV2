@@ -215,9 +215,7 @@ def run(inp, configs, lim, extra=None, keys=None, nomen=None, mats=None):
         name = str(d.get("name", ""))
         if not NAME_RE.match(name):
             raise ValueError(f"designs: имя «{name}» — только латиница, цифры и «_», без «-» (Д-48)")
-        if name in names:
-            raise ValueError(f"designs: имя «{name}» уже занято выше — имена проработок уникальны "
-                             f"(Д-48); заняты: {', '.join(sorted(names))}")
+
         sp = d.get("shaft") or {}
         if "id" in sp and nomen is None:
             nomen = shafts.load()
@@ -225,8 +223,13 @@ def run(inp, configs, lim, extra=None, keys=None, nomen=None, mats=None):
         for _, sh in cands:
             if sh.get("link", "key") not in LINKS:
                 raise ValueError(f"designs.{name}.shaft.link: {sh.get('link')} — допустимы {LINKS}")
-        names.add(name)
         cfg, why = select(configs, d)
+        base = str((cfg or {}).get("id") or d.get("id") or "").split(".")[0]
+        if (base, name) in names:                          # Д-225: уникальна пара (ID, имя)
+            raise ValueError(f"designs: имя «{name}» уже занято для ID {base} — уникальна пара "
+                             f"(ID исполнения, имя) (Д-48, Д-225); для {base} заняты: "
+                             + ", ".join(sorted(n for b, n in names if b == base)))
+        names.add((base, name))
         if not cfg:
             out.append({"id": d["id"], "name": name, "ok": False, "errors": [why],
                         "warnings": sw, "input": d})
