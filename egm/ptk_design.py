@@ -46,7 +46,11 @@ def select(configs, d):
         return c[0], ""
     if not c:
         f = "".join(f", {k} = {d[k]}" for k in ("bearing", "gen") if d.get(k) is not None)
-        return None, f"нет реализуемого исполнения {d['id']}{f} в ptk_configs.yaml (SPEC-10)"
+        same = sorted({r["id"] for r in configs if str(r.get("id", "")).startswith(d["id"])})
+        have = "нет ни одной строки под этот префикс" if not same else "сейчас под префиксом: " + ", ".join(same)
+        return None, (f"проработка «{d.get('name', '?')}»: исполнение не найдено — под «{d['id']}»"
+                      f"{f} в specs/ptk_configs.yaml (SPEC-10) {have}. Внести актуальный ID "
+                      f"исполнения в specs/ptk_design_input.yaml (поле id, Д-51, Д-227)")
     return None, f"id {d['id']} неоднозначен: {[r['id'] for r in c]} — уточнить bearing / gen"
 
 
@@ -604,7 +608,20 @@ def _md_summary(res):
     """Транспонированная таблица «Сводка»: параметры как строки, проработки как колонки.
     Колонка «Описание» содержит расшифровку каждого параметра.
     """
-    names = [r["name"] for r in res]     # rev18.9: ошибка входа — тоже колонка (K21F терялся)
+    names = [r["name"] for r in res]
+    _dup = {n for n in names if names.count(n) > 1}      # Д-225: имя уникально в паре с ID
+
+    def col(r):
+        """Метка колонки: имя; при совпадении имён у разных ID — имя + хвост ID базы."""
+        nm = r["name"]
+        if nm not in _dup:
+            return nm
+        base = str(r.get("base") or r.get("id") or "")
+        if base.endswith("-" + nm):
+            base = base[: -len(nm) - 1]
+        return f"{nm} ({base.rsplit('-', 1)[-1]})" if base else nm
+
+    names = [col(r) for r in res]     # rev18.9: ошибка входа — тоже колонка (K21F терялся)
     if not names:
         return "нет проработок"
 
@@ -635,10 +652,10 @@ def _md_summary(res):
     for r in res:
         s = r.get("shaft")
         if not s:                          # запись «вход не разрешён»: только ID, итог и причина
-            params.setdefault("ID", {})[r["name"]] = r["id"]
-            params.setdefault("Итог", {})[r["name"]] = _ok(r)
+            params.setdefault("ID", {})[col(r)] = r["id"]
+            params.setdefault("Итог", {})[col(r)] = _ok(r)
             if r.get("errors"):
-                params.setdefault("Ошибка", {})[r["name"]] = r["errors"][0]
+                params.setdefault("Ошибка", {})[col(r)] = r["errors"][0]
             continue
         k = r["link"]
         b = r["ecc"]["bal"]
@@ -653,20 +670,20 @@ def _md_summary(res):
 
         bal = f"{b['n']}×Ø{b['d']:g} r {b['r']:g}" if b["n"] else "нет"
 
-        params.setdefault("ID", {})[r["name"]] = r["id"]
-        params.setdefault("Вал d", {})[r["name"]] = f"Ø{s['d']:g} мм" if s["d"] else "—"
-        params.setdefault("Соединение .03–вал", {})[r["name"]] = lk
-        params.setdefault("M выходной", {})[r["name"]] = f"{s['M']:g} Н·м"
-        params.setdefault("T вх / T э", {})[r["name"]] = f"{s['T_in']:g} / {s['T_e']:g} Н·м"
-        params.setdefault("τ кручения", {})[r["name"]] = f"{s['tau']:g} / {s['tau_allow']:g} МПа"
-        params.setdefault("σсм шпонки", {})[r["name"]] = (
+        params.setdefault("ID", {})[col(r)] = r["id"]
+        params.setdefault("Вал d", {})[col(r)] = f"Ø{s['d']:g} мм" if s["d"] else "—"
+        params.setdefault("Соединение .03–вал", {})[col(r)] = lk
+        params.setdefault("M выходной", {})[col(r)] = f"{s['M']:g} Н·м"
+        params.setdefault("T вх / T э", {})[col(r)] = f"{s['T_in']:g} / {s['T_e']:g} Н·м"
+        params.setdefault("τ кручения", {})[col(r)] = f"{s['tau']:g} / {s['tau_allow']:g} МПа"
+        params.setdefault("σсм шпонки", {})[col(r)] = (
             f"{k['sigma']:g} / {k['sigma_allow']:g} МПа" if k.get("sigma") is not None else "—"
         )
-        params.setdefault("Балансировка", {})[r["name"]] = bal
-        params.setdefault("Остат. дисб.", {})[r["name"]] = f"{b['res']:g} г·мм"
-        params.setdefault("m пакета", {})[r["name"]] = f"{r['mass']['sum_g']:g} г"
-        params.setdefault("J вх", {})[r["name"]] = f"{r['mass']['J_in']:.2e} кг·м²"
-        params.setdefault("Итог", {})[r["name"]] = _ok(r)
+        params.setdefault("Балансировка", {})[col(r)] = bal
+        params.setdefault("Остат. дисб.", {})[col(r)] = f"{b['res']:g} г·мм"
+        params.setdefault("m пакета", {})[col(r)] = f"{r['mass']['sum_g']:g} г"
+        params.setdefault("J вх", {})[col(r)] = f"{r['mass']['J_in']:.2e} кг·м²"
+        params.setdefault("Итог", {})[col(r)] = _ok(r)
 
     out = [H, R]
     for param, vals in params.items():

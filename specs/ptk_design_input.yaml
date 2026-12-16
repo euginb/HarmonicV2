@@ -120,7 +120,7 @@ designs:
     output: {link: flange, d: 0.0, tau_allow: 25.0, sigma_crush: 130.0}
     layout: L1
     parts: {"07": flange}   # исполнение .07C/.07D (Д-197)
-  - id: PTK-040-R6X12-MT8-BA0491
+  - id: PTK-040-R6X12-MT8
     bearing: "61819"
     name: K20
     eta: 0.8        # КПД в T_вх = M/(u·eta); меньше — больше T_вх (OQ-08, OQ-15)
