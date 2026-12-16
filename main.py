@@ -59,6 +59,26 @@ def fill_self_test():
     return True
 
 
+def _publish_xlsx():
+    """Д-231: Excel-выгрузка SPEC-10 при --publish — анализ с закреплением областей."""
+    import subprocess
+    yml, out = DEST["specs"] / "ptk_configs.yaml", DEST["specs"] / "SPEC-10_PTK_CALC.xlsx"
+    if not yml.exists():
+        return
+    r = subprocess.run([sys.executable, str(Path(__file__).parent / "tools" / "ptk_xlsx.py"),
+                        "--yaml", str(yml), "--out", str(out)], capture_output=True, text=True)
+    if r.returncode == 0:
+        print(f"publish: specs/{out.name}")
+        return
+    err = (r.stderr or r.stdout or "").strip()
+    if "openpyxl" in err:                              # Д-232: подсказка вместо трейсбека
+        print("publish: xlsx пропущен — нет модуля openpyxl (SPEC-10.md и расчёт не затронуты).\n"
+              "        Установить: python -m pip install openpyxl\n"
+              "        PyCharm: Settings → Project: … → Python Interpreter → «+» → openpyxl → Install")
+    else:
+        print(f"publish: xlsx не собран — {err.splitlines()[-1][:200] if err else 'код ' + str(r.returncode)}")
+
+
 def publish(ok):
     for kind, dst in DEST.items():
         if kind == "specs" and not ok:
@@ -72,6 +92,8 @@ def publish(ok):
             if f.is_file():
                 shutil.copy2(f, dst / f.name)
                 print(f"publish: {kind}/{f.name}")
+    if ok:
+        _publish_xlsx()
 
 
 def _table_check(text, name="SPEC-10"):
