@@ -26,7 +26,7 @@ except ModuleNotFoundError as e:                       # Д-232: без openpyxl
         "  Проверить:   python -c \"import openpyxl; print(openpyxl.__version__)\"\n")
     raise SystemExit(2)
 
-KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k", "m_total",
+KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k", "L_ratio", "m_total",
        "ok", "mount", "gen"]
 SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
        "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_mat_ref", "sep_why"]
@@ -34,7 +34,7 @@ SKIP = {"hb", "sep_mat"}
 LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипник", "d_out": "D, мм",
        "width": "B пакета, мм", "M": "M, Н·м", "M_req": "M_req, Н·м", "ok": "ok",
        "mount": "Крепление", "gen": "Генератор",
-       "L10h_k": "L10h, тыс. ч", "m_total": "Масса, кг (расч.)",
+       "L10h_k": "L10h, тыс. ч", "L_ratio": "L/L_req", "m_total": "Масса, кг (расч.)",
        "sep_t": "Стенка .02, мм", "sep_web": "Перемычка, мм", "M_sep": "M_sep, Н·м",
        "sep_M_cap": "M_sep ≤ M_req, Н·м", "sep_l_req": "l при M_req, мм", "hb": "hb, мм",
        "M_body_win": "Потолок окна, Н·м", "sep_w": "Ширина, мм", "sep_h": "Высота, мм",
@@ -43,12 +43,14 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
        "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл"}
 WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6, "u": 6,
          "sep_why": 46, "sep_mat_ref": 12}
-FMT = {"m_total": "0.00", "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
+FMT = {"m_total": "0.00", "L_ratio": "0.00", "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
 THIN = Border(bottom=Side(style="thin", color="D9D9D9"))
-LEGEND = {"Ключевые": "Масса — расчётная: венец .01 + обод .18 + подшипники (г→кг); L10h — из life.L10h, ч/1000.",
+LEGEND = {"Ключевые": "L10h — из life.L10h, ч/1000. L/L_req — запас по ресурсу: L10h / L_req_h "
+                      "(REQ из режима эксплуатации; ≥ 1 — проходит, < 1 — красным). "
+                      "Масса — расчётная: венец .01 + обод .18 + подшипники (г→кг).",
           "Сепаратор": "hb — высота пояса сепаратора, мм (служебное поле, только на этом листе); M_sep — предел по сепаратору."}
 
 
@@ -62,6 +64,8 @@ def view(r):
     life, rim, ecc, j = r.get("life") or {}, r.get("rim") or {}, r.get("ecc") or {}, r.get("joint") or {}
     v["L10h_k"] = round(float(life.get("L10h") or 0) / 1000.0, 1) if life.get("L10h") else None
     m = float(j.get("m") or 0) + float(rim.get("m_g") or 0) / 1000.0 + float(ecc.get("m_brg_g") or 0) / 1000.0
+    lh, lr = float(life.get("L10h") or 0), float(life.get("L_req_h") or 0)
+    v["L_ratio"] = round(lh / lr, 2) if lh and lr else None      # запас по ресурсу
     v["m_total"] = round(m, 2) if m else None
     v["hb"] = r.get("hb", (r.get("geom") or {}).get("hb"))
     sep = r.get("sep") or {}
@@ -97,7 +101,10 @@ def sheet(wb, title, rows, cols, tab):
             f = FMT.get(c) or ("#,##0.0" if isinstance(v, float) else None)
             if f and not isinstance(v, bool):
                 cell.number_format = f
-            if isinstance(v, bool):
+            if c == "L_ratio" and isinstance(v, (int, float)):
+                cell.alignment = Alignment(horizontal="center")
+                cell.font = OK_FONT if v >= 1 else BAD_FONT
+            elif isinstance(v, bool):
                 cell.alignment = Alignment(horizontal="center")
                 cell.font = OK_FONT if v else BAD_FONT
             elif c in ("u", "ok"):
