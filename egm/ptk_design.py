@@ -46,7 +46,11 @@ def select(configs, d):
         return c[0], ""
     if not c:
         f = "".join(f", {k} = {d[k]}" for k in ("bearing", "gen") if d.get(k) is not None)
-        return None, f"нет реализуемого исполнения {d['id']}{f} в ptk_configs.yaml (SPEC-10)"
+        same = sorted({r["id"] for r in configs if str(r.get("id", "")).startswith(d["id"])})
+        have = "нет ни одной строки под этот префикс" if not same else "сейчас под префиксом: " + ", ".join(same)
+        return None, (f"проработка «{d.get('name', '?')}»: исполнение не найдено — под «{d['id']}»"
+                      f"{f} в specs/ptk_configs.yaml (SPEC-10) {have}. Внести актуальный ID "
+                      f"исполнения в specs/ptk_design_input.yaml (поле id, Д-51, Д-227)")
     return None, f"id {d['id']} неоднозначен: {[r['id'] for r in c]} — уточнить bearing / gen"
 
 
