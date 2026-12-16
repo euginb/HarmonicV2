@@ -213,8 +213,11 @@ def run(inp, configs, lim, extra=None, keys=None, nomen=None, mats=None):
     out, names = [], set()
     for d in inp.get("designs", []):
         name = str(d.get("name", ""))
-        if not NAME_RE.match(name) or name in names:
-            raise ValueError(f"designs: имя «{name}» — латиница, цифры, _, без «-», уникальное (Д-48)")
+        if not NAME_RE.match(name):
+            raise ValueError(f"designs: имя «{name}» — только латиница, цифры и «_», без «-» (Д-48)")
+        if name in names:
+            raise ValueError(f"designs: имя «{name}» уже занято выше — имена проработок уникальны "
+                             f"(Д-48); заняты: {', '.join(sorted(names))}")
         sp = d.get("shaft") or {}
         if "id" in sp and nomen is None:
             nomen = shafts.load()
