@@ -2052,8 +2052,9 @@ def self_test():
     assert abs(2 * r.R_sum - r.Dgen - r.Drol) < 1e-3
     assert r.width == 4 * 8.0 + 5 * lim.row_gap
     sp = [p for p in r.parts if ".05" in p["id"]]                 # Д-53: шаг = l — один вариант
-    assert [p["id"][-4:] for p in sp] == [".05A"] and sp[0]["pos"] == [0, 1, 2, 3, 4], sp
-    assert abs(sum(x["h"] for x in r.spacer["pos"]) + 4 * 8.0 - r.width) < 1e-6, r.spacer
+    assert ([p["id"][-4:] for p in sp] == [".05A", ".05B"] and sp[0]["pos"] == [0, 4]
+            and sp[1]["pos"] == [1, 2, 3]), sp   # Д-223: торцевые тоньше на sep_gap/2
+    assert abs(sum(x["h"] for x in r.spacer["pos"]) + 4 * (8.0 + lim.sep_gap) - r.width) < 1e-6, r.spacer
     assert r.M > 0 and r.M_by in ("контакт", "подшипник", "крепление", "сепаратор"), (r.M, r.M_by)
     assert r.M <= min(r.M_H, r.M_B, r.t_hold / holes.safety, r.M_sep) + 0.1       # Д-41, Д-116
     assert r.M_sep > 0 and r.sep_chk["sig_b"] <= r.sep_chk["sig_allow"], r.sep_chk   # CP-94
