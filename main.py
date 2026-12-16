@@ -67,8 +67,16 @@ def _publish_xlsx():
         return
     r = subprocess.run([sys.executable, str(Path(__file__).parent / "tools" / "ptk_xlsx.py"),
                         "--yaml", str(yml), "--out", str(out)], capture_output=True, text=True)
-    print(f"publish: specs/{out.name}" if r.returncode == 0
-          else f"publish: xlsx не собран — {r.stderr.strip()[:200]}")
+    if r.returncode == 0:
+        print(f"publish: specs/{out.name}")
+        return
+    err = (r.stderr or r.stdout or "").strip()
+    if "openpyxl" in err:                              # Д-232: подсказка вместо трейсбека
+        print("publish: xlsx пропущен — нет модуля openpyxl (SPEC-10.md и расчёт не затронуты).\n"
+              "        Установить: python -m pip install openpyxl\n"
+              "        PyCharm: Settings → Project: … → Python Interpreter → «+» → openpyxl → Install")
+    else:
+        print(f"publish: xlsx не собран — {err.splitlines()[-1][:200] if err else 'код ' + str(r.returncode)}")
 
 
 def publish(ok):

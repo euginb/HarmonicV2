@@ -11,9 +11,20 @@ import pathlib
 import sys
 
 import yaml
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
+
+try:
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+except ModuleNotFoundError as e:                       # Д-232: без openpyxl расчёт не падает
+    if (e.name or "").split(".")[0] != "openpyxl":
+        raise
+    sys.stderr.write(
+        "SPEC-10 xlsx: не установлен openpyxl — выгрузка в Excel пропущена, расчёт и markdown не затронуты.\n"
+        "  Установить:  python -m pip install openpyxl\n"
+        "  PyCharm:     Settings → Project: … → Python Interpreter → «+» → openpyxl → Install\n"
+        "  Проверить:   python -c \"import openpyxl; print(openpyxl.__version__)\"\n")
+    raise SystemExit(2)
 
 KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "ok", "mount", "gen"]
 SKIP = {"hb"}                                  # Д-231: служебное, в таблицу не выгружаем

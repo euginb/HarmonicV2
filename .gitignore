@@ -2,10 +2,8 @@
 __pycache__/
 *.py[codz]
 *$py.class
-
 # C extensions
 *.so
-
 # Distribution / packaging
 .Python
 .idea
@@ -25,7 +23,6 @@ out/reports/
 out/specs/
 .gigacode/settings.json
 .gigacode/settings.json.orig
-
 # контексты и запросы к модели — только в чат, не в репозиторий
 CTX-*.md
 CTX-*.manifest.json
@@ -39,3 +36,4 @@ fea/**/job.12d
 fea/**/job.inp.dat
 #specs/ptk_l_cache.yaml
 specs/SPEC-10_PTK_CALC.xlsx
+# SPEC-10 в Excel — генерируется publish (Д-231), в git не храним
