@@ -999,7 +999,14 @@ def _p1(r, brg, lim):
     return 1000.0 * brg["C0"] / r.M_B if r.M_B else 0.0
 
 
-def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None):
+def pitch_row(l, B, hb):
+    """Д-226: шаг ряда = max(l + hb, B). Пояс сепаратора hb — «бесплатный» зазор:
+    кольцо подшипника может перекрыть пояс, поэтому B <= l + hb не растит пакет.
+    Шире — обод .18 шире (бурт под кольцо), шаг = B."""
+    return max(float(l) + float(hb), float(B or 0.0))
+
+
+def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None, hb=0.0):
     """CP-96: подшипник под обод .18 -> (ключ | None, обод). Кандидаты: d >= need_d,
     D <= Dг - 2·rim_t_min, натяг по Ляме проходит; берётся наибольший min(M_B, M_ov).
 
@@ -1013,7 +1020,7 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None):
     Д-211: ролик — C, C0 по опоре min(Lwe, l)/Lwe (ISO 281: L_we^(7/9), ISO 76: линейно);
     шарик — без понижения, опора — WIDTH в bearings.check; натяг — fit_k записи, иначе rim_fit_k."""
     best, best_ok, allow = None, None, lim.rim_dfl_k * a
-    b_lim = max(lim.rim_brg_b_max_k * l, l + lim.rim_brg_b_over)
+    b_lim = max(lim.rim_brg_b_max_k * l, l + max(lim.rim_brg_b_over, hb))   # Д-226: пояс — зазор
     prof = bearings.duty_profile(lim.duty)[0] if getattr(lim, "duty", "") else None
     P1 = 1000.0 / (lim.s0_brg * MB1) if MB1 > 0 else 0.0          # Н на 1 Н·м, от кандидата не зависит
     for k, b in bears.items():
@@ -1022,10 +1029,11 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None):
             continue
         if b["B"] > b_lim + 1e-9 and lim.rim_brg_b_mode == "strict":   # Д-203
             continue
+        b_seat = max(l, b["B"])                   # Д-226: бурт обода под кольцо, если B > l
         kind = b.get("type") or "ball"
         if kind == "roller":                       # Д-211: опора ролика по Lwe
             lwe = float(b.get("Lwe") or bearings.SEL["lwe_k"] * b["B"])
-            sup = min(lwe, l) / lwe
+            sup = min(lwe, l) / lwe        # Д-226: длину ролика задаёт окно l, бурт держит кольцо
             kc, kc0 = sup ** (7 / 9), sup
         else:
             lwe, kc, kc0 = None, 1.0, 1.0
@@ -1038,13 +1046,14 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None):
         s_fit = lim.E_mod * fk * kk / (kk + lim.nu)
         if s_fit > lim.rim_sigma_fit + 1e-9:
             continue
-        m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * l
+        m = lim.rho * 1e-6 * math.pi / 4 * (Dg ** 2 - b["D"] ** 2) * b_seat   # Д-226: бурт
         M_cap = min(C0 * MB1, M_ov)
         M_t = float(M_tgt) if M_tgt else M_ov                      # Д-209
-        rec = {"D": round(Dg, 3), "d": b["D"], "b": l, "t": round(t, 3),
+        rec = {"D": round(Dg, 3), "d": b["D"], "b": b_seat, "t": round(t, 3),
                "fit": round(fk * b["D"], 4), "fit_k": fk, "s_fit": round(s_fit, 1),
                "dfl_allow": round(allow, 4), "M_ov": math.floor(10 * M_ov) / 10,
                "m_g": round(m, 1), "B_brg": b["B"], "b_over": round(b["B"] - l, 2),
+               "b_lim": round(b_lim, 2), "shoulder": round(max(0.0, b["B"] - l - hb), 2),
                "Lwe": round(lwe, 2) if lwe else None, "C_eff": round(C, 1), "C0_eff": round(C0, 1),
                "MB1": round(MB1, 4), "M_B": round(C0 * MB1, 1), "M_t": round(M_t, 1)}
         key = (M_cap, C0, -b["D"], -(b.get("price") or 1e9))
@@ -1247,6 +1256,7 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.id, r.geom = config_id(u, rol, lim, holes, fast, brg, gen, dR, hb, fill, mat)
             if r.rim.get("b_over", 0) > 1e-9:             # Д-203: кольцо шире обода
                 r.warnings.append(f"подшипник {bk} шире обода .18 на {r.rim['b_over']:g} мм "
+                                  f"(бурт под кольцо {r.rim['shoulder']:g} мм сверх пояса, Д-226) "
                                   f"(B {brg['B']:g} > b {rol['l']:g}); C_eff {r.rim['C_eff']:g}, "
                                   f"C0_eff {r.rim['C0_eff']:g} кН — кольцо опирается на {min(brg['B'], rol['l']):g} мм")
             if rol["l"] > brg["B"] + 1e-9:                # CP-96: обод шире подшипника
@@ -1286,7 +1296,7 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         fits = not lim.d_out_max or d0 <= lim.d_out_max + 1e-9
         # CP-142 (Д-173): D венца — не выше нужного: цель min(M_req, M без венца)
         tgt = m_req if ring_cap is None else min(m_req, ring_cap)
-        pz = (max(rol["l"], brg["B"]) if brg else rol["l"]) + hb   # CP-136: шаг ряда для mono
+        pz = pitch_row(rol["l"], brg["B"] if brg else 0.0, hb)                    # Д-226
         if mono:                                        # CP-136b (Д-178): D от ring_t_min вверх
             d1, ro, r.joint = (mono_fit(n, z, a, R, d_root, u, rol["l"], lim, s_al, tgt, pz)[1:]
                                if fits else
@@ -1336,7 +1346,7 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
     r.ring_variants, r.phasing = ph["variants"], ph["rows"]
     r.parts = ring_parts(r.id, ph)
     r.d_out = round(rg["d_out"], 2)
-    pitch = (max(rol["l"], brg["B"]) if brg else rol["l"]) + hb   # Д-40; CP-95b: + высота пояса
+    pitch = pitch_row(rol["l"], brg["B"] if brg else 0.0, hb)   # Д-40; Д-226: пояс — зазор
     r.width = round(lim.rows * pitch + (lim.rows + 1) * lim.row_gap, 1)
     if not r.errors and (brg is not None or gen == "eccentric"):    # Д-46: детали .02, .03
         r.sep = ptk_parts.separator(n, R, a, D, rol["l"], pitch, r.phasing, lim, SEP_K)

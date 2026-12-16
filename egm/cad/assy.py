@@ -16,6 +16,7 @@ from pathlib import Path
 
 from egm import products, ptk_profile, ptk_rim18
 from egm.cad import (ptk_collar, ptk_cover, ptk_ecc, ptk_hub, ptk_rim, ptk_ring, ptk_sep,
+
                      ptk_shaft, ptk_spacer, step, techdraw)
 
 LAYERS = {"01": ("01_RING", "венец"), "02": ("02_CAGE", "сепаратор"),
@@ -120,7 +121,8 @@ def plan(cfg):
     rol, brg = g["roller"], g.get("bearing")
     a, R, n, cid = cfg["a_w"], cfg["R_sum"], int(cfg["n"]), cfg["id"]
     gap = g["limits"]["row_gap"]
-    pitch = (max(rol["l"], brg["B"]) if brg else rol["l"]) + float(cfg.get("hb") or 0.0)   # CP-95b/Д-222: шаг ряда = max(l, B) + пояс; иначе пакет не в окнах
+    pitch = max(float(rol["l"]) + float(cfg.get("hb") or 0.0),          # Д-226
+                float(brg["B"] if brg else 0.0))   # CP-95b/Д-222: шаг ряда = max(l, B) + пояс; иначе пакет не в окнах
     by = {(_nn(p["id"]), r): p for p in cfg["parts"] for r in p["rows"]}
     ball = rol.get("type") == "ball"
     mono = bool(g.get("ring_joint"))          # CP-136d: монолит — один экземпляр .01 у корня

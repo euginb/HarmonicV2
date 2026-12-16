@@ -19,6 +19,7 @@ import math
 from egm import shafts
 from egm.cad.model import Band, Circle, Contour, Dim, KeySlot, PartModel
 
+
 D = shafts.DEFAULTS
 
 
@@ -36,7 +37,8 @@ def pack(cfg):
     """z пакета эксцентриков по оси сборки (как assy.plan) -> (z начала, z конца)."""
     g = cfg["geom"]
     rol, brg, gap = g["roller"], g.get("bearing"), g["limits"]["row_gap"]
-    pitch = (max(rol["l"], brg["B"]) if brg else rol["l"]) + float(cfg.get("hb") or 0.0)   # Д-222: как в assy.plan, иначе вал короче пакета при поясе
+    pitch = max(float(rol["l"]) + float(cfg.get("hb") or 0.0),          # Д-226
+                float(brg["B"] if brg else 0.0))   # Д-222: как в assy.plan, иначе вал короче пакета при поясе
     n, t = len(cfg["phasing"]), cfg["ecc"]["t"]
     return gap + pitch / 2 - t / 2, gap + (n - 1) * (pitch + gap) + pitch / 2 + t / 2
 
