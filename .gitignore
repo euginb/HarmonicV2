@@ -38,3 +38,4 @@ fea/**/job.cvg
 fea/**/job.12d
 fea/**/job.inp.dat
 #specs/ptk_l_cache.yaml
+specs/SPEC-10_PTK_CALC.xlsx
