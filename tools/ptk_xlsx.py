@@ -1,8 +1,8 @@
-"""SPEC-10 в Excel: лист «Ключевые» (узкий) + лист «Всё» (все поля).
+"""SPEC-10 в Excel: «Ключевые», «Сепаратор», «Всё» — анализ с закреплением областей.
 
-Читает опубликованный specs/ptk_configs.yaml — тот же источник, что у markdown-таблицы.
-Закрепление строки заголовка и колонок ID/u, автофильтр, булевы поля — ✓/✗.
-Служебные поля (hb) в выгрузку не идут — они для анализа в моменте, не для таблицы (Д-231).
+Источник — опубликованный specs/ptk_configs.yaml (тот же, что у SPEC-10.md).
+Булевы поля — ✓/✗; вложенные блоки (life, sep, rim, ecc, joint) разворачиваются в колонки.
+hb выгружается только на лист «Сепаратор» (Д-231: служебное поле для анализа в моменте).
 
 python3 tools/ptk_xlsx.py [--yaml specs/ptk_configs.yaml] [--out specs/SPEC-10_PTK_CALC.xlsx]
 """
@@ -26,35 +26,54 @@ except ModuleNotFoundError as e:                       # Д-232: без openpyxl
         "  Проверить:   python -c \"import openpyxl; print(openpyxl.__version__)\"\n")
     raise SystemExit(2)
 
-KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "ok", "mount", "gen"]
-SKIP = {"hb"}                                  # Д-231: служебное, в таблицу не выгружаем
+KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k", "m_total",
+       "ok", "mount", "gen"]
+SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
+       "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_mat_ref", "sep_why"]
+SKIP = {"hb", "sep_mat"}
 LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипник", "d_out": "D, мм",
        "width": "B пакета, мм", "M": "M, Н·м", "M_req": "M_req, Н·м", "ok": "ok",
-       "mount": "Крепление", "gen": "Генератор", "M_sep": "M_sep, Н·м", "M_ov": "M_ov, Н·м",
-       "M_B": "M_B, Н·м", "M_H": "M_H, Н·м", "M_win": "M_win, Н·м", "L10h": "L10h, ч",
-       "sep_l_req": "l при M_req, мм", "M_sep_max": "M_sep max, Н·м", "dR": "dR, мм",
-       "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл", "mat": "материал .02"}
-WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 12, "gen": 11, "ok": 6, "u": 7}
+       "mount": "Крепление", "gen": "Генератор",
+       "L10h_k": "L10h, тыс. ч", "m_total": "Масса, кг (расч.)",
+       "sep_t": "Стенка .02, мм", "sep_web": "Перемычка, мм", "M_sep": "M_sep, Н·м",
+       "sep_M_cap": "M_sep ≤ M_req, Н·м", "sep_l_req": "l при M_req, мм", "hb": "hb, мм",
+       "M_body_win": "Потолок окна, Н·м", "sep_w": "Ширина, мм", "sep_h": "Высота, мм",
+       "sep_length": "Длина, мм", "sep_band_t": "Пояс, мм", "sep_mat_ref": "Материал .02",
+       "sep_why": "Чем ограничен", "M_ov": "M_ov, Н·м", "M_B": "M_B, Н·м", "M_H": "M_H, Н·м",
+       "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл"}
+WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6, "u": 6,
+         "sep_why": 46, "sep_mat_ref": 12}
+FMT = {"m_total": "0.00", "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
 THIN = Border(bottom=Side(style="thin", color="D9D9D9"))
+LEGEND = {"Ключевые": "Масса — расчётная: венец .01 + обод .18 + подшипники (г→кг); L10h — из life.L10h, ч/1000.",
+          "Сепаратор": "hb — высота пояса сепаратора, мм (служебное поле, только на этом листе); M_sep — предел по сепаратору."}
 
 
 def lab(k):
     return LAB.get(k, k)
 
 
-def _val(v):
-    if isinstance(v, bool):
-        return "✓" if v else "✗"
+def view(r):
+    """Строка конфига -> плоский вид для таблиц."""
+    v = dict(r)
+    life, rim, ecc, j = r.get("life") or {}, r.get("rim") or {}, r.get("ecc") or {}, r.get("joint") or {}
+    v["L10h_k"] = round(float(life.get("L10h") or 0) / 1000.0, 1) if life.get("L10h") else None
+    m = float(j.get("m") or 0) + float(rim.get("m_g") or 0) / 1000.0 + float(ecc.get("m_brg_g") or 0) / 1000.0
+    v["m_total"] = round(m, 2) if m else None
+    v["hb"] = r.get("hb", (r.get("geom") or {}).get("hb"))
+    sep = r.get("sep") or {}
+    v["sep_w"], v["sep_h"], v["sep_length"] = sep.get("w"), sep.get("h"), sep.get("length")
+    v["sep_band_t"] = (sep.get("band") or {}).get("t")
+    v["sep_mat_ref"] = (r.get("sep_mat") or {}).get("ref")
+    v["L10h"], v["M_body_win"] = life.get("L10h"), r.get("M_body_win")
     return v
 
 
-def _num(v):
-    if isinstance(v, float):
-        return "#,##0.0"
-    return None
+def _val(v):
+    return ("✓" if v else "✗") if isinstance(v, bool) else v
 
 
 def sheet(wb, title, rows, cols, tab):
@@ -71,20 +90,26 @@ def sheet(wb, title, rows, cols, tab):
     for i in range(2, ws.max_row + 1):
         z = ZEBRA if i % 2 == 0 else None
         for j, c in enumerate(cols, 1):
-            cell = ws.cell(row=i, column=j)
+            cell, v = ws.cell(row=i, column=j), rows[i - 2].get(c)
             cell.border = THIN
             if z:
                 cell.fill = z
-            f = _num(rows[i - 2].get(c))
-            if f and not isinstance(rows[i - 2].get(c), bool):
+            f = FMT.get(c) or ("#,##0.0" if isinstance(v, float) else None)
+            if f and not isinstance(v, bool):
                 cell.number_format = f
-            if c == "ok" or isinstance(rows[i - 2].get(c), bool):
+            if isinstance(v, bool):
                 cell.alignment = Alignment(horizontal="center")
-                cell.font = OK_FONT if rows[i - 2].get(c) in (True, "✓") else BAD_FONT
-            elif c == "u":
+                cell.font = OK_FONT if v else BAD_FONT
+            elif c in ("u", "ok"):
                 cell.alignment = Alignment(horizontal="center")
+            elif isinstance(v, str) and len(v) > 40:
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
     ws.freeze_panes = "C2"
     ws.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{ws.max_row}"
+    if title in LEGEND:                                  # допущения — там, где их читают
+        row = ws.max_row + 2
+        ws.cell(row=row, column=1, value=LEGEND[title]).font = Font(italic=True, size=9, color="666666")
+        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=len(cols))
     ws.sheet_properties.tabColor = tab
     ws.print_title_rows = "1:1"
     ws.page_setup.orientation = "landscape"
@@ -95,20 +120,21 @@ def sheet(wb, title, rows, cols, tab):
 
 
 def build(yaml_path, out_path):
-    rows = yaml.safe_load(open(yaml_path, encoding="utf-8"))
+    rows = [view(r) for r in yaml.safe_load(open(yaml_path, encoding="utf-8"))]
     if not rows:
         sys.exit("нет строк в " + str(yaml_path))
     cols = [k for k in rows[0] if not isinstance(rows[0][k], (list, dict)) and k not in SKIP]
-    key = [k for k in KEY if k in cols]
     wb = Workbook()
     wb.remove(wb.active)
-    sheet(wb, "Ключевые", rows, key, "1F4E78")
+    sheet(wb, "Ключевые", rows, [k for k in KEY if k in cols], "1F4E78")
+    sheet(wb, "Сепаратор", rows, [k for k in SEP if k in cols], "C55A11")
     sheet(wb, "Всё", rows, cols, "7F7F7F")
     wb.active = 0
     out = pathlib.Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out)
-    print(f"{out}: строк {len(rows)}, ключевых колонок {len(key)}, всего {len(cols)}")
+    print(f"{out}: строк {len(rows)}, листов {len(wb.worksheets)}, ключевых колонок {len([k for k in KEY if k in cols])}, "
+          f"сепаратор {len([k for k in SEP if k in cols])}, всего {len(cols)}")
 
 
 def main():
