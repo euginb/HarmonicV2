@@ -48,10 +48,18 @@ HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, c
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
 THIN = Border(bottom=Side(style="thin", color="D9D9D9"))
-LEGEND = {"Ключевые": "L10h — из life.L10h, ч/1000. L/L_req — запас по ресурсу: L10h / L_req_h "
-                      "(REQ из режима эксплуатации; ≥ 1 — проходит, < 1 — красным). "
-                      "Масса — расчётная: венец .01 + обод .18 + подшипники (г→кг).",
-          "Сепаратор": "hb — высота пояса сепаратора, мм (служебное поле, только на этом листе); M_sep — предел по сепаратору."}
+LEGEND = {
+    "Ключевые": [
+        "L10h — из life.L10h, ч / 1000.",
+        "L/L_req — запас по ресурсу: L10h / L_req_h (REQ — из режима эксплуатации).",
+        "L/L_req ≥ 1 — проходит; < 1 — выделено красным.",
+        "Масса — расчётная: венец .01 + обод .18 + подшипники (г → кг).",
+    ],
+    "Сепаратор": [
+        "hb — высота пояса сепаратора, мм (служебное поле, только на этом листе).",
+        "M_sep — предел по сепаратору; M_sep ≤ M_req — то же в пределах M_req категории.",
+    ],
+}
 
 
 def lab(k):
@@ -113,10 +121,12 @@ def sheet(wb, title, rows, cols, tab):
                 cell.alignment = Alignment(wrap_text=True, vertical="top")
     ws.freeze_panes = "C2"
     ws.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{ws.max_row}"
-    if title in LEGEND:                                  # допущения — там, где их читают
+    if title in LEGEND:                                  # допущения — там, где их читают, по строке
         row = ws.max_row + 2
-        ws.cell(row=row, column=1, value=LEGEND[title]).font = Font(italic=True, size=9, color="666666")
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=len(cols))
+        for line in LEGEND[title]:
+            ws.cell(row=row, column=1, value=line).font = Font(italic=True, size=9, color="666666")
+            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=len(cols))
+            row += 1
     ws.sheet_properties.tabColor = tab
     ws.print_title_rows = "1:1"
     ws.page_setup.orientation = "landscape"
