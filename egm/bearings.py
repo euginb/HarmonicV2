@@ -52,6 +52,8 @@ def clear_range(b):
     cls = b.get("clearance")
     if not cls or b.get("type") != "ball":
         return None, None, ""
+    if str(b.get("series", "")).startswith("46"):     # Д-229: таблица ISO — только радиальные
+        return None, None, ""                        # шариковые; 46000 — радиально-упорные
     for lo, hi, t in ISO_CL_BALL:
         if lo < float(b["d"]) <= hi and cls in t:
             return float(t[cls][0]), float(t[cls][1]), "iso"

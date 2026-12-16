@@ -1,3 +1,10 @@
+0213ac9f7e188badf3c9:
+  hi: 12.0
+  hi_why: l_ld_max·d = 3·4
+  l: 11.0
+  lo: 4.0
+  probes: 9
+  rev: 3
 12eaf8cb4a5ddfe4e244:
   hi: 24.0
   hi_why: l_ld_max·d = 3·8
@@ -11,6 +18,13 @@
   l: 16.0
   lo: 7.0
   probes: 15
+  rev: 3
+1a700c31140abed41fa0:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 12.0
+  lo: 8.0
+  probes: 17
   rev: 3
 29d22d382e32e60bf361:
   hi: 21.0
@@ -40,6 +54,13 @@
   lo: 8.0
   probes: 17
   rev: 3
+308a8ec28c469b1c139d:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 19.0
+  lo: 8.0
+  probes: 16
+  rev: 3
 3169f35a01961ac47d0c:
   hi: 12.0
   hi_why: l_ld_max·d = 3·4
@@ -47,12 +68,33 @@
   lo: 4.0
   probes: 9
   rev: 3
+3383883333116e0187b1:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 21.0
+  lo: 7.0
+  probes: 14
+  rev: 3
 39849b4856f3fcd966e6:
   hi: 18.0
   hi_why: l_ld_max·d = 3·6
   l: 17.0
   lo: 6.0
   probes: 13
+  rev: 3
+3d86bbc1ebc0c4d148d6:
+  hi: 18.0
+  hi_why: l_ld_max·d = 3·6
+  l: 18.0
+  lo: 6.0
+  probes: 13
+  rev: 3
+40416b64aa20c482ec13:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 24.0
+  lo: 8.0
+  probes: 16
   rev: 3
 467179e3785d9c1322ba:
   hi: 21.0
@@ -103,6 +145,13 @@
   lo: 5.0
   probes: 10
   rev: 3
+61e30fe9055ec1fbfa03:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 16.0
+  lo: 7.0
+  probes: 15
+  rev: 3
 71a12fbbe18a0cfe437f:
   hi: 24.0
   hi_why: l_ld_max·d = 3·8
@@ -124,6 +173,13 @@
   lo: 4.0
   probes: 6
   rev: 3
+85604dcd43fd0dc6bba9:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 17.0
+  lo: 8.0
+  probes: 17
+  rev: 3
 8a91816e57ccd67cf8ed:
   hi: 21.0
   hi_why: l_ld_max·d = 3·7
@@ -137,6 +193,20 @@
   l: 11.0
   lo: 4.0
   probes: 9
+  rev: 3
+95682c260ed9f46ee458:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 20.0
+  lo: 7.0
+  probes: 14
+  rev: 3
+9e4f677ce48113599fca:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 16.0
+  lo: 8.0
+  probes: 17
   rev: 3
 a385e33a4b57b507300d:
   hi: 24.0
@@ -180,6 +250,20 @@ b976c2a67285fa08e151:
   lo: 4.0
   probes: 6
   rev: 3
+bc73f48a2c549f8a1b2a:
+  hi: 24.0
+  hi_why: l_ld_max·d = 3·8
+  l: 24.0
+  lo: 8.0
+  probes: 16
+  rev: 3
+bee443a916eea3b1577b:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 21.0
+  lo: 7.0
+  probes: 14
+  rev: 3
 cdcb4b59c7a137f106ed:
   hi: 18.0
   hi_why: l_ld_max·d = 3·6
@@ -193,6 +277,13 @@ cefefe2c4a8dca7a00d9:
   l: 9.0
   lo: 4.0
   probes: 6
+  rev: 3
+fdbf6288fae93867a1a6:
+  hi: 21.0
+  hi_why: l_ld_max·d = 3·7
+  l: 21.0
+  lo: 7.0
+  probes: 14
   rev: 3
 fe192b3df81c716fe2d0:
   hi: 15.0
