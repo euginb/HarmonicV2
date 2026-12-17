@@ -353,6 +353,21 @@ bearings:
     supplier: SKF
     n_lim: 4300
     note: C/C0/m/n_lim — SKF 61814-2RS1 (promxolding.ru); n_lim для 2RS — для открытого консервативно
+  '16016':
+    type: ball
+    src: cat
+    series: '160'
+    clearance: CN
+    tol: P0
+    d: 80.0
+    D: 125.0
+    B: 14.0
+    C: 35.1
+    C0: 31.5
+    m: 0.609
+    supplier: DINROLL
+    price: 6000
+    note: 'DINROLL 16016 (80×125×14): C 35.1 кН, C0 31.5 кН, m 0.609 кг — данные заказчика; цена 6000 ₽; однорядный шариковый (самоцентрирующийся: нет)'
   '61815':
     type: ball
     src: mem
