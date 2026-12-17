@@ -150,8 +150,11 @@ def design(cfg, d, lim, keys, extra=None, mat_src=None):
         lk.update(b=key["b"], h=key["h"], t1=key["t1"], t2=key["t2"], lp=lp,
                   sigma=round(sig, 1), sigma_allow=sa)
         if sig > sa + 1e-9:
-            err.append(f"шпонка {key['b']:g}×{key['h']:g}: σ см = {sig:.0f} > [σ] = {sa:g} МПа "
-                       f"(l_p = {lp:g} мм)")
+            need = (f"нужно l_p ≥ {2 * T_e * 1e3 / (dsh * kh * sa):.1f} мм → толщина ряда .03 ≥ "
+                    f"{2 * T_e * 1e3 / (dsh * kh * sa) + key['b']:.1f} мм") if kh > 0 and sa > 0 else ""
+            err.append(f"шпонка {key['b']:g}×{key['h']:g}: σ см = {sig:.0f} > [σ] = {sa:g} МПа — "
+                       f"рабочая длина l_p = {lp:g} мм (толщина ряда .03 {ecc['t']:g} − ширина шпонки "
+                       f"{key['b']:g})" + (f"; {need}" if need else ""))
     lay = None
     if extra is not None:
         lay, le, lw = ptk_layout.layout(cfg, {**d, "_keys": keys}, ecc, dsh, L.row_gap,
