@@ -9,11 +9,15 @@ hb выгружается только на лист «Сепаратор» (Д-
 python3 tools/ptk_xlsx.py [--yaml specs/ptk_configs.yaml] [--out specs/SPEC-10_PTK_CALC.xlsx]
 """
 import argparse
-import math
 import pathlib
 import sys
 
 import yaml
+
+_ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+from egm import ptk_parts as _parts               # Д-239: масса строки — общая с ptk._l_crit
 
 try:
     from openpyxl import Workbook
@@ -49,7 +53,6 @@ WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6,
          "sep_why": 46, "sep_mat_ref": 12}
 FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
        "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
-RHO = 7.85e-6                                          # кг/мм³ — венец болтовой строки (оценка, Д-237)
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
@@ -80,22 +83,10 @@ def view(r):
     v = dict(r)
     life, rim, ecc, j = r.get("life") or {}, r.get("rim") or {}, r.get("ecc") or {}, r.get("joint") or {}
     g = r.get("geom") or {}
-    nr = len(r.get("phasing") or []) or int((g.get("limits") or {}).get("rows") or 1)
     v["L10h_k"] = round(float(life.get("L10h") or 0) / 1000.0, 1) if life.get("L10h") else None
-    m01 = j.get("m")                                   # Д-237: венец .01 (mono — joint.m)
-    if not m01 and r.get("d_out") and r.get("d_root") and r.get("width"):
-        m01 = RHO * math.pi / 4 * (float(r["d_out"]) ** 2 - float(r["d_root"]) ** 2) * float(r["width"])
-    m18 = float(rim.get("m_web_g") or rim.get("m_g") or 0.0) / 1000.0   # кг, обод .18B одного ряда
-    mb = (g.get("bearing") or {}).get("m")             # кг, каталог
-    if not mb and ecc.get("m_brg_g") is not None:      # в ecc.m_brg_g входит m_rim (ptk_parts.eccentric)
-        mb = max(0.0, float(ecc.get("m_brg_g") or 0.0) - float(rim.get("m_g") or 0.0)) / 1000.0
-    v["m01"] = round(float(m01), 2) if m01 else None
-    v["m18"] = round(nr * m18, 2) if m18 else None
-    v["m_brg"] = round(nr * float(mb or 0.0), 2) if mb else None
-    m = float(m01 or 0.0) + nr * (m18 + float(mb or 0.0))
+    v["m_total"], v["m01"], v["m18"], v["m_brg"] = _parts.row_mass(r)   # Д-237/Д-239: одна формула
     lh, lr = float(life.get("L10h") or 0), float(life.get("L_req_h") or 0)
     v["L_ratio"] = round(lh / lr, 2) if lh and lr else None      # запас по ресурсу
-    v["m_total"] = round(m, 2) if m else None
     v["hb"] = r.get("hb", g.get("hb"))
     sep = r.get("sep") or {}
     v["sep_w"], v["sep_h"], v["sep_length"] = sep.get("w"), sep.get("h"), sep.get("length")

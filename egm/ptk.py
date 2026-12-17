@@ -1574,7 +1574,7 @@ def sep_scan(r, lim, bears, rol):
 
 # ─── Д-208: кэш оптимальной длины тела ─────────────────────────────────────────
 _L_CACHE = {"path": None, "data": None, "dirty": False, "hit": 0, "miss": 0, "verify": 0, "bad": []}
-L_CACHE_REV = 3          # Д-213: смена формул поиска l -> новый ключ (старые записи не читаются)
+L_CACHE_REV = 4          # Д-213/Д-239: смена формул поиска l -> новый ключ (4: критерий — масса строки)
 PROGRESS = {"quiet": False, "t0": None}                 # Д-210
 
 
@@ -1623,17 +1623,14 @@ def _l_key(lim, u, r0, gen, mount, mounts, fast, m_req, mat, bears):
     return hashlib.sha1(s.encode()).hexdigest()[:20]
 
 
-def _z_h(lim):
-    """Д-228: длина детали .01 сверх пакета — только у mono (Д-189)."""
-    return float(lim.ring_z_h) if getattr(lim, "ring_joint", "bolts") == "mono" else 0.0
-
-
-def _l_crit(r, l, z_h=0.0):
-    """Д-212/Д-228: достигнут M_req -> min D²·(B + z_h), D, l; иначе наибольший M, затем то же.
-    Критерий — габарит заготовки .01: у mono она длиннее пакета на z_h, поэтому B один
-    занижал «цену» длинного пакета (z_h 6 мм на ~109 мм — около 5%)."""
-    D, B = float(r.d_out or 0.0), float(r.width or 0.0) + float(z_h)
-    return (0, D * D * B, D, l) if r.ok else (1, -float(r.M or 0.0), D * D * B, l)
+def _l_crit(r, l):
+    """Д-212/Д-239: достигнут M_req -> min масса строки m_total, D, l; иначе наибольший M,
+    затем та же масса. Масса — ptk_parts.row_mass (та же формула, что в Excel SPEC-10):
+    венец .01 + ряды·(обод .18B + подшипник генератора); у mono длина венца (z_h) уже в
+    _mono_mass, поэтому отдельный z_h не нужен (Д-228 снят)."""
+    m = round(float(ptk_parts.row_mass(r)[0] or 0.0), 2)
+    D = float(r.d_out or 0.0)
+    return (0, m, D, l) if r.ok else (1, -float(r.M or 0.0), m, l)
 
 
 def _l_bounds(r0, lim):
@@ -1700,7 +1697,7 @@ def _search_l(rid, r0, u, gen, bears, lim, mounts, fast, m_req, mat, grp=(), tag
     def probe(l):
         if l not in seen:
             r = solve(u, rid, dict(r0, l=float(l)), gen, bears, lim, mounts, fast, m_req, mat)
-            seen[l] = (_l_crit(r, l, z_h=_z_h(lim)), r, l)
+            seen[l] = (_l_crit(r, l), r, l)
             _prog(f"  {tag} l {l:g}: D {r.d_out:g} B {r.width:g} M {float(r.M or 0):.1f}"
                   f"{' ok' if r.ok else ''} [{len(seen)}]", sub=True)
         return seen[l]
@@ -1745,7 +1742,7 @@ def _fit_len(u, cand, grp, gen, bears, lim, mounts, fast, m_req, mat=None):
             lo, hi, _ = _l_bounds(r0, lim)
             st = max(1.0, lim.sep_l_scan_step)
             for x in (l - st, l + st):
-                if lo - 1e-9 <= x <= hi + 1e-9 and _l_crit(run(x), x, _z_h(lim)) < _l_crit(r, l, _z_h(lim)):
+                if lo - 1e-9 <= x <= hi + 1e-9 and _l_crit(run(x), x) < _l_crit(r, l):
                     _L_CACHE["bad"].append(f"u={u} {rid} {gen} M_req {float(m_req or 0):g}: l {l:g} "
                                            f"из кэша хуже соседней {x:g} (ключ {key})")
     else:

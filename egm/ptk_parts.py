@@ -261,6 +261,31 @@ def table(rows):
     return "\n".join(L) if len(L) > 2 else "нет реализуемых исполнений"
 
 
+RHO_STEEL = 7.85e-6                                  # кг/мм³ — масса венца .01 (оценка)
+
+
+def row_mass(r, rho=RHO_STEEL):
+    """Д-239: масса строки, кг = m01 + ряды·(m18 + m_brg) — один расчёт для критерия l
+    (ptk._l_crit) и Excel (tools/ptk_xlsx.view). r — словарь конфига (ptk_configs.yaml) или
+    объект PtkResult. m01 — венец .01 (joint.m, иначе кольцо D_В…D без зубьев — оценка);
+    m18 — обод .18B (rim.m_web_g, иначе сплошной rim.m_g) × ряды; m_brg — подшипник генератора
+    (geom.bearing.m, иначе ecc.m_brg_g − rim.m_g: в ecc.m_brg_g обод уже входит) × ряды.
+    -> (m_total, m01, m18, m_brg), кг; m18 и m_brg уже умножены на число рядов."""
+    get = r.get if isinstance(r, dict) else (lambda k, d=None: getattr(r, k, d))
+    rim, ecc, joint, geom = get("rim") or {}, get("ecc") or {}, get("joint") or {}, get("geom") or {}
+    nr = len(get("phasing") or []) or int((geom.get("limits") or {}).get("rows") or 1)
+    m01 = joint.get("m")
+    if not m01 and get("d_out") and get("d_root") and get("width"):
+        m01 = rho * math.pi / 4 * (get("d_out") ** 2 - get("d_root") ** 2) * get("width")
+    m18 = float(rim.get("m_web_g") or rim.get("m_g") or 0.0) / 1000.0
+    mb = (geom.get("bearing") or {}).get("m")
+    if not mb and ecc.get("m_brg_g") is not None:
+        mb = max(0.0, float(ecc.get("m_brg_g") or 0.0) - float(rim.get("m_g") or 0.0)) / 1000.0
+    tot = float(m01 or 0.0) + nr * (m18 + float(mb or 0.0))
+    return (round(tot, 2) if tot else None, round(float(m01), 2) if m01 else None,
+            round(nr * m18, 2) if m18 else None, round(nr * float(mb or 0.0), 2) if mb else None)
+
+
 def self_test():
     from types import SimpleNamespace
     lim = SimpleNamespace(sep_gap=0.05, row_gap=1.0, rho=7850.0, brg_mass_k=0.35,
@@ -296,4 +321,8 @@ def self_test():
     assert abs(bf["t"] - 6.74) < 1e-6, ("без коридора — t_max", bf)
     bc = sep_band(spb, 174.9, Lb, True, (80.75, 84.35))
     assert abs(bc["t"] - 3.6) < 1e-6 and bc["r_band"] == [80.75, 84.35], ("коридор", bc)
+    rr = {"joint": {"m": 4.15}, "rim": {"m_g": 1211.9, "m_web_g": 1070.0}, "ecc": {"m_brg_g": 1410.9},
+          "geom": {"bearing": {"m": None}, "limits": {"rows": 4}}, "phasing": [{}, {}, {}, {}]}   # Д-239
+    assert row_mass(rr) == (9.23, 4.15, 4.28, 0.8), row_mass(rr)
+    assert row_mass({"joint": {"m": 2.0}, "geom": {"bearing": {"m": 0.5}}, "phasing": [{}, {}]}) == (3.0, 2.0, None, 1.0)
     return True
