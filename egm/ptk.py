@@ -1029,6 +1029,8 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None, hb=0.0):
             continue
         if b["B"] > b_lim + 1e-9 and lim.rim_brg_b_mode == "strict":   # Д-203
             continue
+        if bearings.axial_induced(b):              # Д-238: осевую силу .18 не держит
+            continue
         b_seat = max(l, b["B"])                   # Д-226: бурт обода под кольцо, если B > l
         kind = b.get("type") or "ball"
         if kind == "roller":                       # Д-211: опора ролика по Lwe
@@ -1070,6 +1072,7 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None, hb=0.0):
             m_b = _r18.m_web(Dg, b["D"], l, t, lim)[0] or m
         except Exception:
             m_b = m
+        rec["m_web_g"] = round(m_b, 1)                        # Д-237: масса .18B для SPEC-10
         rk = bearings.rank_key(k, {"m": float(b.get("m") or 0.0), "price": b.get("price")},
                                0.0, m_b / 1000.0, l10h)      # эксцентрик — в _mass, не здесь
         rec["brg_pass"] = not why
@@ -1099,6 +1102,12 @@ def rim_pick_self_test():
     assert abs(o["C0_eff"] - round(0.8 * 107.1, 1)) < 0.05, o           # опора 8 из Lwe 10
     k, o = rim_pick(160.1, 11.0, 1.0, MB1, 0.0, {"B6": b6}, lim, M_tgt=1100.0)
     assert abs(o["C0_eff"] - 18.8) < 0.05, o                            # шарик без понижения
+    tp = {"type": "roller", "series": "302", "d": 45.0, "D": 85.0, "B": 20.75,
+          "C": 81.6, "C0": 76.5, "m": 0.475, "src": "cat"}
+    k, o = rim_pick(160.1, 20.0, 1.0, MB1, 0.0, {"TP": tp, "NU": nu}, lim, M_tgt=1100.0)
+    assert k == "NU", k                                                 # Д-238
+    k, o = rim_pick(160.1, 8.0, 1.0, MB1, 0.0, {"W": {**b6, "B": 14.0}}, lim, M_tgt=1100.0, hb=6.0)
+    assert k == "W" and o["b_lim"] == 14.0 and o["shoulder"] == 0.0, o  # Д-237: пояс — зазор
     lo, hi, _ = _l_bounds({"d": 8.0}, lim)
     assert lo == 8.0 and hi <= 24.0 + 1e-9, (lo, hi)                    # l_ld_max·d = 24
     return True
@@ -1246,7 +1255,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         MB1 = ptk_force.torque(n, z, a, R, D, rol["l"], rol.get("type", "roller"),
                                {"C0": 1000.0, "B": rol["l"]}, lim, lim.rows)["M_B"] / 1000
         bk, r.rim = rim_pick(2 * R - D, rol["l"], a, MB1, need_d, bears, lim,
-                             M_tgt=float(m_req) if m_req else None)      # Д-209
+                             M_tgt=float(m_req) if m_req else None,      # Д-209
+                             hb=float(hb or 0.0))                        # Д-237: Д-226 и в отборе
         brg = bears.get(bk) if bk else None
         if brg is None:
             r.errors.append(f"обод .18: нет подшипника с d >= {need_d:.1f} и D <= "
@@ -1859,6 +1869,9 @@ def sweep(rollers, bears, lim, mounts, fast, mode="first_ok", mats=None):
         a, b = float(getattr(p0, "M_req", 0) or 0), float(getattr(r, "M_req", 0) or 0)
         if b > a:
             p0.M_req = r.M_req
+            if float(getattr(p0, "M", 0) or 0) + 1e-6 < b:              # Д-237: ok был при M_req a
+                p0.warnings.append(f"после объединения M {float(p0.M or 0):g} < M_req {b:g} — "
+                                   f"ok и ресурс посчитаны для M_req {a:g} (Д-217, Д-237)")
         note = f"варианты M_req {a:g}/{b:g} дали одну геометрию — строка объединена (Д-217)"
         for w in [note] + list(getattr(r, "warnings", []) or []):
             if w not in p0.warnings:

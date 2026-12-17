@@ -84,6 +84,15 @@ def thin(b, k=SEL["brg_thin_k"]):
     return (b["D"] - b["d"]) / (2 * b["D"]) < k
 
 
+def axial_induced(b):
+    """Д-238: подшипник порождает осевую силу от радиальной — конический (30x/31x/32x/33x)
+    или радиально-упорный шариковый (46/36/70/72/73). В gen = rim осевой опоры у .18 нет."""
+    s = str(b.get("series") or "")
+    if b.get("type") == "roller":
+        return s[:2] in ("30", "31", "32", "33")
+    return s.startswith(("46", "36", "70", "72", "73"))
+
+
 def validate(bears, used=()):
     """-> (errors, warnings). Ошибки валят прогон; предупреждения идут в отчёт."""
     err, warn = [], []
@@ -141,6 +150,8 @@ def validate(bears, used=()):
             warn.append(f"{w}.fit_k {b['fit_k']}: вне 0.0001…0.0008 (натяг = fit_k·D) — проверьте")
         if b["type"] == "roller" and b.get("Lwe") is None:
             warn.append(f"{w}: нет Lwe — берётся {SEL['lwe_k']:g}·B (оценка, Д-211)")
+        if axial_induced(b):
+            warn.append(f"{w}: конический/радиально-упорный — в gen = rim не допускается (Д-238)")
     for k in used:
         if k not in bears:
             err.append(f"используемый подшипник {k} отсутствует в каталоге")
@@ -246,6 +257,9 @@ def self_test():
     assert not {"FIT", "THIN"} & codes(check(c4, 5.581, 1100, lim, prof, l=24, fit=0.024))
     assert rank_key("B", {"m": 1.0, "price": 10}, 0, 0) < rank_key("A", {"m": 1.0, "price": None}, 0, 0)
     assert abs(m_est(nu) - 1.255) < 0.01
+    assert axial_induced({"type": "roller", "series": "302"})            # Д-238
+    assert axial_induced({"type": "ball", "series": "46"})
+    assert not axial_induced({"type": "ball", "series": "160"}) and not axial_induced(nu)
     e, w = validate({"NU": nu, "B619": b619, "_x": {}}, used=("NU",))
     assert not e and any("C/C0 не проверены" in x for x in w), (e, w)
     for bad, txt in (({**nu, "m": 1255}, "единицы"), ({**nu, "d": 130}, "d < D"),

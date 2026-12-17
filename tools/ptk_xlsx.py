@@ -3,10 +3,13 @@
 Источник — опубликованный specs/ptk_configs.yaml (тот же, что у SPEC-10.md).
 Булевы поля — ✓/✗; вложенные блоки (life, sep, rim, ecc, joint) разворачиваются в колонки.
 hb выгружается только на лист «Сепаратор» (Д-231: служебное поле для анализа в моменте).
+Масса — Д-237: венец .01 (joint.m) + ряды × (обод .18B + подшипник генератора);
+колонки m01, m18, m_brg — слагаемые итога m_total (m18 и m_brg уже умножены на число рядов).
 
 python3 tools/ptk_xlsx.py [--yaml specs/ptk_configs.yaml] [--out specs/SPEC-10_PTK_CALC.xlsx]
 """
 import argparse
+import math
 import pathlib
 import sys
 
@@ -27,23 +30,26 @@ except ModuleNotFoundError as e:                       # Д-232: без openpyxl
     raise SystemExit(2)
 
 KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k", "L_ratio", "m_total",
-       "ok", "mount", "gen"]
+       "m01", "m18", "m_brg", "ok", "mount", "gen"]
 SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
        "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_mat_ref", "sep_why"]
-SKIP = {"hb", "sep_mat"}
+SKIP = {"hb", "sep_mat"}                               # «Всё» — без служебных; hb — на «Сепараторе»
 LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипник", "d_out": "D, мм",
        "width": "B пакета, мм", "M": "M, Н·м", "M_req": "M_req, Н·м", "ok": "ok",
        "mount": "Крепление", "gen": "Генератор",
        "L10h_k": "L10h, тыс. ч", "L_ratio": "L/L_req", "m_total": "Масса, кг (расч.)",
+       "m01": "m .01, кг", "m18": "m .18B ×ряды, кг", "m_brg": "m подш. ×ряды, кг",
        "sep_t": "Стенка .02, мм", "sep_web": "Перемычка, мм", "M_sep": "M_sep, Н·м",
-       "sep_M_cap": "M_sep ≤ M_req, Н·м", "sep_l_req": "l при M_req, мм", "hb": "hb, мм",
+       "sep_M_cap": "M_sep при l скан., Н·м", "sep_l_req": "l при M_req, мм", "hb": "hb, мм",
        "M_body_win": "Потолок окна, Н·м", "sep_w": "Ширина, мм", "sep_h": "Высота, мм",
        "sep_length": "Длина, мм", "sep_band_t": "Пояс, мм", "sep_mat_ref": "Материал .02",
        "sep_why": "Чем ограничен", "M_ov": "M_ov, Н·м", "M_B": "M_B, Н·м", "M_H": "M_H, Н·м",
        "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл"}
 WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6, "u": 6,
          "sep_why": 46, "sep_mat_ref": 12}
-FMT = {"m_total": "0.00", "L_ratio": "0.00", "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
+FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
+       "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
+RHO = 7.85e-6                                          # кг/мм³ — венец болтовой строки (оценка, Д-237)
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
@@ -53,11 +59,14 @@ LEGEND = {
         "L10h — из life.L10h, ч / 1000.",
         "L/L_req — запас по ресурсу: L10h / L_req_h (REQ — из режима эксплуатации).",
         "L/L_req ≥ 1 — проходит; < 1 — выделено красным.",
-        "Масса — расчётная: венец .01 + обод .18 + подшипники (г → кг).",
+        "Масса — расчётная: венец .01 + ряды × (обод .18B + подшипник генератора).",
+        "m01 = joint.m; m18 = ряды × m_web_g (.18B); m_brg = ряды × (ecc.m_brg_g − rim.m_g).",
+        "Не входят: сепаратор .02, эксцентрики .03, тела .04, шайбы .05, вал, крышки.",
     ],
     "Сепаратор": [
         "hb — высота пояса сепаратора, мм (служебное поле, только на этом листе).",
-        "M_sep — предел по сепаратору; M_sep ≤ M_req — то же в пределах M_req категории.",
+        "Пояс, мм — толщина стенки пояса жёсткости (sep.band.t), не путать с hb.",
+        "M_sep — предел по сепаратору; M_sep при l скан. — при длине тела, найденной сканированием.",
     ],
 }
 
@@ -70,12 +79,24 @@ def view(r):
     """Строка конфига -> плоский вид для таблиц."""
     v = dict(r)
     life, rim, ecc, j = r.get("life") or {}, r.get("rim") or {}, r.get("ecc") or {}, r.get("joint") or {}
+    g = r.get("geom") or {}
+    nr = len(r.get("phasing") or []) or int((g.get("limits") or {}).get("rows") or 1)
     v["L10h_k"] = round(float(life.get("L10h") or 0) / 1000.0, 1) if life.get("L10h") else None
-    m = float(j.get("m") or 0) + float(rim.get("m_g") or 0) / 1000.0 + float(ecc.get("m_brg_g") or 0) / 1000.0
+    m01 = j.get("m")                                   # Д-237: венец .01 (mono — joint.m)
+    if not m01 and r.get("d_out") and r.get("d_root") and r.get("width"):
+        m01 = RHO * math.pi / 4 * (float(r["d_out"]) ** 2 - float(r["d_root"]) ** 2) * float(r["width"])
+    m18 = float(rim.get("m_web_g") or rim.get("m_g") or 0.0) / 1000.0   # кг, обод .18B одного ряда
+    mb = (g.get("bearing") or {}).get("m")             # кг, каталог
+    if not mb and ecc.get("m_brg_g") is not None:      # в ecc.m_brg_g входит m_rim (ptk_parts.eccentric)
+        mb = max(0.0, float(ecc.get("m_brg_g") or 0.0) - float(rim.get("m_g") or 0.0)) / 1000.0
+    v["m01"] = round(float(m01), 2) if m01 else None
+    v["m18"] = round(nr * m18, 2) if m18 else None
+    v["m_brg"] = round(nr * float(mb or 0.0), 2) if mb else None
+    m = float(m01 or 0.0) + nr * (m18 + float(mb or 0.0))
     lh, lr = float(life.get("L10h") or 0), float(life.get("L_req_h") or 0)
     v["L_ratio"] = round(lh / lr, 2) if lh and lr else None      # запас по ресурсу
     v["m_total"] = round(m, 2) if m else None
-    v["hb"] = r.get("hb", (r.get("geom") or {}).get("hb"))
+    v["hb"] = r.get("hb", g.get("hb"))
     sep = r.get("sep") or {}
     v["sep_w"], v["sep_h"], v["sep_length"] = sep.get("w"), sep.get("h"), sep.get("length")
     v["sep_band_t"] = (sep.get("band") or {}).get("t")
@@ -140,18 +161,23 @@ def build(yaml_path, out_path):
     rows = [view(r) for r in yaml.safe_load(open(yaml_path, encoding="utf-8"))]
     if not rows:
         sys.exit("нет строк в " + str(yaml_path))
-    cols = [k for k in rows[0] if not isinstance(rows[0][k], (list, dict)) and k not in SKIP]
+    allk = []                                            # Д-237: объединение полей по всем строкам
+    for r in rows:
+        for k, v in r.items():
+            if k not in allk and not isinstance(v, (list, dict)):
+                allk.append(k)
+    cols = [k for k in allk if k not in SKIP]
     wb = Workbook()
     wb.remove(wb.active)
     sheet(wb, "Ключевые", rows, [k for k in KEY if k in cols], "1F4E78")
-    sheet(wb, "Сепаратор", rows, [k for k in SEP if k in cols], "C55A11")
+    sheet(wb, "Сепаратор", rows, [k for k in SEP if k in allk], "C55A11")   # Д-231: hb здесь
     sheet(wb, "Всё", rows, cols, "7F7F7F")
     wb.active = 0
     out = pathlib.Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out)
     print(f"{out}: строк {len(rows)}, листов {len(wb.worksheets)}, ключевых колонок {len([k for k in KEY if k in cols])}, "
-          f"сепаратор {len([k for k in SEP if k in cols])}, всего {len(cols)}")
+          f"сепаратор {len([k for k in SEP if k in allk])}, всего {len(cols)}")
 
 
 def main():
