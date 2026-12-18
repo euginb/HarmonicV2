@@ -85,12 +85,15 @@ def thin(b, k=SEL["brg_thin_k"]):
 
 
 def axial_induced(b):
-    """Д-238: подшипник порождает осевую силу от радиальной — конический (30x/31x/32x/33x)
-    или радиально-упорный шариковый (46/36/70/72/73). В gen = rim осевой опоры у .18 нет."""
+    """Д-238/Д-244: подшипник порождает осевую силу от радиальной. Основной признак — design
+    (tapered | angular); иначе по серии: конический ISO 30x…33x и ГОСТ 7xxx, радиально-упорный
+    шариковый 36/46/66 (ГОСТ 12°/26°/36°) и 70/72/73 (ISO). В gen = rim осевой опоры у .18 нет."""
+    if str(b.get("design") or "").lower() in ("tapered", "angular"):
+        return True
     s = str(b.get("series") or "")
     if b.get("type") == "roller":
-        return s[:2] in ("30", "31", "32", "33")
-    return s.startswith(("46", "36", "70", "72", "73"))
+        return s[:2] in ("30", "31", "32", "33") or s.startswith("7")
+    return s.startswith(("36", "46", "66", "70", "72", "73"))
 
 
 def validate(bears, used=()):
@@ -260,6 +263,9 @@ def self_test():
     assert axial_induced({"type": "roller", "series": "302"})            # Д-238
     assert axial_induced({"type": "ball", "series": "46"})
     assert not axial_induced({"type": "ball", "series": "160"}) and not axial_induced(nu)
+    assert axial_induced({"type": "ball", "series": "66"}) and axial_induced({"type": "roller", "series": "7"})
+    assert axial_induced({"type": "ball", "series": "60", "design": "angular"})
+    assert not axial_induced({"type": "roller", "series": "NU2"})
     e, w = validate({"NU": nu, "B619": b619, "_x": {}}, used=("NU",))
     assert not e and any("C/C0 не проверены" in x for x in w), (e, w)
     for bad, txt in (({**nu, "m": 1255}, "единицы"), ({**nu, "d": 130}, "d < D"),

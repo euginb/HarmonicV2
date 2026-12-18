@@ -88,8 +88,14 @@ def ring_key(r, lim, mode=None):
               "phases": [round(float(p), 3) for p in lim.row_phases]
               if mode in ("pack", "mono") else [],     # Д-240: mono зависит от фаз рядов
               "N": int(ro.get("teeth") or 0) if mode == "mono" else None}   # зубья — CP-136
+    if mode == "mono":            # Д-244: длина оболочки (pitch от hb) и зуб — в ключ; free/pack не трогаем
+        pz = (float(_g(r, "width")) - (lim.rows + 1) * lim.row_gap) / lim.rows
+        params.update(pitch=round(pz, 3), row_gap=round(float(lim.row_gap), 3),
+                      z_h=round(float(getattr(lim, "ring_z_h", 0.0) or 0.0), 3))
     coords = {"t_Rc": round(t / Rc, 5), "b_Rc": round(b / Rc, 5), "n": int(_g(r, "n")),
               "depth_t": round(depth / t, 5) if t else 0.0}
+    if mode == "mono":
+        coords["L_Rc"] = round((lim.rows * params["pitch"] + (lim.rows + 1) * lim.row_gap) / Rc, 4)
     return {"limiter": "M_ov", "form": "M_ov/1", "params": params, "coords": coords,
             "cat": {"mode": mode, "N": params["N"]}, "hash": _hash("M_ov/1", params)}
 

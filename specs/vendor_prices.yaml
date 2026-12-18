@@ -519,7 +519,7 @@ bearings:
     type: ball
     src: cat
     series: '46'
-    design: Л
+    design: angular
     seal: open
     clearance: CN
     d: 70.0
@@ -539,7 +539,7 @@ bearings:
     est:
     - m
     series: '302'
-    design: J2/Q
+    design: tapered
     seal: open
     clearance: CN
     d: 45.0
