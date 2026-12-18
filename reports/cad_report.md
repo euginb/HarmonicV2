@@ -866,3 +866,515 @@ step: сборка строится (19 деталей, 158 экземпляро
 step: out\cad\PTK-032-R8X8-MT8-3CCF65\PTK-032-R8X8-MT8-3CCF65-K20-L4.step (17.9 с); метаданные в STEP: 27 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
 ошибка: 'проработка K10 для PTK-032-R4X11-MT8-156FED не найдена в specs/ptk_designs.yaml — проверить ptk_design_input.yaml, python main.py --publish (Д-48)'
 отчёт: reports\cad_report.md
+
+---
+
+- Запуск: 2026-12-18 13:59:08
+- Команда: python -m egm.cad PTK-032-R7X20-MT8-A631DB --assy
+
+### PTK-032-R7X20-MT8-A631DB — сборка исполнения
+
+Сборка исполнения PTK-032-R7X20-MT8-A631DB одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.step (11.4 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 13:59:29
+- Команда: python -m egm.cad PTK-010-R8X21-MT8-19EF1A --assy
+
+### PTK-010-R8X21-MT8-19EF1A — сборка исполнения
+
+Сборка исполнения PTK-010-R8X21-MT8-19EF1A одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-010-R8X21-MT8-19EF1A/PTK-010-R8X21-MT8-19EF1A.assy.json (Д-50).
+
+assy: out/cad/PTK-010-R8X21-MT8-19EF1A/PTK-010-R8X21-MT8-19EF1A.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-010-R8X21-MT8-19EF1A/PTK-010-R8X21-MT8-19EF1A.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 60 экземпляров, spline)…
+step: out/cad/PTK-010-R8X21-MT8-19EF1A/PTK-010-R8X21-MT8-19EF1A.step (3.9 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 13:59:36
+- Команда: python -m egm.cad PTK-020-R7X21-MT8-D17A6B --assy
+
+### PTK-020-R7X21-MT8-D17A6B — сборка исполнения
+
+Сборка исполнения PTK-020-R7X21-MT8-D17A6B одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-020-R7X21-MT8-D17A6B/PTK-020-R7X21-MT8-D17A6B.assy.json (Д-50).
+
+assy: out/cad/PTK-020-R7X21-MT8-D17A6B/PTK-020-R7X21-MT8-D17A6B.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-020-R7X21-MT8-D17A6B/PTK-020-R7X21-MT8-D17A6B.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 100 экземпляров, spline)…
+step: out/cad/PTK-020-R7X21-MT8-D17A6B/PTK-020-R7X21-MT8-D17A6B.step (7.5 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 13:59:47
+- Команда: python -m egm.cad PTK-020-R8X24-MT8-017FB9 --assy
+
+### PTK-020-R8X24-MT8-017FB9 — сборка исполнения
+
+Сборка исполнения PTK-020-R8X24-MT8-017FB9 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-020-R8X24-MT8-017FB9/PTK-020-R8X24-MT8-017FB9.assy.json (Д-50).
+
+assy: out/cad/PTK-020-R8X24-MT8-017FB9/PTK-020-R8X24-MT8-017FB9.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-020-R8X24-MT8-017FB9/PTK-020-R8X24-MT8-017FB9.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 100 экземпляров, spline)…
+step: out/cad/PTK-020-R8X24-MT8-017FB9/PTK-020-R8X24-MT8-017FB9.step (7.8 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 13:59:59
+- Команда: python -m egm.cad PTK-020-R7X21-MT8-EEC489 --assy
+
+### PTK-020-R7X21-MT8-EEC489 — сборка исполнения
+
+Сборка исполнения PTK-020-R7X21-MT8-EEC489 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-020-R7X21-MT8-EEC489/PTK-020-R7X21-MT8-EEC489.assy.json (Д-50).
+
+assy: out/cad/PTK-020-R7X21-MT8-EEC489/PTK-020-R7X21-MT8-EEC489.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-020-R7X21-MT8-EEC489/PTK-020-R7X21-MT8-EEC489.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 100 экземпляров, spline)…
+step: out/cad/PTK-020-R7X21-MT8-EEC489/PTK-020-R7X21-MT8-EEC489.step (7.4 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:00:10
+- Команда: python -m egm.cad PTK-032-R4X11-MT8-156FED --assy
+
+### PTK-032-R4X11-MT8-156FED — сборка исполнения
+
+Сборка исполнения PTK-032-R4X11-MT8-156FED одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R4X11-MT8-156FED/PTK-032-R4X11-MT8-156FED.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R4X11-MT8-156FED/PTK-032-R4X11-MT8-156FED.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R4X11-MT8-156FED/PTK-032-R4X11-MT8-156FED.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R4X11-MT8-156FED/PTK-032-R4X11-MT8-156FED.step (12.0 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:00:25
+- Команда: python -m egm.cad PTK-032-R8X12-MT8-0DD01F --assy
+
+### PTK-032-R8X12-MT8-0DD01F — сборка исполнения
+
+Сборка исполнения PTK-032-R8X12-MT8-0DD01F одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R8X12-MT8-0DD01F/PTK-032-R8X12-MT8-0DD01F.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R8X12-MT8-0DD01F/PTK-032-R8X12-MT8-0DD01F.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R8X12-MT8-0DD01F/PTK-032-R8X12-MT8-0DD01F.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R8X12-MT8-0DD01F/PTK-032-R8X12-MT8-0DD01F.step (12.4 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:00:41
+- Команда: python -m egm.cad PTK-032-R7X14-MT8-C0E806 --assy
+
+### PTK-032-R7X14-MT8-C0E806 — сборка исполнения
+
+Сборка исполнения PTK-032-R7X14-MT8-C0E806 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R7X14-MT8-C0E806/PTK-032-R7X14-MT8-C0E806.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R7X14-MT8-C0E806/PTK-032-R7X14-MT8-C0E806.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R7X14-MT8-C0E806/PTK-032-R7X14-MT8-C0E806.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R7X14-MT8-C0E806/PTK-032-R7X14-MT8-C0E806.step (12.6 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:00:58
+- Команда: python -m egm.cad PTK-032-R6X18-MT8-41FA20 --assy
+
+### PTK-032-R6X18-MT8-41FA20 — сборка исполнения
+
+Сборка исполнения PTK-032-R6X18-MT8-41FA20 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R6X18-MT8-41FA20/PTK-032-R6X18-MT8-41FA20.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R6X18-MT8-41FA20/PTK-032-R6X18-MT8-41FA20.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R6X18-MT8-41FA20/PTK-032-R6X18-MT8-41FA20.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R6X18-MT8-41FA20/PTK-032-R6X18-MT8-41FA20.step (12.5 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:01:15
+- Команда: python -m egm.cad PTK-032-R8X19-MT8-7335E9 --assy
+
+### PTK-032-R8X19-MT8-7335E9 — сборка исполнения
+
+Сборка исполнения PTK-032-R8X19-MT8-7335E9 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R8X19-MT8-7335E9/PTK-032-R8X19-MT8-7335E9.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R8X19-MT8-7335E9/PTK-032-R8X19-MT8-7335E9.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R8X19-MT8-7335E9/PTK-032-R8X19-MT8-7335E9.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R8X19-MT8-7335E9/PTK-032-R8X19-MT8-7335E9.step (13.5 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:01:32
+- Команда: python -m egm.cad PTK-032-R7X21-MT8-01859D --assy
+
+### PTK-032-R7X21-MT8-01859D — сборка исполнения
+
+Сборка исполнения PTK-032-R7X21-MT8-01859D одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R7X21-MT8-01859D/PTK-032-R7X21-MT8-01859D.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R7X21-MT8-01859D/PTK-032-R7X21-MT8-01859D.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R7X21-MT8-01859D/PTK-032-R7X21-MT8-01859D.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R7X21-MT8-01859D/PTK-032-R7X21-MT8-01859D.step (11.8 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:01:48
+- Команда: python -m egm.cad PTK-032-R8X17-MT8-8EEE22 --assy
+
+### PTK-032-R8X17-MT8-8EEE22 — сборка исполнения
+
+Сборка исполнения PTK-032-R8X17-MT8-8EEE22 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R8X17-MT8-8EEE22/PTK-032-R8X17-MT8-8EEE22.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R8X17-MT8-8EEE22/PTK-032-R8X17-MT8-8EEE22.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R8X17-MT8-8EEE22/PTK-032-R8X17-MT8-8EEE22.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R8X17-MT8-8EEE22/PTK-032-R8X17-MT8-8EEE22.step (12.1 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:02:04
+- Команда: python -m egm.cad PTK-032-R7X20-MT8-A631DB --assy
+
+### PTK-032-R7X20-MT8-A631DB — сборка исполнения
+
+Сборка исполнения PTK-032-R7X20-MT8-A631DB одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+кеш: out/cad/PTK-032-R7X20-MT8-A631DB/PTK-032-R7X20-MT8-A631DB.step уже на диске (сгенерирован 2026-12-18 13:59:21) — пропущен (Д-84)
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:02:07
+- Команда: python -m egm.cad PTK-032-R8X16-MT8-3D594A --assy
+
+### PTK-032-R8X16-MT8-3D594A — сборка исполнения
+
+Сборка исполнения PTK-032-R8X16-MT8-3D594A одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R8X16-MT8-3D594A/PTK-032-R8X16-MT8-3D594A.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R8X16-MT8-3D594A/PTK-032-R8X16-MT8-3D594A.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R8X16-MT8-3D594A/PTK-032-R8X16-MT8-3D594A.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R8X16-MT8-3D594A/PTK-032-R8X16-MT8-3D594A.step (11.9 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:02:23
+- Команда: python -m egm.cad PTK-032-R7X18-MT8-4E5345 --assy
+
+### PTK-032-R7X18-MT8-4E5345 — сборка исполнения
+
+Сборка исполнения PTK-032-R7X18-MT8-4E5345 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R7X18-MT8-4E5345/PTK-032-R7X18-MT8-4E5345.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R7X18-MT8-4E5345/PTK-032-R7X18-MT8-4E5345.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R7X18-MT8-4E5345/PTK-032-R7X18-MT8-4E5345.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R7X18-MT8-4E5345/PTK-032-R7X18-MT8-4E5345.step (12.0 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:02:38
+- Команда: python -m egm.cad PTK-032-R8X8-MT8-B671F6 --assy
+
+### PTK-032-R8X8-MT8-B671F6 — сборка исполнения
+
+Сборка исполнения PTK-032-R8X8-MT8-B671F6 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R8X8-MT8-B671F6/PTK-032-R8X8-MT8-B671F6.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R8X8-MT8-B671F6/PTK-032-R8X8-MT8-B671F6.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R8X8-MT8-B671F6/PTK-032-R8X8-MT8-B671F6.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R8X8-MT8-B671F6/PTK-032-R8X8-MT8-B671F6.step (11.9 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:02:54
+- Команда: python -m egm.cad PTK-032-R7X9-MT8-113424 --assy
+
+### PTK-032-R7X9-MT8-113424 — сборка исполнения
+
+Сборка исполнения PTK-032-R7X9-MT8-113424 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-032-R7X9-MT8-113424/PTK-032-R7X9-MT8-113424.assy.json (Д-50).
+
+assy: out/cad/PTK-032-R7X9-MT8-113424/PTK-032-R7X9-MT8-113424.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-032-R7X9-MT8-113424/PTK-032-R7X9-MT8-113424.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 148 экземпляров, spline)…
+step: out/cad/PTK-032-R7X9-MT8-113424/PTK-032-R7X9-MT8-113424.step (11.9 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:03:09
+- Команда: python -m egm.cad PTK-040-R6X12-MT8-C41CE3 --assy
+
+### PTK-040-R6X12-MT8-C41CE3 — сборка исполнения
+
+Сборка исполнения PTK-040-R6X12-MT8-C41CE3 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-040-R6X12-MT8-C41CE3/PTK-040-R6X12-MT8-C41CE3.assy.json (Д-50).
+
+assy: out/cad/PTK-040-R6X12-MT8-C41CE3/PTK-040-R6X12-MT8-C41CE3.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-040-R6X12-MT8-C41CE3/PTK-040-R6X12-MT8-C41CE3.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 180 экземпляров, spline)…
+step: out/cad/PTK-040-R6X12-MT8-C41CE3/PTK-040-R6X12-MT8-C41CE3.step (14.9 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:03:28
+- Команда: python -m egm.cad PTK-040-R5X14-MT8-55A192 --assy
+
+### PTK-040-R5X14-MT8-55A192 — сборка исполнения
+
+Сборка исполнения PTK-040-R5X14-MT8-55A192 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-040-R5X14-MT8-55A192/PTK-040-R5X14-MT8-55A192.assy.json (Д-50).
+
+assy: out/cad/PTK-040-R5X14-MT8-55A192/PTK-040-R5X14-MT8-55A192.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-040-R5X14-MT8-55A192/PTK-040-R5X14-MT8-55A192.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 180 экземпляров, spline)…
+step: out/cad/PTK-040-R5X14-MT8-55A192/PTK-040-R5X14-MT8-55A192.step (14.7 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:03:47
+- Команда: python -m egm.cad PTK-040-R4X12-MT8-A64C79 --assy
+
+### PTK-040-R4X12-MT8-A64C79 — сборка исполнения
+
+Сборка исполнения PTK-040-R4X12-MT8-A64C79 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-040-R4X12-MT8-A64C79/PTK-040-R4X12-MT8-A64C79.assy.json (Д-50).
+
+assy: out/cad/PTK-040-R4X12-MT8-A64C79/PTK-040-R4X12-MT8-A64C79.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-040-R4X12-MT8-A64C79/PTK-040-R4X12-MT8-A64C79.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 180 экземпляров, spline)…
+step: out/cad/PTK-040-R4X12-MT8-A64C79/PTK-040-R4X12-MT8-A64C79.step (14.9 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:04:05
+- Команда: python -m egm.cad PTK-040-R6X17-MT8-018401 --assy
+
+### PTK-040-R6X17-MT8-018401 — сборка исполнения
+
+Сборка исполнения PTK-040-R6X17-MT8-018401 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-040-R6X17-MT8-018401/PTK-040-R6X17-MT8-018401.assy.json (Д-50).
+
+assy: out/cad/PTK-040-R6X17-MT8-018401/PTK-040-R6X17-MT8-018401.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-040-R6X17-MT8-018401/PTK-040-R6X17-MT8-018401.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 180 экземпляров, spline)…
+step: out/cad/PTK-040-R6X17-MT8-018401/PTK-040-R6X17-MT8-018401.step (14.8 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:04:24
+- Команда: python -m egm.cad PTK-040-R5X15-MT8-8ED449 --assy
+
+### PTK-040-R5X15-MT8-8ED449 — сборка исполнения
+
+Сборка исполнения PTK-040-R5X15-MT8-8ED449 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-040-R5X15-MT8-8ED449/PTK-040-R5X15-MT8-8ED449.assy.json (Д-50).
+
+assy: out/cad/PTK-040-R5X15-MT8-8ED449/PTK-040-R5X15-MT8-8ED449.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-040-R5X15-MT8-8ED449/PTK-040-R5X15-MT8-8ED449.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 180 экземпляров, spline)…
+step: out/cad/PTK-040-R5X15-MT8-8ED449/PTK-040-R5X15-MT8-8ED449.step (14.6 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:04:42
+- Команда: python -m egm.cad PTK-040-R4X12-MT8-9EA990 --assy
+
+### PTK-040-R4X12-MT8-9EA990 — сборка исполнения
+
+Сборка исполнения PTK-040-R4X12-MT8-9EA990 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-040-R4X12-MT8-9EA990/PTK-040-R4X12-MT8-9EA990.assy.json (Д-50).
+
+assy: out/cad/PTK-040-R4X12-MT8-9EA990/PTK-040-R4X12-MT8-9EA990.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-040-R4X12-MT8-9EA990/PTK-040-R4X12-MT8-9EA990.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 180 экземпляров, spline)…
+step: out/cad/PTK-040-R4X12-MT8-9EA990/PTK-040-R4X12-MT8-9EA990.step (14.7 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:05:01
+- Команда: python -m egm.cad PTK-050-R6X8-MT8-02047B --assy
+
+ошибка: PTK-050-R6X8-MT8-02047B: нет деталей .02/.03 (нереализуемо или исключено) — сборка не строится
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:05:02
+- Команда: python -m egm.cad PTK-050-R5X8-MT8-185C70 --assy
+
+### PTK-050-R5X8-MT8-185C70 — сборка исполнения
+
+Сборка исполнения PTK-050-R5X8-MT8-185C70 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-050-R5X8-MT8-185C70/PTK-050-R5X8-MT8-185C70.assy.json (Д-50).
+
+assy: out/cad/PTK-050-R5X8-MT8-185C70/PTK-050-R5X8-MT8-185C70.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-050-R5X8-MT8-185C70/PTK-050-R5X8-MT8-185C70.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 220 экземпляров, spline)…
+step: out/cad/PTK-050-R5X8-MT8-185C70/PTK-050-R5X8-MT8-185C70.step (18.6 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:05:24
+- Команда: python -m egm.cad PTK-050-R4X9-MT8-374013 --assy
+
+### PTK-050-R4X9-MT8-374013 — сборка исполнения
+
+Сборка исполнения PTK-050-R4X9-MT8-374013 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-050-R4X9-MT8-374013/PTK-050-R4X9-MT8-374013.assy.json (Д-50).
+
+assy: out/cad/PTK-050-R4X9-MT8-374013/PTK-050-R4X9-MT8-374013.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-050-R4X9-MT8-374013/PTK-050-R4X9-MT8-374013.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 220 экземпляров, spline)…
+step: out/cad/PTK-050-R4X9-MT8-374013/PTK-050-R4X9-MT8-374013.step (18.5 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:05:47
+- Команда: python -m egm.cad PTK-050-R3X9-MT8-BF1F1E --assy
+
+### PTK-050-R3X9-MT8-BF1F1E — сборка исполнения
+
+Сборка исполнения PTK-050-R3X9-MT8-BF1F1E одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-050-R3X9-MT8-BF1F1E/PTK-050-R3X9-MT8-BF1F1E.assy.json (Д-50).
+
+assy: out/cad/PTK-050-R3X9-MT8-BF1F1E/PTK-050-R3X9-MT8-BF1F1E.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-050-R3X9-MT8-BF1F1E/PTK-050-R3X9-MT8-BF1F1E.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 220 экземпляров, spline)…
+step: out/cad/PTK-050-R3X9-MT8-BF1F1E/PTK-050-R3X9-MT8-BF1F1E.step (18.6 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:06:09
+- Команда: python -m egm.cad PTK-050-R6X6-MT8-EE7BA7 --assy
+
+ошибка: PTK-050-R6X6-MT8-EE7BA7: нет деталей .02/.03 (нереализуемо или исключено) — сборка не строится
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:06:10
+- Команда: python -m egm.cad PTK-050-R5X13-MT8-9094F0 --assy
+
+### PTK-050-R5X13-MT8-9094F0 — сборка исполнения
+
+Сборка исполнения PTK-050-R5X13-MT8-9094F0 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-050-R5X13-MT8-9094F0/PTK-050-R5X13-MT8-9094F0.assy.json (Д-50).
+
+assy: out/cad/PTK-050-R5X13-MT8-9094F0/PTK-050-R5X13-MT8-9094F0.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-050-R5X13-MT8-9094F0/PTK-050-R5X13-MT8-9094F0.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 220 экземпляров, spline)…
+step: out/cad/PTK-050-R5X13-MT8-9094F0/PTK-050-R5X13-MT8-9094F0.step (18.4 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:06:33
+- Команда: python -m egm.cad PTK-050-R4X12-MT8-D73014 --assy
+
+### PTK-050-R4X12-MT8-D73014 — сборка исполнения
+
+Сборка исполнения PTK-050-R4X12-MT8-D73014 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-050-R4X12-MT8-D73014/PTK-050-R4X12-MT8-D73014.assy.json (Д-50).
+
+assy: out/cad/PTK-050-R4X12-MT8-D73014/PTK-050-R4X12-MT8-D73014.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-050-R4X12-MT8-D73014/PTK-050-R4X12-MT8-D73014.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 220 экземпляров, spline)…
+step: out/cad/PTK-050-R4X12-MT8-D73014/PTK-050-R4X12-MT8-D73014.step (18.7 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:06:55
+- Команда: python -m egm.cad PTK-063-R4X8-MT8-C79CD0 --assy
+
+### PTK-063-R4X8-MT8-C79CD0 — сборка исполнения
+
+Сборка исполнения PTK-063-R4X8-MT8-C79CD0 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-063-R4X8-MT8-C79CD0/PTK-063-R4X8-MT8-C79CD0.assy.json (Д-50).
+
+assy: out/cad/PTK-063-R4X8-MT8-C79CD0/PTK-063-R4X8-MT8-C79CD0.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-063-R4X8-MT8-C79CD0/PTK-063-R4X8-MT8-C79CD0.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 272 экземпляров, spline)…
+step: out/cad/PTK-063-R4X8-MT8-C79CD0/PTK-063-R4X8-MT8-C79CD0.step (23.7 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:07:22
+- Команда: python -m egm.cad PTK-063-R3X8-MT8-4BF94A --assy
+
+### PTK-063-R3X8-MT8-4BF94A — сборка исполнения
+
+Сборка исполнения PTK-063-R3X8-MT8-4BF94A одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-063-R3X8-MT8-4BF94A/PTK-063-R3X8-MT8-4BF94A.assy.json (Д-50).
+
+assy: out/cad/PTK-063-R3X8-MT8-4BF94A/PTK-063-R3X8-MT8-4BF94A.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-063-R3X8-MT8-4BF94A/PTK-063-R3X8-MT8-4BF94A.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 272 экземпляров, spline)…
+step: out/cad/PTK-063-R3X8-MT8-4BF94A/PTK-063-R3X8-MT8-4BF94A.step (23.8 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
+
+---
+
+- Запуск: 2026-12-18 14:07:50
+- Команда: python -m egm.cad PTK-063-R3X9-MT8-47B801 --assy
+
+### PTK-063-R3X9-MT8-47B801 — сборка исполнения
+
+Сборка исполнения PTK-063-R3X9-MT8-47B801 одним STEP (Д-49): дерево рядов и деталей, слои, атрибуты CAx-IF; дубль дерева и метаданных — out/cad/PTK-063-R3X9-MT8-47B801/PTK-063-R3X9-MT8-47B801.assy.json (Д-50).
+
+assy: out/cad/PTK-063-R3X9-MT8-47B801/PTK-063-R3X9-MT8-47B801.assy.json
+techdraw: 10 чертежей деталей в out/cad/PTK-063-R3X9-MT8-47B801/PTK-063-R3X9-MT8-47B801.assy.json → drawings; листы и размеры по 3D — макрос tools/freecad_techdraw.py во FreeCAD (Д-65)
+вал Ø6, эксцентрики .03 — предварительные шага 1 (limits.shaft_d_min); окончательные — --design
+step: сборка строится (12 деталей, 272 экземпляров, spline)…
+step: out/cad/PTK-063-R3X9-MT8-47B801/PTK-063-R3X9-MT8-47B801.step (24.1 с); метаданные в STEP: 21 узлов (PROPERTY_DEFINITION, Д-50); FreeCAD: макрос tools/freecad_meta.py
+отчёт: reports/cad_report.md
