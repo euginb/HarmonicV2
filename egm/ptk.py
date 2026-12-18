@@ -1110,6 +1110,17 @@ def rim_pick_self_test():
     assert k == "W" and o["b_lim"] == 14.0 and o["shoulder"] == 0.0, o  # Д-237: пояс — зазор
     lo, hi, _ = _l_bounds({"d": 8.0}, lim)
     assert lo == 8.0 and hi <= 24.0 + 1e-9, (lo, hi)                    # l_ld_max·d = 24
+    from types import SimpleNamespace as NS                             # Д-244
+    base = dict(errors=[], d_out=200.0, d_root=176.9, width=100.0, joint={"m": 4.0}, ecc={},
+                geom={"limits": {"rows": 4}}, phasing=[0, 0, 0, 0])
+    a = NS(**base, ok=True, M=1000.0, rim={"m_web_g": 500.0, "brg_pass": True},
+           life={"L10h": 21600, "L_req_h": 20000})
+    b = NS(**base, ok=True, M=1000.0, rim={"m_web_g": 300.0, "brg_pass": False},
+           life={"L10h": 10300, "L_req_h": 20000})
+    assert _l_crit(a, 12.0) < _l_crit(b, 9.0), "ресурс раньше массы"
+    c = NS(**base, ok=False, M=900.0, rim={}, life={})
+    e = NS(**{**base, "errors": ["D > d_out_max"]}, ok=False, M=950.0, rim={}, life={})
+    assert _l_crit(c, 10.0) < _l_crit(e, 10.0), "без ошибки габарита раньше большего M"
     return True
 
 
@@ -1338,7 +1349,7 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         if lim.ring_ov_mode == "mono":
             r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
                               f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
-                              f"(CP-136c, OQ-51); CAD: монолит .01 и карманы .07A — CP-136d (rev17.8/18.4)")
+                              f"(CP-136c, OQ-51)")
             if mono and lim.d_out_max and d1 < lim.d_out_max - 1e-9:
                 r.warnings.append(f"венец .01: D {d1:g} < {lim.d_out_max:g} — наружный Ø точится, "
                                   f"стенка {(d1 - d_root) / 2:.2f} мм; тонкая стенка — после Р-2, "
@@ -1381,8 +1392,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
                                          rol["l"], pitch, lim.rows, lim)
             r.warnings += r.spacer.pop("warnings")
             r.parts += ptk_parts.spacer_parts(r.id, r.spacer, lim.rows)
-            r.warnings += ptk_parts.sep_gap_check(r.sep, r.spacer, lim, rol["l"], hb,
-                                                  (brg or {}).get("B", 0.0))   # Д-240
+            r.errors += ptk_parts.sep_gap_check(r.sep, r.spacer, lim, rol["l"], hb,
+                                                (brg or {}).get("B", 0.0))     # Д-240/Д-244: ошибка геометрии
     if (brg is not None or gen == "eccentric") and not r.errors:
         bt = {**brg, "B": rol["l"]} if gen == "rim" else brg       # CP-96: дорожка обода = l
         t = ptk_force.torque(n, z, a, R, D, rol["l"], rol.get("type", "roller"), bt, lim,
@@ -1576,7 +1587,7 @@ def sep_scan(r, lim, bears, rol):
 
 # ─── Д-208: кэш оптимальной длины тела ─────────────────────────────────────────
 _L_CACHE = {"path": None, "data": None, "dirty": False, "hit": 0, "miss": 0, "verify": 0, "bad": []}
-L_CACHE_REV = 4          # Д-213/Д-239: смена формул поиска l -> новый ключ (4: критерий — масса строки)
+L_CACHE_REV = 5          # Д-213/Д-239/Д-244: 5 — ресурс подшипника раньше массы
 PROGRESS = {"quiet": False, "t0": None}                 # Д-210
 
 
@@ -1625,14 +1636,24 @@ def _l_key(lim, u, r0, gen, mount, mounts, fast, m_req, mat, bears):
     return hashlib.sha1(s.encode()).hexdigest()[:20]
 
 
+def _life_k(r):
+    """Д-244: запас ресурса min(1, L10h/L_req_h); нет данных — 1 (нейтрально)."""
+    lf = getattr(r, "life", None) or {}
+    lh, lr = float(lf.get("L10h") or 0.0), float(lf.get("L_req_h") or 0.0)
+    return round(min(1.0, lh / lr), 2) if lh > 0 and lr > 0 else 1.0
+
+
 def _l_crit(r, l):
-    """Д-212/Д-239: достигнут M_req -> min масса строки m_total, D, l; иначе наибольший M,
-    затем та же масса. Масса — ptk_parts.row_mass (та же формула, что в Excel SPEC-10):
-    венец .01 + ряды·(обод .18B + подшипник генератора); у mono длина венца (z_h) уже в
-    _mono_mass, поэтому отдельный z_h не нужен (Д-228 снят)."""
+    """Д-212/Д-239/Д-244: ok -> подшипник прошёл Д-200 -> запас ресурса -> масса строки -> D -> l.
+    Не ok: сначала без ошибок (габарит), затем наибольший M, затем то же. Масса —
+    ptk_parts.row_mass (как в Excel). Без ресурса критерий менял проходящий подшипник на
+    запасной ради массы (u=50 R_D4x12: 16016 -> 6-7000113, L10h 21.6 -> 10.3 тыс. ч)."""
     m = round(float(ptk_parts.row_mass(r)[0] or 0.0), 2)
     D = float(r.d_out or 0.0)
-    return (0, m, D, l) if r.ok else (1, -float(r.M or 0.0), m, l)
+    fail = 1 if (getattr(r, "rim", None) or {}).get("brg_pass") is False else 0
+    if r.ok:
+        return (0, fail, -_life_k(r), m, D, l)
+    return (2 if r.errors else 1, -float(r.M or 0.0), fail, -_life_k(r), m, l)
 
 
 def _l_bounds(r0, lim):
