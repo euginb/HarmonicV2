@@ -489,3 +489,13 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [ ] З: МКЭ по `rows_w` (усреднять u_r по z в [z0, z1] ряда), приёмка C ∈ [0.7; 1.4] по рядам и m = 2…6 — в т. ч. по 12 бывшим не-ok строкам
 - [ ] З: ГУ на зубьях K-mono (u_θ на гранях, одна связь u_z, торец B свободен); разрезы 3 сборок; OQ-75, OQ-72, n_lim 16016; OQ-78 — rim
 
+### rev21.6 — Д-252: результаты МКЭ mono-дек (З, `e23a030`), правка `fea_result` (C по m = 4), реестр 71 accepted
+
+- [x] З: 27 прогонов M_ov-1 mono-дек (18.12, ccx ok), 71 result.yaml (44 free + 27 mono), реестр; 3 заявки u = 63 (47B801, D5277B, C79CD0) — без `job.inp`/`check.yaml` (не считались)
+- [x] SA: найдено — 27 mono-result были `returned` с C = 4e−06: `fea_result.amp2` берёт m = 2 шага load, а в mono-деке фазы рядов 0/90/180/270 гасят m = 2; compare section ok, определяющая гармоника m = 4 (ratio 1.00015)
+- [x] SA: `tools/fea_result.py` — `c_mono(chk)`: для mono C = `ratio` наибольшей по |ref| гармоники шага load (compare, basis section); `status` accepted/returned по compare.ok; note с номером гармоники
+- [x] SA: 27 result.yaml пересобраны → все accepted; реестр 71 прогон, все accepted; `fea --check` ok; C mono 0.99446…1.0002 (ср. 0.9999), free 0.98557…1.02976 (0.99833); вне [0.7; 1.4] — нет
+- [x] SA: перепрогон `calc --publish` + `design --publish` rc 0: 32 строки, ok 18/14, e 16, w 207 — без изменений (`fea_apply: false`); `calib_rev` 1618a8cb; M_ov: [✓] 27 строк, [≈] 3 (u = 63)
+- [ ] З: 3 прогона u = 63 — `PTK-063-R3X9-MT8-47B801`, `PTK-063-R3X9-MT8-D5277B`, `PTK-063-R4X8-MT8-C79CD0` (есть load.yaml + request.yaml, нет job.inp/check.yaml)
+- [ ] М: ревью `c_mono` — правомерно ли C по m = 4 шага load как C для mono, или ждать методику rows_w по рядам (Д-249)
+
