@@ -793,6 +793,53 @@ def teeth(d_root, d_out, u, lim):
             "M_t": fl(Mt), "M_z": fl(M), "by": by}
 
 
+TOOTH_BH = 1.8          # CP-135 (Д-181): конструктивно b_осн ≥ 1.8·h
+TOOTH_AX = 0.2          # как ptk_layout.tooth_ax: зазор зуба по торцу кармана .07A, мм
+TOOTH_FLOOR = 3.0       # как ptk_layout.tooth_floor: донышко кармана .07A, мм
+
+
+def tooth_check(joint, M, u, lim, tA=None):
+    """CP-135 (Д-181): проверка торцевых зубьев венца и перемычки крышки .07A при моменте M.
+
+    Нагрузка M_R = M·(u+1)/u (Д-152: M_in + M_out + M_R = 0), K = ring_z_K = 2.
+    Пояс зуба r_in…r_out, Δr = dr, высота h = ring_z_h, основание b = ring_z_b:
+      смятие σ = K·M_R/(N·r_m·h·Δr) ≤ ring_z_sig (100 МПа, фреттинг без покрытия);
+      срез   τ = K·M_R/(N·r_m·b·Δr) ≤ ring_z_tau (60 МПа);
+      изгиб  σ_b = 3·F_t·h/(Δr·b²), F_t = M_R/(N·r_m) ≤ ring_z_sig; конструктивно b ≥ 1.8·h.
+    Перемычка .07A: смятие — та же формула (грань зуба в пазу), срез по толщине tA
+    (mono: tA = z_h + tooth_ax + tooth_floor, как ptk_layout; для MT8: 9.2 мм):
+      τ_A = K·M_R/(N·r_m·tA·Δr) ≤ ring_z_tau.
+    M — момент строки, Н·м; поля для joint: M_R, sig, tau, sig_b, tauA, tA, b_over_h,
+    tooth_use (наибольшее σ/[σ]), tooth_by (что ограничивает), tooth_ok.
+    Предел M_z в teeth() — по смятию/срезу зуба; перемычка .07A в M_z не входит
+    (отдельная проверка: при tA 9.2 её предел ≈ 0.92·M_z — вопрос М)."""
+    N = int(joint.get("N") or 0)
+    rm, dr = float(joint.get("rm") or 0.0), float(joint.get("dr") or 0.0)
+    h, b, K = float(lim.ring_z_h), float(lim.ring_z_b), float(lim.ring_z_K)
+    if tA is None and getattr(lim, "ring_joint", "bolts") == "mono" and h > 0:
+        tA = round(h + TOOTH_AX + TOOTH_FLOOR, 2)
+    out = {"tA": tA, "b_over_h": round(b / h, 2) if h > 0 else 0.0}
+    if N < 1 or rm <= 0 or dr <= 0 or h <= 0 or b <= 0 or u <= 1 or M <= 0:
+        return {**out, "tooth_ok": False, "tooth_by": "нет пояса зуба", "tooth_use": 0.0}
+    MR = M * (u + 1) / u
+    F = MR * 1000 / (N * rm)
+    sig = K * MR * 1000 / (N * rm * h * dr)
+    tau = K * MR * 1000 / (N * rm * b * dr)
+    sig_b = 3 * F * h / (dr * b * b)
+    chk = [("смятие", sig, lim.ring_z_sig), ("срез", tau, lim.ring_z_tau),
+           ("изгиб", sig_b, lim.ring_z_sig)]
+    if tA:
+        tauA = K * MR * 1000 / (N * rm * float(tA) * dr)
+        out["tauA"] = round(tauA, 1)
+        chk.append(("срез .07A", tauA, lim.ring_z_tau))
+    by, use = max(((nm, s / a) for nm, s, a in chk if a > 0), key=lambda x: x[1])
+    if b < TOOTH_BH * h - 1e-9:
+        by, use = "b < 1.8·h", max(use, TOOTH_BH * h / b)
+    return {**out, "M_R": round(MR, 1), "sig": round(sig, 1), "tau": round(tau, 1),
+            "sig_b": round(sig_b, 1), "tooth_use": round(use, 3), "tooth_by": by,
+            "tooth_ok": bool(use <= 1.0 + 1e-9)}
+
+
 def _keep(d, lim):
     """CP-136d (Д-180): труба d_out_max — заготовка всегда; если подобранный D отличается
     от неё не больше ring_d_keep, наружный Ø не точится (D = d_out_max), иначе — точится до D."""
@@ -849,6 +896,15 @@ def joint_self_test():
     assert _cad_rim.self_test()
     return True
 
+
+    jt = teeth(174.9, 203.0, 32, lim)                      # CP-135 (Д-181): tooth_check
+    tc = tooth_check(jt, 0.9 * jt["M_z"], 32, lim)
+    assert abs(tc["sig"] - 90.0) < 0.2 and abs(tc["tauA"] - 58.7) < 0.2, tc
+    assert tc["tooth_ok"] and tc["tooth_by"] == "срез .07A" and tc["tA"] == 9.2, tc
+    assert abs(tc["b_over_h"] - 3.33) < 1e-9 and abs(tc["sig_b"] - 21.6) < 0.3, tc
+    assert tooth_check(jt, jt["M_z"], 32, lim)["tooth_ok"] is False          # перемычка 65.2 > 60
+    assert tooth_check(jt, 0.5 * jt["M_z"], 32, lim, tA=2.0)["tooth_ok"] is False
+    assert tooth_check(jt, 0.0, 32, lim)["tooth_ok"] is False
 
 
 
@@ -1439,6 +1495,11 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
                                f"< M_req {m_req:g} Н·м (Д-173)")
             return r2
         r.fea = fea.marks(cand, r.fea)                   # CP-139: метка у каждого предела
+        if mono and r.joint.get("rm"):                  # CP-135 (Д-181): зубья и перемычка .07A
+            r.joint.update(tooth_check(r.joint, r.M, u, lim))
+            if not r.joint["tooth_ok"]:
+                r.errors.append(f"зубья венца: запас {r.joint['tooth_use']:g} по «{r.joint['tooth_by']}» "
+                                f"< 1 при M {r.M:g} Н·м (CP-135, Д-181)")
         r.calib_rev = fea.registry(lim)["calib_rev"]
         if r.rim:                                        # CP-96: прогиб обода при принятом M, мм
             r.rim["dfl"] = (round(r.rim["dfl_allow"] * r.M / r.rim["M_ov"], 4)
