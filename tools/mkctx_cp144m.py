@@ -62,19 +62,16 @@ def main():
     ap.add_argument("--base", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--decisions-from", default="## Д-200")
+    ap.add_argument("--label", default="rev20.7")
+    ap.add_argument("--date", default="2026-12-17")
     a = ap.parse_args()
     head = git("rev-parse", "--short", "HEAD").strip()
     out = []
     add = out.append
-    add(f"""# CTX-cp144m-rev19.6 — контекст для модели (CP-144: Д-209, Д-210, подбор подшипника)
+    add(f"""# CTX-cp144m-{a.label} — контекст для модели (CP-144)
 
-Дата: 2026-12-13. База диффа: **{a.base}**, рабочее дерево: **{head}** (ветка main, прямой коммит).
-Прошлый контекст: CTX-cp144m-rev19.5.md (база 5280e65, head 9d7559a).
-Приложен прошлый ответ модели (разбор rev19.5) — наш ответ на него: `response_rev196.md`.
-
-В этом контексте есть всё, чего не хватало для патча 4d и Д-209: `egm/duty.py`,
-`specs/duty.yaml`, полный `egm/ptk_rim18.py`, `egm/ptk_doc.py`, `egm/ptk_design.py`,
-`egm/ptk_layout.py`, плюс сверочная таблица ID/подшипник/M по строкам.
+Дата: {a.date}. База диффа: **{a.base}**, рабочее дерево: **{head}** (ветка {git("branch", "--show-current").strip()}).
+Дифф — от прошлого ревью (голова CTX-cp144m-rev19.6, {a.base}) до HEAD; полные тексты модулей и конфигов — по состоянию HEAD.
 
 """)
     add("\n## Состояние git\n\n```\n" + git("log", "--oneline", "-12") + "```\n")
@@ -109,7 +106,7 @@ def main():
     Path(a.out + ".manifest.json").write_text(json.dumps({
         "file": Path(a.out).name, "bytes": len(text.encode()),
         "sha256": hashlib.sha256(text.encode()).hexdigest(),
-        "base": a.base, "head": head, "date": "2026-12-13"}, ensure_ascii=False, indent=1), encoding="utf-8")
+        "base": a.base, "head": head, "date": a.date}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("CTX bytes", len(text.encode()), "->", a.out)
 
 

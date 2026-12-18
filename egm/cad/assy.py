@@ -16,7 +16,6 @@ from pathlib import Path
 
 from egm import products, ptk_profile, ptk_rim18
 from egm.cad import (ptk_collar, ptk_cover, ptk_ecc, ptk_hub, ptk_rim, ptk_ring, ptk_sep,
-
                      ptk_shaft, ptk_spacer, step, techdraw)
 
 LAYERS = {"01": ("01_RING", "венец"), "02": ("02_CAGE", "сепаратор"),

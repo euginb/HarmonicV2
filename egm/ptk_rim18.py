@@ -191,7 +191,7 @@ def self_test():
 
 def m_web(D, d, b, t, lim=None, o=None):
     """R-1/Д-214: масса .18B (двутавр) по геометрии обода — для ранжирования в rim_pick.
-    T	то же, что variant(key="web"), но без cfg/M: массе не нужны. Возвращает (m_г, mass_k)
+    То же, что variant(key="web"), но без cfg/M: массе не нужны. Возвращает (m_г, mass_k)
     или (None, None), если проточка/стенка не помещаются (тогда в отборе остаётся сплошной)."""
     p, L = {**RIM18, **(o or {})}, _lim(lim)
     tt, th = float(p["t_track"]), float(p["t_hub"])
