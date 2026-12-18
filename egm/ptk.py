@@ -1338,7 +1338,7 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         if lim.ring_ov_mode == "mono":
             r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
                               f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
-                              f"(CP-136c, OQ-51); CAD .01/.07 монолита — CP-136d")
+                              f"(CP-136c, OQ-51); CAD: монолит .01 и карманы .07A — CP-136d (rev17.8/18.4)")
             if mono and lim.d_out_max and d1 < lim.d_out_max - 1e-9:
                 r.warnings.append(f"венец .01: D {d1:g} < {lim.d_out_max:g} — наружный Ø точится, "
                                   f"стенка {(d1 - d_root) / 2:.2f} мм; тонкая стенка — после Р-2, "
