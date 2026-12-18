@@ -200,6 +200,43 @@ def spacers(d_root, d_out, d_bc, d_clear, l, pitch, rows, lim):
             "web": web, "pos": pos, "warnings": warns}
 
 
+def sep_gap_check(sep, spacer, lim, l, hb, B):
+    """Д-240: пояс hb — добавка к шагу ряда (Д-226), а не толщина пояса.
+
+    Шаг ряда pitch = max(l + hb, B); окно h = l + sep_gap; z0_k от торца. Расстояние между
+    окнами соседних рядов h_mid = pitch + row_gap − h = hb + row_gap − sep_gap при шаге по
+    поясу (l + hb >= B), иначе row_gap + B − l − sep_gap. Это же — толщина межрядной шайбы
+    .05 (h шайбы = h_mid) и высота пояса сепаратора в CAD между окнами. h_end = row_gap +
+    (pitch − h)/2. -> список расхождений; пусто — сходится."""
+    g = float(getattr(lim, "sep_gap", 0.0) or 0.0)
+    pitch = max(float(l) + float(hb), float(B or 0.0))
+    h = round(float(l) + g, 3)
+    zh = round(pitch + lim.row_gap - h, 3)
+    ze = round(lim.row_gap + (pitch - h) / 2, 3)
+    w, rw = [], sep.get("rows") or []
+    if abs(sep["h"] - h) > 1e-6:
+        w.append(f"сепаратор: окно h {sep['h']:g} ≠ l + sep_gap {h:g}")
+    if rw and abs(round(rw[0]["z0"], 3) - ze) > 1e-6:
+        w.append(f"сепаратор: z0 ряда 1 {rw[0]['z0']:g} ≠ h_end {ze:g} (hb {hb:g})")
+    for k in range(len(rw) - 1):
+        dz = round(rw[k + 1]["z0"] - rw[k]["z0"] - sep["h"], 3)
+        if abs(dz - zh) > 1e-6:
+            w.append(f"сепаратор: зазор между окнами рядов {k + 1}/{k + 2} = {dz:g} ≠ {zh:g} "
+                     f"(hb {hb:g} + row_gap {lim.row_gap:g} − sep_gap {g:g})")
+    L = round(len(rw) * pitch + (len(rw) + 1) * lim.row_gap, 3)
+    if abs(sep["length"] - L) > 1e-6:
+        w.append(f"сепаратор: длина {sep['length']:g} ≠ {L:g} (ряды {len(rw)}, шаг {pitch:g})")
+    b = sep.get("band") or {}
+    if b and abs(b.get("h_mid", 0.0) - zh) > 1e-6:
+        w.append(f"сепаратор: пояс h_mid {b['h_mid']:g} ≠ {zh:g}")
+    sp = spacer or {}
+    if sp.get("h_mid") is not None and abs(sp["h_mid"] - zh) > 1e-6:
+        w.append(f"шайба .05: h_mid {sp['h_mid']:g} ≠ {zh:g}")
+    if sp.get("h_end") is not None and abs(sp["h_end"] - ze) > 1e-6:
+        w.append(f"шайба .05: h_end {sp['h_end']:g} ≠ {ze:g}")
+    return w
+
+
 
 def spacer_parts(cid, sp, rows):
     """Детали .05<вариант>: вариант — по толщине; pos — места в пакете (0 — торец входа)."""
@@ -309,6 +346,14 @@ def self_test():
                                     "PTK-T.03D"], p
     sp = spacers(69.8, 88.0, 80.0, 4.5, 4.2, 7.0, 4, lim)           # Д-53
     assert (sp["h_end"], sp["h_mid"]) == (2.375, 3.75) and not sp["warnings"], sp   # Д-223: минус sep_gap
+    Ls = SimpleNamespace(row_gap=1.0, sep_gap=0.05, spacer_gap=0.0)     # Д-240: A631DB, hb 8
+    sx = {"h": 20.05, "length": 117.0, "rows": [{"row": k + 1, "z0": round(4.975 + 29 * k, 3)}
+                                                for k in range(4)], "band": {"h_mid": 8.95}}
+    spx = spacers(174.9, 175.9, 180.0, 0.0, 20.0, 28.0, 4, Ls)
+    assert not sep_gap_check(sx, spx, Ls, 20.0, 8.0, 16.0), sep_gap_check(sx, spx, Ls, 20.0, 8.0, 16.0)
+    assert (spx["h_mid"], spx["h_end"]) == (8.95, 4.975), spx
+    assert sep_gap_check({**sx, "rows": [{"row": 1, "z0": 4.975}, {"row": 2, "z0": 32.0}]},
+                         spx, Ls, 20.0, 8.0, 16.0), "зазор 6.975 != 8.95"
     assert abs(sum(x["h"] for x in sp["pos"]) + 4 * 4.25 - 33.0) < 1e-6, ("шайбы + окна = B", sp)   # Д-223: окно l+sep_gap
     q = spacer_parts("PTK-T", sp, 4)
     assert [(x["id"], x["pos"]) for x in q] == [("PTK-T.05A", [0, 4]), ("PTK-T.05B", [1, 2, 3])], q

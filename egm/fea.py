@@ -85,12 +85,13 @@ def ring_key(r, lim, mode=None):
     params = {"n": int(_g(r, "n")), "z": int(_g(r, "z")), "a_w": round(float(_g(r, "a_w")), 3),
               "R_sum": round(float(_g(r, "R_sum")), 3), "d_root": round(float(_g(r, "d_root")), 2),
               "t": round(t, 3), "b": round(b, 3), "mode": mode, "rows": int(lim.rows),
-              "phases": [round(float(p), 3) for p in lim.row_phases] if mode == "pack" else [],
-              "N": None}                                 # опорные зубья — CP-136
+              "phases": [round(float(p), 3) for p in lim.row_phases]
+              if mode in ("pack", "mono") else [],     # Д-240: mono зависит от фаз рядов
+              "N": int(ro.get("teeth") or 0) if mode == "mono" else None}   # зубья — CP-136
     coords = {"t_Rc": round(t / Rc, 5), "b_Rc": round(b / Rc, 5), "n": int(_g(r, "n")),
               "depth_t": round(depth / t, 5) if t else 0.0}
     return {"limiter": "M_ov", "form": "M_ov/1", "params": params, "coords": coords,
-            "cat": {"mode": mode, "N": None}, "hash": _hash("M_ov/1", params)}
+            "cat": {"mode": mode, "N": params["N"]}, "hash": _hash("M_ov/1", params)}
 
 
 def check_run(d):
@@ -302,14 +303,21 @@ def ring_load(r, lim, mode=None):
     t_, Rc_ = float(ro["t"]), float(ro["Rc"])
     al, ks = ptk_force.ring_thick(t_, Rc_, lim)
     _, ks0 = ptk_force.ring_thick(t_, Rc_, lim, nu=0.0)
-    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks)
-    uk = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks0)
-    u0 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm)
     pitch = (float(_g(r, "width")) - (lim.rows + 1) * lim.row_gap) / lim.rows
+    shell = None                                       # CP-136c (Д-240): K-mono — оболочка как ring_ov
+    if mode == "mono":
+        shell = (round(t_, 6), round(Rc_, 6), float(ro["b"]), round(pitch, 6), lim.row_gap,
+                 int(ro.get("teeth") or lim.ring_teeth))
+    u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks,
+                             shell)
+    uk = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks0,
+                             shell)
+    u0 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm,
+                             shell=shell)
     rows = [{"row": i + 1, "phase": float(p),
              "z_c": round(lim.row_gap * (i + 1) + pitch * (i + 0.5), 3)}
             for i, p in enumerate(lim.row_phases)]
-    act = rows if mode == "pack" else rows[:1]
+    act = rows if mode in ("pack", "mono") else rows[:1]   # Д-240: K-mono — силы всех рядов
     cases = []
     for j in sorted({u1["j_W"], u1["j_M"]}):
         k, loads = ptk_force.ring_loads(n, z, a, R, lim.rows, j)

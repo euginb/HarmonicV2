@@ -165,6 +165,27 @@ def plan(cfg):
     return {"rows": rows, "root": root, "B": sep["length"], "pitch": pitch}
 
 
+def sep_check(cfg, p=None):
+    """Д-240: раскладка сепаратора CAD (.02) против расчёта: шаг ряда = pitch_row (Д-226),
+    центр окна ряда = середина ряда zc. -> список расхождений."""
+    p = p or plan(cfg)
+    g, sep = cfg["geom"], cfg["sep"]
+    brg = g.get("bearing") or {}
+    hb = float(cfg.get("hb") or 0.0)
+    pitch = max(float(g["roller"]["l"]) + hb, float(brg.get("B") or 0.0))
+    w = []
+    if abs(p["pitch"] - pitch) > 1e-6:
+        w.append(f"сепаратор CAD: шаг ряда {p['pitch']:g} ≠ {pitch:g} (l + hb, B)")
+    for r, win in zip(p["rows"], sep["rows"]):
+        if win["row"] != r["row"]:
+            w.append(f"сепаратор CAD: ряд {r['row']} против окна ряда {win['row']}")
+            continue
+        dz = round(r["zc"] - (win["z0"] + sep["h"] / 2), 3)
+        if abs(dz) > 1e-6:
+            w.append(f"сепаратор CAD: ряд {r['row']} — центр окна и zc расходятся на {dz:g} мм")
+    return w
+
+
 def items(p):
     """Определения деталей в порядке появления -> [(id, nn)]."""
     seen = {}
