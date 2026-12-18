@@ -1381,6 +1381,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
                                          rol["l"], pitch, lim.rows, lim)
             r.warnings += r.spacer.pop("warnings")
             r.parts += ptk_parts.spacer_parts(r.id, r.spacer, lim.rows)
+            r.warnings += ptk_parts.sep_gap_check(r.sep, r.spacer, lim, rol["l"], hb,
+                                                  (brg or {}).get("B", 0.0))   # Д-240
     if (brg is not None or gen == "eccentric") and not r.errors:
         bt = {**brg, "B": rol["l"]} if gen == "rim" else brg       # CP-96: дорожка обода = l
         t = ptk_force.torque(n, z, a, R, D, rol["l"], rol.get("type", "roller"), bt, lim,
@@ -1538,7 +1540,7 @@ def sep_scan(r, lim, bears, rol):
         l = round(lim.sep_l_scan_min + i * lim.sep_l_scan_step, 3)
         if l < r.Drol - 1e-9:                       # короче диаметра — не ролик
             continue
-        sep = _sep_at(r.sep, l, max(l, bB) + r.hb, lim)
+        sep = _sep_at(r.sep, l, pitch_row(l, bB, r.hb), lim)   # Д-240: шаг как в calc
         r_asm = (None if lim.sep_asm_gap is None else
                  (r.Dgen / 2 + r.a_w + lim.sep_asm_gap, r.d_tip / 2 - lim.sep_asm_gap))
         sep["band"] = ptk_parts.sep_band(sep, r.d_root, lim, r.band_fill, r_asm)

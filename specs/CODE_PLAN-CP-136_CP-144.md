@@ -377,4 +377,12 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [ ] З: `n_lim` для 16016 по каталогу DINROLL; CAD — радиальный зазор бурта обода (b_seat > l) под поясом сепаратора
 - [x] SA: Д-239 (решение З 17.12) — критерий `l` = масса строки `m_total` (`ptk_parts.row_mass`, общая формула с Excel); `_z_h` снят; `L_CACHE_REV = 4`, l-кэш перестроен (0/29); перепрогон: строк 32, ok 18/14, предупреждений 216, изменено строк 3
 - [ ] OQ-78: закрыт фильтром Д-238 для `gen = rim`; конические — отдельная задача (`gen = bearing`, парная установка, регулировка)
-- [ ] SA: `ring_unit(mode="mono")` (CP-136c) — после перепрогона
+- [x] SA: `ring_unit(mode="mono")` (CP-136c) — export K-mono: `fea.ring_load` передаёт `shell` в `ring_unit` (как `ring_ov`), в силы — все ряды, ключ K-mono с N зубьев и фазами; `fea.export <id> --mode mono` пишет `M_ov-1-K-mono/load.yaml`
+
+### rev20.9 — Д-240: пояс hb в геометрии сепаратора и сверка CAD
+
+- [x] SA: `ptk_parts.sep_gap_check(sep, spacer, lim, l, hb, B)` — зазор между окнами `h_mid = pitch + row_gap − h = hb + row_gap − sep_gap` (при шаге по hb) = h шайбы .05; `h_end = row_gap + (pitch − h)/2`; вызов в `calc` → предупреждения; self-test на A631DB (hb 8 → 8,95)
+- [x] SA: `sep_scan` — шаг `max(l, B) + hb` заменён на `pitch_row(l, B, hb)` (при B > l давало лишний hb)
+- [x] SA: `egm.cad.assy.sep_check(cfg)` — шаг CAD = pitch_row и центр окна ряда = zc
+- [x] SA: CP-136c — `fea.ring_load(mode="mono")` работает (shell, все ряды, ключ с N и фазами)
+- [x] SA: перепрогон `calc --publish` + `design --publish` (rc 0): 32 строки, ok 18/14, ID не менялись; отчёт `report_rev209_hb.md`
