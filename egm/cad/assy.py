@@ -186,6 +186,27 @@ def sep_check(cfg, p=None):
     return w
 
 
+def radial_check(cfg):
+    """Д-245 (rev21.3): радиальная сверка CAD — шайба .05 против пояса .02, пояс против венца .01,
+    бурт обода .18 (b_over > 0) против пояса. -> список расхождений; пусто — сходится."""
+    g, sep, sp, rim = cfg["geom"], cfg.get("sep") or {}, cfg.get("spacer") or {}, cfg.get("rim") or {}
+    lim = g.get("limits") or {}
+    c = float(lim.get("sep_gap") or 0.0)
+    band = (sep.get("band") or {}).get("r_band") or [sep.get("r_in"), sep.get("r_out")]
+    if band[0] is None or band[1] is None:
+        return []
+    w = []
+    r_in = sp.get("r_in")
+    d_root = cfg.get("d_root")
+    if r_in is not None and r_in < band[1] + c - 1e-9:
+        w.append(f"шайба .05: r_in {r_in:g} < r_band[1] {band[1]:g} + {c:g} — шайба заходит на пояс .02")
+    if d_root and band[1] > d_root / 2 - c + 1e-9:
+        w.append(f"пояс .02: r_band[1] {band[1]:g} > d_root/2 {d_root / 2:g} − {c:g} — пояс выходит за венец .01")
+    if rim.get("b_over") and rim.get("D") and rim["D"] / 2 + c > band[0] + 1e-9:
+        w.append(f"бурт обода .18 (b_over {rim['b_over']:g}): D/2 {rim['D'] / 2:g} + {c:g} > r_band[0] {band[0]:g}")
+    return w
+
+
 def items(p):
     """Определения деталей в порядке появления -> [(id, nn)]."""
     seen = {}

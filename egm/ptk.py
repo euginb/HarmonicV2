@@ -58,6 +58,7 @@ class PtkLimits:
     sigma_H_point: float = 3000.0  # допускаемое σ_H, точечный контакт (шарик), МПа (OQ-08)
     s0_brg: float = 1.0           # запас статической грузоподъёмности подшипника, C0/P0
     duty: str = ""                # Д-201: профиль режима (specs/duty.yaml), пусто — без ресурса
+    life_k: float = 1.0           # Д-246: запас ресурса сверх L_req (L_req·life_k); вариант u_calc[u][M_req] может задать
     s0_peak: float = 1.5          # Д-201: запас по C0 при M_req
     s0_em: float = 1.0            # Д-201: запас по C0 при аварийном M_em = k_em·M_req
     rim_bow_max: float = 0.005    # Д-198/OQ-72: прогиб дорожки .18B вдоль тела, мм; 0.5·бомбина
@@ -237,7 +238,7 @@ def _load(cls, d):
 # CP-101 (Д-124): параметры слоя u_calc → u → ALL → M_req
 NUM_KEYS = ("r_step", "r_up_max", "band_h_list")          # перебор
 LIST_KEYS = ("mounts", "rollers", "gen_types", "materials")   # перечни (пустой — без ограничения)
-VARIANT_KEYS = NUM_KEYS + LIST_KEYS
+VARIANT_KEYS = NUM_KEYS + LIST_KEYS + ("life_k",)     # Д-246: запас ресурса — опция варианта
 VARIANT_RESERVED = ()                         # зарезервировано на доработку
 
 
@@ -275,6 +276,11 @@ def _parse_params(where, prm):
         if not hb or list(hb) != sorted(hb) or hb[0] < 0:
             raise ValueError(f"{where}.band_h_list: высоты пояса по возрастанию и ≥ 0, мм")
         out["band_h_list"] = hb
+    if "life_k" in prm:
+        v = float(prm["life_k"])
+        if not v >= 1.0:
+            raise ValueError(f"{where}.life_k: запас ресурса сверх L_req должен быть ≥ 1")
+        out["life_k"] = v
     for k, allowed, note in (("mounts", None, "ring_mounts"),
                              ("rollers", None, "vendor_prices.yaml → rollers"),
                              ("gen_types", GEN_TYPES, "типы генератора (Д-42)"),
@@ -404,6 +410,8 @@ def _scope(prm, rollers, mounts, lim, where):
 def _variant_limits(lim, params):
     """CP-99: пределы перебора варианта — только числовые ключи (r_step, r_up_max, band_h_list)."""
     kw = {k: params[k] for k in NUM_KEYS if k in params}
+    if "life_k" in params:                            # Д-246: запас ресурса сверх L_req
+        kw["life_k"] = float(params["life_k"])
     return replace(lim, **kw) if kw else lim
 
 
@@ -1022,6 +1030,8 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None, hb=0.0):
     best, best_ok, allow = None, None, lim.rim_dfl_k * a
     b_lim = max(lim.rim_brg_b_max_k * l, l + max(lim.rim_brg_b_over, hb))   # Д-226: пояс — зазор
     prof = bearings.duty_profile(lim.duty)[0] if getattr(lim, "duty", "") else None
+    if prof and float(getattr(lim, "life_k", 1.0) or 1.0) != 1.0:   # Д-246: запас ресурса
+        prof = {**prof, "L_req_h": float(prof.get("L_req_h", 0.0)) * lim.life_k}
     P1 = 1000.0 / (lim.s0_brg * MB1) if MB1 > 0 else 0.0          # Н на 1 Н·м, от кандидата не зависит
     for k, b in bears.items():
         if (k.startswith("_") or b["d"] < need_d - 1e-9
@@ -1451,6 +1461,8 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
     r.ok = not r.errors
     if brg is not None and lim.duty:                 # Д-201/Д-202: ресурс — справочно
         prof, drev = bearings.duty_profile(lim.duty)
+        if float(getattr(lim, "life_k", 1.0) or 1.0) != 1.0:   # Д-246: запас ресурса сверх L_req
+            prof = {**prof, "L_req_h": float(prof.get("L_req_h", 0.0)) * lim.life_k}
         m_ref = m_req if m_req and r.M + 1e-6 >= m_req else r.M
         bl = {**brg, "C": r.rim["C_eff"]} if r.rim.get("C_eff") else brg      # Д-203
         r.life = bearings.life(bl, _p1(r, brg, lim), m_ref, prof, drev)
@@ -1615,6 +1627,8 @@ def _l_cache_path():
 def _lim_digest(lim):
     import dataclasses, hashlib, json
     raw = dataclasses.asdict(lim) if dataclasses.is_dataclass(lim) else dict(vars(lim))
+    if float(raw.get("life_k") or 1.0) == 1.0:
+        raw.pop("life_k", None)              # Д-246: дефолт не меняет digest (ID и l-ключи прежние)
     return hashlib.sha1(json.dumps(raw, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 

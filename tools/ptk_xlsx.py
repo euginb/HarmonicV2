@@ -150,7 +150,8 @@ def sheet(wb, title, rows, cols, tab):
 
 
 def build(yaml_path, out_path):
-    rows = [view(r) for r in yaml.safe_load(open(yaml_path, encoding="utf-8"))]
+    raw = yaml.safe_load(open(yaml_path, encoding="utf-8"))
+    rows = [view(r) for r in raw]
     if not rows:
         sys.exit("нет строк в " + str(yaml_path))
     allk = []                                            # Д-237: объединение полей по всем строкам
@@ -164,6 +165,14 @@ def build(yaml_path, out_path):
     sheet(wb, "Ключевые", rows, [k for k in KEY if k in cols], "1F4E78")
     sheet(wb, "Сепаратор", rows, [k for k in SEP if k in allk], "C55A11")   # Д-231: hb здесь
     sheet(wb, "Всё", rows, cols, "7F7F7F")
+    unreal = []                                          # Д-245: нереализуемые по габариту D > d_out_max
+    for r0 in raw:
+        err = [e for e in (r0.get("errors") or []) if e.startswith("D ") and ">" in e]
+        if err:
+            unreal.append({"id": r0.get("id"), "u": r0.get("u"), "roller": r0.get("roller"),
+                           "M_req": r0.get("M_req"), "причина": err[0]})
+    if unreal:
+        sheet(wb, "Нереализуемые", unreal, list(unreal[0].keys()), "C00000")
     wb.active = 0
     out = pathlib.Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
