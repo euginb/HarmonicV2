@@ -36,11 +36,12 @@ key:
     N: 8
   hash: 00f00177a8
 results:
-  w1: 0.0
+  w1: 7.1485e-05
 formula:
   w1: 7.1473311e-05
 C:
-  w1: 1.0e-06
-status: returned
-note: C по w1; s1 не входит в постановку (нет *EL FILE S)
-date: '2026-12-18'
+  w1: 1.00017
+status: accepted
+note: 'C по w1; mono: гармоника m = 4 шага load (m = 2 гаснет фазами рядов 0/90/180/270),
+  сверка section ok; s1 не входит в постановку (нет *EL FILE S)'
+date: '2026-12-19'

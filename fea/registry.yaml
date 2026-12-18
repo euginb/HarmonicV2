@@ -1,7 +1,7 @@
 # fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
 # python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
 rev: 1
-calib_rev: d55aa3cf
+calib_rev: 1618a8cb
 runs:
 - run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
   path: PTK-010-R6X8-10M5P2-F95440/M_ov-1
@@ -76,10 +76,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 4.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 0.994457
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   path: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   kind: C
@@ -191,10 +191,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 9.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00012
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-020-R7X21-MT8-EEC489/M_ov-1
   path: PTK-020-R7X21-MT8-EEC489/M_ov-1
   kind: C
@@ -211,10 +211,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 0.999823
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   path: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   kind: C
@@ -250,10 +250,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 3.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 0.999615
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   path: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   kind: C
@@ -327,10 +327,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 5.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00019
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R5X5-22M6P2-014972/M_ov-1
   path: PTK-032-R5X5-22M6P2-014972/M_ov-1
   kind: C
@@ -423,10 +423,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 0.0
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00015
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   path: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   kind: C
@@ -538,10 +538,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.0001
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R7X16-MT8-462BCF/M_ov-1
   path: PTK-032-R7X16-MT8-462BCF/M_ov-1
   kind: C
@@ -558,10 +558,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 3.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.0001
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R7X18-MT8-4E5345/M_ov-1
   path: PTK-032-R7X18-MT8-4E5345/M_ov-1
   kind: C
@@ -578,10 +578,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00011
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   path: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   kind: C
@@ -693,10 +693,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.0001
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R7X21-MT8-01859D/M_ov-1
   path: PTK-032-R7X21-MT8-01859D/M_ov-1
   kind: C
@@ -713,10 +713,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00011
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   path: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   kind: C
@@ -752,10 +752,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.0001
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   path: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   kind: C
@@ -848,10 +848,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.0001
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R8X16-MT8-3D594A/M_ov-1
   path: PTK-032-R8X16-MT8-3D594A/M_ov-1
   kind: C
@@ -868,10 +868,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 9.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00013
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   path: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   kind: C
@@ -888,10 +888,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 8.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00013
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R8X19-MT8-7335E9/M_ov-1
   path: PTK-032-R8X19-MT8-7335E9/M_ov-1
   kind: C
@@ -908,10 +908,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.0001
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   path: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   kind: C
@@ -947,10 +947,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00016
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-040-R4X12-MT8-A64C79/M_ov-1
   path: PTK-040-R4X12-MT8-A64C79/M_ov-1
   kind: C
@@ -967,10 +967,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00016
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-040-R5X14-MT8-55A192/M_ov-1
   path: PTK-040-R5X14-MT8-55A192/M_ov-1
   kind: C
@@ -987,10 +987,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 3.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00017
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-040-R5X15-MT8-8ED449/M_ov-1
   path: PTK-040-R5X15-MT8-8ED449/M_ov-1
   kind: C
@@ -1007,10 +1007,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00017
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   path: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   kind: C
@@ -1046,10 +1046,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 5.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00018
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-040-R6X17-MT8-018401/M_ov-1
   path: PTK-040-R6X17-MT8-018401/M_ov-1
   kind: C
@@ -1066,10 +1066,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00014
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   path: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   kind: C
@@ -1200,10 +1200,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00019
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   path: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   kind: C
@@ -1239,10 +1239,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00017
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-050-R4X12-MT8-EF4141/M_ov-1
   path: PTK-050-R4X12-MT8-EF4141/M_ov-1
   kind: C
@@ -1259,10 +1259,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 2.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.0002
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-050-R5X13-MT8-9094F0/M_ov-1
   path: PTK-050-R5X13-MT8-9094F0/M_ov-1
   kind: C
@@ -1279,10 +1279,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 0.0
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00019
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   path: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   kind: C
@@ -1318,10 +1318,10 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0e-06
-  status: returned
-  usable: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+    w1: 1.00018
+  status: accepted
+  usable: true
+  why: ''
 - run: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   path: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   kind: C

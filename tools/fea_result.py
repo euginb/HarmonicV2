@@ -11,6 +11,7 @@ C = МКЭ/формула по величинам постановки. w1 — �
 Реестр fea/registry.yaml пересобирается сразу (--no-registry — не пересобирать).
 """
 import argparse
+import math
 import sys
 from datetime import date
 from pathlib import Path
@@ -34,6 +35,25 @@ def amp2(step):
     return None
 
 
+def c_mono(chk):
+    """Монолит (mode mono, Д-249): в шаге load гармоника m = 2 гаснет фазами рядов
+    0/90/180/270 — сверка идёт по гармоникам m = 2…6 (compare, basis section). C — отношение
+    МКЭ/формула (поле ratio) по наибольшей по |ref| гармонике шага load.
+    -> (C, m, compare ok) или (None, None, False)."""
+    cmp_ = (chk.get("compare") or {}).get("load") or {}
+    hh = cmp_.get("harm") or {}
+    best = None
+    for m, r in hh.items():
+        if not isinstance(r, dict) or r.get("ratio") is None:
+            continue
+        A = math.hypot(float(r.get("ref_a") or 0.0), float(r.get("ref_b") or 0.0))
+        if best is None or A > best[0]:
+            best = (A, str(m), float(r["ratio"]))
+    if best is None:
+        return None, None, False
+    return best[2], best[1], bool(cmp_.get("ok"))
+
+
 def build(req_p, dry=False, st_force="", quiet=False):
     d = req_p.parent
     req = yaml.safe_load(req_p.read_text(encoding="utf-8")) or {}
@@ -55,10 +75,23 @@ def build(req_p, dry=False, st_force="", quiet=False):
     if not steps:
         return None, "в check.yaml нет steps"
     step = next((s for s in steps if s.get("name") == "load"), steps[0])
-    w1 = amp2(step)
-    if w1 is None:
-        return None, "в check.yaml нет амплитуды m = 2 у шага load"
-    C = {"w1": w1 / float(wf)}
+    mode = str(load.get("mode") or "").lower()
+    note = "C по w1; s1 не входит в постановку (нет *EL FILE S)"
+    if mode == "mono":                               # Д-252: m = 2 гаснет фазами рядов
+        cw, hm, cmp_ok = c_mono(chk)
+        if cw is None:
+            return None, "mono: в compare шага load нет ratio (сверка section не прошла)"
+        w1 = cw * float(wf)
+        C = {"w1": cw}
+        st_force = st_force or ("" if cmp_ok else "returned")
+        note = (f"C по w1; mono: гармоника m = {hm} шага load (m = 2 гаснет фазами рядов "
+                f"0/90/180/270), сверка section {'ok' if cmp_ok else 'НЕ ok'}; "
+                f"s1 не входит в постановку (нет *EL FILE S)")
+    else:
+        w1 = amp2(step)
+        if w1 is None:
+            return None, "в check.yaml нет амплитуды m = 2 у шага load"
+        C = {"w1": w1 / float(wf)}
     st = st_force or ("accepted" if all(fea.C_MIN <= v <= fea.C_MAX for v in C.values())
                       else "returned")
     doc = {"run": f"{req.get('config')}/{d.name}", "kind": kind, "form": "M_ov/1",
@@ -66,7 +99,7 @@ def build(req_p, dry=False, st_force="", quiet=False):
            "key": load.get("key") or req.get("key"), "results": {"w1": round(w1, 9)},
            "formula": {"w1": round(float(wf), 12)},
            "C": {q: round(v, 6) for q, v in C.items()}, "status": st,
-           "note": "C по w1; s1 не входит в постановку (нет *EL FILE S)", "date": str(date.today())}
+           "note": note, "date": str(date.today())}
     if not quiet:
         print(f" {req.get('config')}/{d.name}: w1 МКЭ {w1:.6g} / формула {float(wf):.6g} "
               f"= C {C['w1']:.4f} → {st}")
