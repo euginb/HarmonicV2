@@ -410,7 +410,7 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] SA: `ring_key` mono — `pitch`, `row_gap`, `z_h` в params, `L_Rc` в coords (free/pack не затронуты)
 - [x] SA: текст mono-строки — без статуса CAD (осталось «…оценка до K-mono (CP-136c, OQ-51)»)
 - [x] SA: сноска `m_brg` в Excel (geom.bearing.m, иначе ecc.m_brg_g − rim.m_g)
-- [x] SA: перепрогон rev21.2: 32 строки, ok 18/14, предупреждений 216 → 207, масса 221.92 → 231.41 кг, `brg_pass: false` 9 → 3, смен ID 8; отчёт `rev21.2/report_rev212_d244.md`
+- [x] SA: перепрогон rev21.2: 32 строки, ok 18/14, предупреждений 216 → 207, масса 221.92 → 231.41 кг, `brg_pass: false` 9 → 3, смен ID 6; отчёт `rev21.2/report_rev212_d244.md`
 - [ ] SA: `assy.radial_check` — шайба `.05` (внутр. радиус ≥ r_band[1] + зазор) и пояс `.02` (наружный ≤ d_root/2 − зазор); бурт обода против пояса
 - [ ] SA: раздел «нереализуемые (D > d_out_max)» в SPEC-10 (`ptk_doc.py`) и Excel; «собрано 30 из 32» с перечнем
 - [ ] SA: проверить, отдаёт ли `ring_unit(mono)` отклик по z; если нет — доработка `ptk_force` (текст `ptk_force.py` — М)
