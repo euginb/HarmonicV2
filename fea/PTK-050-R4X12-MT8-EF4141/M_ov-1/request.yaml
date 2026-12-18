@@ -1,0 +1,56 @@
+run:
+  date: 2026-12-18 23:48
+  case: PTK-050-R4X12-MT8-EF4141
+  steps: 6
+  deck_sha: ef81fdf7fb51467eca1c7cd9d0fb181ecfacaa5f6d14276f9d16131b3916f74f
+  dat_sha: 38264c5274ef1cda6f457a4fbc3199dbadce20094aaa2301042d88b1bbdc220d
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-050-R4X12-MT8-EF4141
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 0.8
+    R_sum: 71.7
+    d_root: 149.0
+    t: 10.0
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 16.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.12579
+    b_Rc: 0.15094
+    n: 50
+    depth_t: 0.16
+    L_Rc: 0.8679
+  cat:
+    mode: mono
+    N: 8
+  hash: ef661e0398
+status: done
+created: '2026-12-18'
+exec:
+  id: PTK-050-R4X12-MT8-EF4141
+  u: 50
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 400.2
+  M_by: сепаратор

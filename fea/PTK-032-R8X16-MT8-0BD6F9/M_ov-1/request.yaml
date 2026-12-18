@@ -1,0 +1,56 @@
+run:
+  date: 2026-12-18 23:47
+  case: PTK-032-R8X16-MT8-0BD6F9
+  steps: 6
+  deck_sha: 328d0df54222ed324106f69197693ecc33d16e972138b7a4abc1ef6749dcad72
+  dat_sha: b56a1da5a5cfb068a8f7b6b83728beed102e6547fc412d7162e3a881e7320d66
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-032-R8X16-MT8-0BD6F9
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.6
+    R_sum: 84.8
+    d_root: 180.8
+    t: 9.6
+    b: 16.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 24.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10084
+    b_Rc: 0.16807
+    n: 32
+    depth_t: 0.33333
+    L_Rc: 1.0609
+  cat:
+    mode: mono
+    N: 8
+  hash: f0b570dceb
+status: done
+created: '2026-12-18'
+exec:
+  id: PTK-032-R8X16-MT8-0BD6F9
+  u: 32
+  roller: R_D8x16
+  D: null
+  B: null
+  M: 1119.9
+  M_by: сепаратор

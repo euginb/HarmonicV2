@@ -1,0 +1,46 @@
+run: PTK-050-R4X12-MT8-EF4141/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-050-R4X12-MT8-EF4141
+geom_sha: ef661e0398
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 0.8
+    R_sum: 71.7
+    d_root: 149.0
+    t: 10.0
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 16.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.12579
+    b_Rc: 0.15094
+    n: 50
+    depth_t: 0.16
+    L_Rc: 0.8679
+  cat:
+    mode: mono
+    N: 8
+  hash: ef661e0398
+results:
+  w1: 0.0
+formula:
+  w1: 5.5595914e-05
+C:
+  w1: 2.0e-06
+status: returned
+note: C по w1; s1 не входит в постановку (нет *EL FILE S)
+date: '2026-12-18'

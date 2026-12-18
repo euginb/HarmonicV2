@@ -1,0 +1,56 @@
+run:
+  date: 2026-12-18 23:46
+  case: PTK-032-R4X12-MT8-AFFB5F
+  steps: 6
+  deck_sha: 363fd6dbf7106b8c4a82730100ab89f411ef9891682ae620ffff089e89ff4921
+  dat_sha: 52e375d28bedb1cb972ac09e18700102acdc9c5b7d2f8e3d51e43da92e89ee70
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-032-R4X12-MT8-AFFB5F
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 0.8
+    R_sum: 72.65
+    d_root: 150.9
+    t: 9.55
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 16.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.11904
+    b_Rc: 0.14958
+    n: 32
+    depth_t: 0.16754
+    L_Rc: 0.8601
+  cat:
+    mode: mono
+    N: 8
+  hash: 060332cc9a
+status: done
+created: '2026-12-18'
+exec:
+  id: PTK-032-R4X12-MT8-AFFB5F
+  u: 32
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 300.0
+  M_by: сепаратор

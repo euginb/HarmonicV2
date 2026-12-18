@@ -1,0 +1,56 @@
+run:
+  date: 2026-12-18 23:48
+  case: PTK-050-R5X13-MT8-9094F0
+  steps: 6
+  deck_sha: e51ee9285eb9449082674de2b295ba29f546798a372cafa561c0cdf07ec36c38
+  dat_sha: 40547fb0d147a092aebab96cac08f5347c818bbeb2d8abfc57122e182d791c49
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-050-R5X13-MT8-9094F0
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 1.0
+    R_sum: 85.7
+    d_root: 178.4
+    t: 10.3
+    b: 13.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 17.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10917
+    b_Rc: 0.13778
+    n: 50
+    depth_t: 0.19417
+    L_Rc: 0.7737
+  cat:
+    mode: mono
+    N: 8
+  hash: 321a0e644f
+status: done
+created: '2026-12-18'
+exec:
+  id: PTK-050-R5X13-MT8-9094F0
+  u: 50
+  roller: R_D5x8
+  D: null
+  B: null
+  M: 731.1
+  M_by: сепаратор

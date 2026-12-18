@@ -1,0 +1,46 @@
+run: PTK-032-R7X16-MT8-462BCF/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-032-R7X16-MT8-462BCF
+geom_sha: 1aa329b880
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.4
+    R_sum: 83.55
+    d_root: 176.9
+    t: 9.55
+    b: 16.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 24.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10244
+    b_Rc: 0.17163
+    n: 32
+    depth_t: 0.29319
+    L_Rc: 1.0834
+  cat:
+    mode: mono
+    N: 8
+  hash: 1aa329b880
+results:
+  w1: 0.0
+formula:
+  w1: 6.3065789e-05
+C:
+  w1: 3.0e-06
+status: returned
+note: C по w1; s1 не входит в постановку (нет *EL FILE S)
+date: '2026-12-18'
