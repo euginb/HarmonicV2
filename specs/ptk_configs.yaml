@@ -759,6 +759,16 @@
       M_ov: 3980.2
       M_z: 5133.1
       dm: 9.41
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 15.5
+    M_R: 332.1
+    sig: 23.7
+    tau: 7.1
+    sig_b: 3.2
+    tooth_use: 0.258
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -1579,6 +1589,16 @@
       M_ov: 15620.6
       M_z: 5991.0
       dm: 11.71
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 25.1
+    M_R: 529.5
+    sig: 38.4
+    tau: 11.5
+    sig_b: 5.2
+    tooth_use: 0.418
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -2390,6 +2410,16 @@
     L01: 139.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 34.4
+    M_R: 935.0
+    sig: 52.7
+    tau: 15.8
+    sig_b: 7.1
+    tooth_use: 0.573
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -3203,6 +3233,16 @@
     L01: 119.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 22.9
+    M_R: 712.1
+    sig: 35.1
+    tau: 10.5
+    sig_b: 4.7
+    tooth_use: 0.381
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -4022,6 +4062,16 @@
       M_ov: 5700.0
       M_z: 4952.0
       dm: 5.36
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 13.9
+    M_R: 309.4
+    sig: 21.3
+    tau: 6.4
+    sig_b: 2.9
+    tooth_use: 0.231
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -4840,6 +4890,16 @@
       M_ov: 1412.9
       M_z: 2032.0
       dm: 0.53
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 27.1
+    M_R: 722.3
+    sig: 41.6
+    tau: 12.5
+    sig_b: 5.6
+    tooth_use: 0.452
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -5660,6 +5720,16 @@
       M_ov: 2037.5
       M_z: 2442.4
       dm: 1.36
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 28.0
+    M_R: 726.5
+    sig: 43.0
+    tau: 12.9
+    sig_b: 5.8
+    tooth_use: 0.467
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -6478,6 +6548,16 @@
       M_ov: 9097.8
       M_z: 4033.3
       dm: 5.57
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 30.7
+    M_R: 726.3
+    sig: 47.0
+    tau: 14.1
+    sig_b: 6.3
+    tooth_use: 0.511
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -7296,6 +7376,16 @@
       M_ov: 2291.9
       M_z: 2032.0
       dm: 0.85
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 42.8
+    M_R: 1140.6
+    sig: 65.7
+    tau: 19.7
+    sig_b: 8.9
+    tooth_use: 0.714
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -8109,6 +8199,16 @@
     L01: 127.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 39.5
+    M_R: 1128.9
+    sig: 60.6
+    tau: 18.2
+    sig_b: 8.2
+    tooth_use: 0.658
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -8924,6 +9024,16 @@
     L01: 103.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 39.5
+    M_R: 1134.7
+    sig: 60.5
+    tau: 18.2
+    sig_b: 8.2
+    tooth_use: 0.658
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -9742,6 +9852,16 @@
       M_ov: 3069.6
       M_z: 2442.4
       dm: 2.04
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 43.9
+    M_R: 1137.4
+    sig: 67.3
+    tau: 20.2
+    sig_b: 9.1
+    tooth_use: 0.732
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -10555,6 +10675,16 @@
     L01: 107.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 35.6
+    M_R: 1023.9
+    sig: 54.6
+    tau: 16.4
+    sig_b: 7.4
+    tooth_use: 0.594
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -11370,6 +11500,16 @@
     L01: 115.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 36.6
+    M_R: 1046.7
+    sig: 56.2
+    tau: 16.8
+    sig_b: 7.6
+    tooth_use: 0.61
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -12188,6 +12328,16 @@
       M_ov: 2052.8
       M_z: 2032.0
       dm: 0.76
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 43.4
+    M_R: 1154.9
+    sig: 66.5
+    tau: 20.0
+    sig_b: 9.0
+    tooth_use: 0.723
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -13006,6 +13156,16 @@
       M_ov: 2658.1
       M_z: 2442.4
       dm: 1.76
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 44.2
+    M_R: 1144.6
+    sig: 67.8
+    tau: 20.3
+    sig_b: 9.1
+    tooth_use: 0.736
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -13824,6 +13984,16 @@
       M_ov: 6253.2
       M_z: 3808.0
       dm: 3.36
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 24.9
+    M_R: 615.5
+    sig: 38.2
+    tau: 11.5
+    sig_b: 5.2
+    tooth_use: 0.415
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -14645,6 +14815,16 @@
       M_ov: 3839.9
       M_z: 3514.7
       dm: 3.2
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 24.5
+    M_R: 615.4
+    sig: 37.5
+    tau: 11.3
+    sig_b: 5.1
+    tooth_use: 0.408
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -15466,6 +15646,16 @@
       M_ov: 685.7
       M_z: 2193.6
       dm: 0.65
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 15.9
+    M_R: 459.8
+    sig: 24.3
+    tau: 7.3
+    sig_b: 3.3
+    tooth_use: 0.265
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -16277,6 +16467,16 @@
     L01: 103.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 34.9
+    M_R: 961.5
+    sig: 53.5
+    tau: 16.0
+    sig_b: 7.2
+    tooth_use: 0.581
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -17091,6 +17291,16 @@
     L01: 95.0
     # Наружный Ø точится из трубы d_out_max (D < d_out_max − ring_d_keep, Д-180).
     turned: false
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 22.0
+    M_R: 717.3
+    sig: 33.7
+    tau: 10.1
+    sig_b: 4.5
+    tooth_use: 0.366
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -17911,6 +18121,16 @@
       M_ov: 685.7
       M_z: 2193.6
       dm: 0.65
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 15.9
+    M_R: 459.8
+    sig: 24.3
+    tau: 7.3
+    sig_b: 3.3
+    tooth_use: 0.265
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -19128,6 +19348,16 @@
       M_ov: 2543.8
       M_z: 3342.5
       dm: 1.83
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 16.9
+    M_R: 432.4
+    sig: 25.9
+    tau: 7.8
+    sig_b: 3.5
+    tooth_use: 0.282
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -19947,6 +20177,16 @@
       M_ov: 9784.4
       M_z: 5176.4
       dm: 5.51
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 17.4
+    M_R: 408.2
+    sig: 26.7
+    tau: 8.0
+    sig_b: 3.6
+    tooth_use: 0.291
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -20768,6 +21008,16 @@
       M_ov: 520.2
       M_z: 2384.9
       dm: 0.74
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 10.7
+    M_R: 321.2
+    sig: 16.4
+    tau: 4.9
+    sig_b: 2.2
+    tooth_use: 0.179
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -21992,6 +22242,16 @@
       M_ov: 1273.8
       M_z: 2310.8
       dm: 0.74
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 25.9
+    M_R: 745.7
+    sig: 39.7
+    tau: 11.9
+    sig_b: 5.4
+    tooth_use: 0.431
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -22813,6 +23073,16 @@
       M_ov: 813.3
       M_z: 2247.0
       dm: 0.58
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 19.3
+    M_R: 570.7
+    sig: 29.5
+    tau: 8.9
+    sig_b: 4.0
+    tooth_use: 0.321
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -23638,6 +23908,16 @@
       M_ov: 1912.8
       M_z: 3366.2
       dm: 1.69
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 15.9
+    M_R: 410.1
+    sig: 24.4
+    tau: 7.3
+    sig_b: 3.3
+    tooth_use: 0.266
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -24457,6 +24737,16 @@
       M_ov: 7468.6
       M_z: 5575.5
       dm: 5.17
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 14.9
+    M_R: 322.8
+    sig: 22.8
+    tau: 6.8
+    sig_b: 3.1
+    tooth_use: 0.248
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
@@ -25278,6 +25568,16 @@
       M_ov: 735.4
       M_z: 2500.5
       dm: 0.92
+    tA: 9.2
+    b_over_h: 3.33
+    tauA: 13.4
+    M_R: 400.8
+    sig: 20.6
+    tau: 6.2
+    sig_b: 2.8
+    tooth_use: 0.224
+    tooth_by: срез .07A
+    tooth_ok: true
   # CP-139 (Д-155): МКЭ-метки пределов {код: {status, run, C, key, applied}}
   fea:
     # метка предела «контакт»; постановка не определена
