@@ -457,6 +457,19 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] SA: `CTX-cp144m-rev21.5.md` — база `f2ffc7d` → `732d13d` (rev21.2…21.4), sha256 в `.manifest.json`
 - [x] SA: ответ на ревью rev21.1 по пунктам 1–8 и OQ — `request_rev215.md`; отчёт по исправлениям и доработкам — `report_rev215_ispravleniya.md`
 - [x] З: `life_k` для платных вариантов не ставим (Д-248)
-- [ ] М: ревью Д-244…Д-248; `ring_unit(mono)` — отдаёт ли отклик по рядам; если нет — патч формулы по рядам; проверить `radial_check`
+- [x] М: ревью rev21.5 получено: `ring_unit(mono)` отклик по рядам не отдаёт → патч Д-249 (ring_rows / rows_w); Д-244…Д-248 согласованы; radial_check — 3 правки; axial_induced — только по design
 - [ ] SA: `ptk.tooth_check` по методу CP-135 (постановка — в ответе М rev21.1) — после ревью
+
+### rev21.5 — Д-249: ответ М второго круга (ring_rows/rows_w, axial_induced по design, radial_check, life)
+
+- [x] SA: `ptk_force.ring_rows` / `ring_rows_check`, `_mono_ce`; `fea.ring_load` — sensors `rows_w` (+`rows_w_note`), запрет экспорта при errors; тест `fea.self_test` (A631DB, 1.7e-16 ≤ 1e-9)
+- [x] SA: `bearings.axial_induced` — только по `design`; `axial_hint`; validate-предупреждения Д-249; `OPT += suffix`; каталог: `design: radial` у роликовых, suffix сохранён; 30209J2/Q (tapered) suffix J2/Q, 2-46114Л (angular) suffix Л
+- [x] SA: `assy.radial_check` — sep_band_gap, r_out шайбы ≤ d_root/2 − spacer_gap, бурт D/2 + a_ω + sep_gap ≤ r_band[0]; проба cfg по строкам ptk_configs не удалась
+- [x] SA: `ptk._life_q` (переименование), `life.life_k` / `life.L_req_base`; сноска Excel
+- [x] SA: перепрогон `calc --publish` (l-кэш 0/29, ~28.5 мин) и `design --publish`: 32 строки, ok 18/14, w 207, e 16, масса 231.33 — без изменений; ID/подшипники не менялись
+- [x] SA: деки K-mono заново — 18 строк без errors (14 с errors: 12 «M_req не достигнут» + 2 нереализуемые), деки строк с errors удалены; хэши 17/17 + 1 новая (AFFB5F)
+- [ ] М: деки для не-ok строк (12 «M_req не достигнут») — нужны ли (сейчас блокируются по errors)
+- [ ] SA: `ptk.tooth_check` по методу CP-135 (следующий кодовый пункт)
+- [ ] З: МКЭ по `rows_w` (усреднять u_r по z в [z0, z1] ряда), приёмка C ∈ [0.7; 1.4] по рядам и m = 2…6; гипотеза z_h при C ряда 1 > 1.4
+- [ ] З: OQ-75 (C4/C5, fit_k 0.0002), OQ-72, n_lim 16016
 

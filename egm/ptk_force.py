@@ -235,9 +235,9 @@ def mono_infl(m, shell, rows, km=1.0, memb=1.0, h_max=2.0):
     return r
 
 
-def _mono_wm(loads, k, phr, infl, km, tab, n_harm):
-    """CP-136 (Д-176): max|w|, max|M| по рядам и окружности для mono — гармоники ряда kk
-    (поворот m*phi_kk) x r_m[i][kk]; нормировка как у свободного кольца ширины l."""
+def _mono_ce(loads, k, phr, infl, n_harm):
+    """Д-249: гармоники нагрузки по рядам после связи через оболочку -> [(Ce, Se)] на ряд i
+    (как в _mono_wm; средний по полосе ряда, нормировка — свободное кольцо ширины l)."""
     nr = len(phr)
     Ck = [[0.0] * (n_harm + 1) for _ in range(nr)]
     Sk = [[0.0] * (n_harm + 1) for _ in range(nr)]
@@ -248,12 +248,21 @@ def _mono_wm(loads, k, phr, infl, km, tab, n_harm):
                 c, si = math.cos(m * q), math.sin(m * q)
                 Ck[ir][m] += k * (fr * c - ft * si / m)
                 Sk[ir][m] += k * (fr * si + ft * c / m)
-    W = Mb = 0.0
+    out = []
     for i in range(nr):
         Ce, Se = [0.0] * (n_harm + 1), [0.0] * (n_harm + 1)
         for m in range(2, n_harm + 1):
             Ce[m] = sum(infl[m][i][kk] * Ck[kk][m] for kk in range(nr))
             Se[m] = sum(infl[m][i][kk] * Sk[kk][m] for kk in range(nr))
+        out.append((Ce, Se))
+    return out
+
+
+def _mono_wm(loads, k, phr, infl, km, tab, n_harm):
+    """CP-136 (Д-176): max|w|, max|M| по рядам и окружности для mono — гармоники ряда kk
+    (поворот m*phi_kk) x r_m[i][kk]; нормировка как у свободного кольца ширины l."""
+    W = Mb = 0.0
+    for Ce, Se in _mono_ce(loads, k, phr, infl, n_harm):
         for row in tab:
             w = mb = 0.0
             for m in range(2, n_harm + 1):
@@ -262,6 +271,41 @@ def _mono_wm(loads, k, phr, infl, km, tab, n_harm):
                 mb += v / (m * m - 1)
             W, Mb = max(W, abs(w)), max(Mb, abs(mb))
     return W, Mb, math.pi
+
+
+def ring_rows(n, z, a, R, rows, phases, j, n_harm=12, alpha=0.0, ks=0.0, shell=None,
+              memb=1.0, m_max=6):
+    """Д-249 (CP-136c): прогиб ряда i mono в положении генератора j — средний по полосе
+    [z_c − l/2, z_c + l/2]: w_i(θ) = Rc³/(E·I)·Σ_m (C_m cos mθ + S_m sin mθ), I = l·t³/12.
+    -> [{row, m, C, S}] — C, S безразмерные (k_m и 1/(π(m²−1)²) уже внутри), m = 2…m_max."""
+    if not shell:
+        raise ValueError("ring_rows: нужен shell (mono)")
+    km = [k_thick(m, alpha, ks) for m in range(n_harm + 1)]
+    phr = [math.radians(float(p)) for p in phases]
+    infl = {m: mono_infl(m, shell, len(phr), km[m], memb) for m in range(2, n_harm + 1)}
+    k, loads = ring_loads(n, z, a, R, rows, j)
+    if not loads:
+        return []
+    ms = list(range(2, min(m_max, n_harm) + 1))
+    out = []
+    for i, (Ce, Se) in enumerate(_mono_ce(loads, k, phr, infl, n_harm)):
+        f = {m: km[m] / (math.pi * (m * m - 1) ** 2) for m in ms}
+        out.append({"row": i + 1, "m": ms, "C": [Ce[m] * f[m] for m in ms],
+                    "S": [Se[m] * f[m] for m in ms]})
+    return out
+
+
+def ring_rows_check(n, z, a, R, rows, phases, n_harm, alpha, ks, shell):
+    """Д-249: max по рядам и окружности восстановленного ring_rows (m до n_harm) == ring_unit W
+    в положении j_W -> относительное расхождение. Сетка — та же _ring_tab."""
+    u = ring_unit(n, z, a, R, rows, phases, "mono", n_harm, alpha, ks, shell)
+    rr = ring_rows(n, z, a, R, rows, phases, u["j_W"], n_harm, alpha, ks, shell, m_max=n_harm)
+    tab, W = _ring_tab(n_harm), 0.0
+    for r_ in rr:
+        for row in tab:
+            W = max(W, abs(sum((c * row[m][0] + s * row[m][1])
+                               for m, c, s in zip(r_["m"], r_["C"], r_["S"]))))
+    return abs(W - u["W"]) / u["W"] if u["W"] else 0.0
 
 
 def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0, ks=0.0,

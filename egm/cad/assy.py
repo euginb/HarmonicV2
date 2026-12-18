@@ -187,23 +187,31 @@ def sep_check(cfg, p=None):
 
 
 def radial_check(cfg):
-    """Д-245 (rev21.3): радиальная сверка CAD — шайба .05 против пояса .02, пояс против венца .01,
-    бурт обода .18 (b_over > 0) против пояса. -> список расхождений; пусто — сходится."""
+    """Д-245/Д-249: радиальная сверка CAD — шайба .05 против пояса .02 (sep_band_gap: пояс
+    вращается, шайба нет) и против расточки .01; пояс против венца; бурт обода .18 (b_over > 0)
+    против пояса — обод на эксцентрике, наружный радиус до D/2 + a_ω. -> расхождения."""
     g, sep, sp, rim = cfg["geom"], cfg.get("sep") or {}, cfg.get("spacer") or {}, cfg.get("rim") or {}
     lim = g.get("limits") or {}
     c = float(lim.get("sep_gap") or 0.0)
+    cb = float(lim.get("sep_band_gap") or c)
+    cs = float(lim.get("spacer_gap") or 0.0)
+    aw = float(cfg.get("a_w") or 0.0)
     band = (sep.get("band") or {}).get("r_band") or [sep.get("r_in"), sep.get("r_out")]
     if band[0] is None or band[1] is None:
         return []
     w = []
     r_in = sp.get("r_in")
+    r_out = sp.get("r_out")
     d_root = cfg.get("d_root")
-    if r_in is not None and r_in < band[1] + c - 1e-9:
-        w.append(f"шайба .05: r_in {r_in:g} < r_band[1] {band[1]:g} + {c:g} — шайба заходит на пояс .02")
+    if r_in is not None and r_in < band[1] + cb - 1e-9:
+        w.append(f"шайба .05: r_in {r_in:g} < r_band[1] {band[1]:g} + {cb:g} — шайба заходит на пояс .02")
+    if r_out is not None and d_root and r_out > d_root / 2 - cs + 1e-9:
+        w.append(f"шайба .05: r_out {r_out:g} > d_root/2 {d_root / 2:g} − {cs:g} — шайба в расточке .01")
     if d_root and band[1] > d_root / 2 - c + 1e-9:
         w.append(f"пояс .02: r_band[1] {band[1]:g} > d_root/2 {d_root / 2:g} − {c:g} — пояс выходит за венец .01")
-    if rim.get("b_over") and rim.get("D") and rim["D"] / 2 + c > band[0] + 1e-9:
-        w.append(f"бурт обода .18 (b_over {rim['b_over']:g}): D/2 {rim['D'] / 2:g} + {c:g} > r_band[0] {band[0]:g}")
+    if rim.get("b_over") and rim.get("D") and rim["D"] / 2 + aw + c > band[0] + 1e-9:
+        w.append(f"бурт обода .18 (b_over {rim['b_over']:g}): D/2 {rim['D'] / 2:g} + a_ω {aw:g} + {c:g} "
+                 f"> r_band[0] {band[0]:g}")
     return w
 
 

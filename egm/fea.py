@@ -324,6 +324,9 @@ def ring_load(r, lim, mode=None):
              "z_c": round(lim.row_gap * (i + 1) + pitch * (i + 0.5), 3)}
             for i, p in enumerate(lim.row_phases)]
     act = rows if mode in ("pack", "mono") else rows[:1]   # Д-240: K-mono — силы всех рядов
+    if mode == "mono" and _g(r, "errors"):
+        raise ValueError(f"{_g(r, 'id')}: строка с ошибками — дека K-mono не выгружается (Д-249)")
+    wk = Rc_ ** 3 / (lim.E_mod * float(ro["b"]) * t_ ** 3 / 12)      # мм на 1 Н·м / безразм.
     cases = []
     for j in sorted({u1["j_W"], u1["j_M"]}):
         k, loads = ptk_force.ring_loads(n, z, a, R, lim.rows, j)
@@ -342,9 +345,21 @@ def ring_load(r, lim, mode=None):
                 h["A_t0"] += Ft / (2 * math.pi)
                 h["A_t1"] += Ft * c / math.pi
                 h["B_t1"] += Ft * s / math.pi
-        cases.append({"j": j, "tags": [t for t in ("j_W", "j_M") if u1[t] == j],
-                      "F_x": round(fx, 6), "F_y": round(fy, 6), "sum_F_t": round(tq, 6),
-                      "harm": {kk: round(v, 6) for kk, v in h.items()}, "bodies": bodies})
+        case = {"j": j, "tags": [t for t in ("j_W", "j_M") if u1[t] == j],
+                "F_x": round(fx, 6), "F_y": round(fy, 6), "sum_F_t": round(tq, 6),
+                "harm": {kk: round(v, 6) for kk, v in h.items()}, "bodies": bodies}
+        if mode == "mono":            # Д-249: эталон по рядам, ν = 0 (как дека), средний по полосе
+            bw = float(ro["b"])
+            case["rows_w"] = [
+                {"row": q["row"], "z0": round(rows[q["row"] - 1]["z_c"] - bw / 2, 3),
+                 "z1": round(rows[q["row"] - 1]["z_c"] + bw / 2, 3), "m": q["m"],
+                 "a": [float(f"{wk * c:.6e}") for c in q["C"]],
+                 "b": [float(f"{wk * s:.6e}") for s in q["S"]]}
+                for q in ptk_force.ring_rows(n, z, a, R, lim.rows, lim.row_phases, j,
+                                             lim.ring_harm, al, ks0, shell)]
+            case["rows_w_note"] = ("u_r МКЭ усреднять по z в [z0, z1] каждого ряда; "
+                                   "w = Σ a cos mθ + b sin mθ, мм на 1 Н·м; приёмка C по Д-185")
+        cases.append(case)
     return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim, mode),
             "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,
             "ring": {k: ro[k] for k in ("Rc", "t", "b", "I")}, "rows": rows,
@@ -391,6 +406,10 @@ def self_test():
     km, kx = ring_key(rt(11.8, 93.35), lim), ring_key(rt(16.0, 95.45), lim)
     assert k194["hash"] != k0["hash"]
     assert status(None, None)["status"] == ST_NO
+    # Д-249: ring_rows_check — восстановление прогиба по рядам == ring_unit W (A631DB)
+    _e = ptk_force.ring_rows_check(32, 33, 1.4, 83.55, 4, (0.0, 90.0, 180.0, 270.0), 12, 0.0, 0.0,
+                                  (9.55, 93.225, 20.0, 28.0, 1.0, 8))
+    assert _e <= 1e-9, _e
     with tempfile.TemporaryDirectory() as tmp:
         def put(name, key, C, kind="C", st="accepted"):
             d = {"run": name, "kind": kind, "form": "M_ov/1", "config": r["id"],

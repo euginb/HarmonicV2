@@ -19,7 +19,7 @@ CLEAR = ("CN", "C2", "C3", "C4", "C5")
 TOL = ("P0", "P6", "P5", "P4")
 SRC = ("cat", "gost", "eq", "est", "mem")
 REQ = ("type", "d", "D", "B", "C", "C0", "m", "src")
-OPT = ("series", "design", "seal", "clearance", "cl_min", "cl_max", "tol", "n_ref", "n_lim",
+OPT = ("series", "design", "suffix", "seal", "clearance", "cl_min", "cl_max", "tol", "n_ref", "n_lim",
        "Cu", "da", "price", "price_date", "supplier", "est", "m_est", "fit_k", "Lwe", "note")
 MASS_K = {"ball": 0.66, "roller": 0.87}      # m / сплошное кольцо D×d×B (оценка OQ-73)
 CC0 = {"ball": (0.85, 2.2), "roller": (0.6, 1.4)}
@@ -85,11 +85,16 @@ def thin(b, k=SEL["brg_thin_k"]):
 
 
 def axial_induced(b):
-    """Д-238/Д-244: подшипник порождает осевую силу от радиальной. Основной признак — design
-    (tapered | angular); иначе по серии: конический ISO 30x…33x и ГОСТ 7xxx, радиально-упорный
-    шариковый 36/46/66 (ГОСТ 12°/26°/36°) и 70/72/73 (ISO). В gen = rim осевой опоры у .18 нет."""
-    if str(b.get("design") or "").lower() in ("tapered", "angular"):
-        return True
+    """Д-238/Д-249: осевая сила от радиальной — только по design (tapered | angular).
+    Серия неоднозначна (ГОСТ 8328 «32209» — цилиндрический, ISO 32209 — конический; ГОСТ
+    «7000113» — радиальный шариковый), поэтому она только подсказка: axial_hint -> валидатор."""
+    return str(b.get("design") or "").lower() in ("tapered", "angular")
+
+
+def axial_hint(b):
+    """Д-249: серия похожа на коническую/радиально-упорную, а design не задан — уточнить."""
+    if b.get("design"):
+        return False
     s = str(b.get("series") or "")
     if b.get("type") == "roller":
         return s[:2] in ("30", "31", "32", "33") or s.startswith("7")
@@ -155,6 +160,11 @@ def validate(bears, used=()):
             warn.append(f"{w}: нет Lwe — берётся {SEL['lwe_k']:g}·B (оценка, Д-211)")
         if axial_induced(b):
             warn.append(f"{w}: конический/радиально-упорный — в gen = rim не допускается (Д-238)")
+        elif axial_hint(b):
+            warn.append(f"{w}: серия {b.get('series')} похожа на коническую/радиально-упорную — "
+                        f"задайте design (radial | tapered | angular), Д-249")
+        if b["type"] == "roller" and not b.get("design"):
+            warn.append(f"{w}: у роликового нет design — тип не подтверждён (Д-249)")
     for k in used:
         if k not in bears:
             err.append(f"используемый подшипник {k} отсутствует в каталоге")
@@ -260,12 +270,12 @@ def self_test():
     assert not {"FIT", "THIN"} & codes(check(c4, 5.581, 1100, lim, prof, l=24, fit=0.024))
     assert rank_key("B", {"m": 1.0, "price": 10}, 0, 0) < rank_key("A", {"m": 1.0, "price": None}, 0, 0)
     assert abs(m_est(nu) - 1.255) < 0.01
-    assert axial_induced({"type": "roller", "series": "302"})            # Д-238
-    assert axial_induced({"type": "ball", "series": "46"})
-    assert not axial_induced({"type": "ball", "series": "160"}) and not axial_induced(nu)
-    assert axial_induced({"type": "ball", "series": "66"}) and axial_induced({"type": "roller", "series": "7"})
+    assert axial_induced({"type": "roller", "series": "302", "design": "tapered"})   # Д-238/Д-249
     assert axial_induced({"type": "ball", "series": "60", "design": "angular"})
-    assert not axial_induced({"type": "roller", "series": "NU2"})
+    assert not axial_induced({"type": "roller", "series": "32"})                      # ГОСТ 8328
+    assert axial_hint({"type": "roller", "series": "32"}) and axial_hint({"type": "ball", "series": "46"})
+    assert not axial_hint({"type": "ball", "series": "160"}) and not axial_hint(nu)
+    assert not axial_hint({"type": "roller", "series": "32", "design": "radial"})
     e, w = validate({"NU": nu, "B619": b619, "_x": {}}, used=("NU",))
     assert not e and any("C/C0 не проверены" in x for x in w), (e, w)
     for bad, txt in (({**nu, "m": 1255}, "единицы"), ({**nu, "d": 130}, "d < D"),

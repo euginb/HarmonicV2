@@ -1112,7 +1112,7 @@ def rim_pick_self_test():
     assert abs(o["C0_eff"] - round(0.8 * 107.1, 1)) < 0.05, o           # опора 8 из Lwe 10
     k, o = rim_pick(160.1, 11.0, 1.0, MB1, 0.0, {"B6": b6}, lim, M_tgt=1100.0)
     assert abs(o["C0_eff"] - 18.8) < 0.05, o                            # шарик без понижения
-    tp = {"type": "roller", "series": "302", "d": 45.0, "D": 85.0, "B": 20.75,
+    tp = {"type": "roller", "series": "302", "design": "tapered", "d": 45.0, "D": 85.0, "B": 20.75,
           "C": 81.6, "C0": 76.5, "m": 0.475, "src": "cat"}
     k, o = rim_pick(160.1, 20.0, 1.0, MB1, 0.0, {"TP": tp, "NU": nu}, lim, M_tgt=1100.0)
     assert k == "NU", k                                                 # Д-238
@@ -1466,6 +1466,10 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         m_ref = m_req if m_req and r.M + 1e-6 >= m_req else r.M
         bl = {**brg, "C": r.rim["C_eff"]} if r.rim.get("C_eff") else brg      # Д-203
         r.life = bearings.life(bl, _p1(r, brg, lim), m_ref, prof, drev)
+        lk = float(getattr(lim, "life_k", 1.0) or 1.0)
+        if r.life.get("L_req_h") is not None:                   # Д-249: база и множитель явно
+            r.life["life_k"] = lk
+            r.life["L_req_base"] = round(float(r.life["L_req_h"]) / lk)
         if r.life["ok"] is None:
             r.warnings.append(f"подшипник {r.bearing}: {r.life['why']}")
         elif not r.life["ok"]:
@@ -1650,7 +1654,7 @@ def _l_key(lim, u, r0, gen, mount, mounts, fast, m_req, mat, bears):
     return hashlib.sha1(s.encode()).hexdigest()[:20]
 
 
-def _life_k(r):
+def _life_q(r):
     """Д-244: запас ресурса min(1, L10h/L_req_h); нет данных — 1 (нейтрально)."""
     lf = getattr(r, "life", None) or {}
     lh, lr = float(lf.get("L10h") or 0.0), float(lf.get("L_req_h") or 0.0)
@@ -1666,8 +1670,8 @@ def _l_crit(r, l):
     D = float(r.d_out or 0.0)
     fail = 1 if (getattr(r, "rim", None) or {}).get("brg_pass") is False else 0
     if r.ok:
-        return (0, fail, -_life_k(r), m, D, l)
-    return (2 if r.errors else 1, -float(r.M or 0.0), fail, -_life_k(r), m, l)
+        return (0, fail, -_life_q(r), m, D, l)
+    return (2 if r.errors else 1, -float(r.M or 0.0), fail, -_life_q(r), m, l)
 
 
 def _l_bounds(r0, lim):
