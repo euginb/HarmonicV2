@@ -291,6 +291,15 @@ def marks(cand, have=None):
     return out
 
 
+def _mono_block(r):
+    """Д-250: ошибки строки, блокирующие деку K-mono (только нереализуемые).
+
+    «M_req … не достигнут» не блокирует: верхний предел M_req завышен намеренно —
+    по нему виден конструкционный предел (потолки M_win, M_ov, M_зуб и т. д.)."""
+    err = r.get("errors") if isinstance(r, dict) else getattr(r, "errors", None)
+    return [e for e in (err or []) if not str(e).startswith("M_req")]
+
+
 def ring_load(r, lim, mode=None):
     """Экспорт нагрузки M_ov/1 (load.yaml): силы тел на венец, Н на 1 Н·м выходного момента пакета.
 
@@ -324,8 +333,9 @@ def ring_load(r, lim, mode=None):
              "z_c": round(lim.row_gap * (i + 1) + pitch * (i + 0.5), 3)}
             for i, p in enumerate(lim.row_phases)]
     act = rows if mode in ("pack", "mono") else rows[:1]   # Д-240: K-mono — силы всех рядов
-    if mode == "mono" and _g(r, "errors"):
-        raise ValueError(f"{_g(r, 'id')}: строка с ошибками — дека K-mono не выгружается (Д-249)")
+    if mode == "mono" and _mono_block(r):        # Д-250: «M_req не достигнут» деку не блокирует
+        raise ValueError(f"{_g(r, 'id')}: строка с нереализуемыми ошибками — дека K-mono "
+                         f"не выгружается (Д-250): {_mono_block(r)[0]}")
     wk = Rc_ ** 3 / (lim.E_mod * float(ro["b"]) * t_ ** 3 / 12)      # мм на 1 Н·м / безразм.
     cases = []
     for j in sorted({u1["j_W"], u1["j_M"]}):
@@ -410,6 +420,10 @@ def self_test():
     _e = ptk_force.ring_rows_check(32, 33, 1.4, 83.55, 4, (0.0, 90.0, 180.0, 270.0), 12, 0.0, 0.0,
                                   (9.55, 93.225, 20.0, 28.0, 1.0, 8))
     assert _e <= 1e-9, _e
+    # Д-250: «M_req не достигнут» деку K-mono не блокирует, нереализуемые ошибки — блокируют
+    assert _mono_block({**r, "errors": ["M_req 1000 Н·м не достигнут: наибольший M 890.5 (сепаратор)"]}) == []
+    assert len(_mono_block({**r, "errors": ["D 221 > 203: тела Dш 6 не вмещаются", "M_req 400 Н·м не достигнут"]})) == 1
+    assert _mono_block(r) == []
     with tempfile.TemporaryDirectory() as tmp:
         def put(name, key, C, kind="C", st="accepted"):
             d = {"run": name, "kind": kind, "form": "M_ov/1", "config": r["id"],
