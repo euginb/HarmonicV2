@@ -13,7 +13,8 @@ from pathlib import Path
 
 R = Path(__file__).resolve().parents[1]
 CODE = ["egm/bearings.py", "egm/ptk.py", "egm/ptk_rim18.py", "egm/duty.py",
-        "egm/ptk_doc.py", "egm/ptk_design.py", "egm/ptk_layout.py", "main.py"]
+        "egm/ptk_doc.py", "egm/ptk_design.py", "egm/ptk_layout.py", "main.py",
+        "egm/fea.py", "egm/ptk_force.py", "egm/ptk_parts.py", "egm/cad/assy.py"]  # rev21.5: + то, что М не видел
 SPECS_FULL = ["specs/ptk_input.yaml", "specs/duty.yaml", "specs/vendor_prices.yaml",
               "specs/CODE_PLAN-CP-136_CP-144.md", "templates/SPEC-10_PTK_CALC.md.tmpl"]
 DIFF_SPECS = ["specs/ptk_input.yaml", "specs/vendor_prices.yaml", "specs/duty.yaml"]
