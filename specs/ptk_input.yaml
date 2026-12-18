@@ -33,6 +33,8 @@ limits:
   #   r_step      — шаг подъёма RΣ, мм            (по умолчанию limits.r_step);
   #   r_up_max    — наибольший подъём RΣ, мм      (по умолчанию limits.r_up_max);
   #   band_h_list — высоты пояса сепаратора, мм   (по умолчанию limits.band_h_list);
+  #   life_k      — запас ресурса сверх L_req: L_req_h·life_k (≥ 1; по умолчанию 1.0 — без запаса),
+  #                 Д-246: ставьте там, где запас ресурса дёшев и эффект ожидаем;
   #   mounts      — перечень креплений ring_mounts, по которым считать этот u/вариант;
   #   rollers     — перечень тел качения vendor_prices → rollers;
   #   gen_types   — типы генератора (bearing | rim | eccentric).
