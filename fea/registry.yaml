@@ -21,6 +21,7 @@ runs:
   C:
     w1: 1.005466
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -42,6 +43,7 @@ runs:
   C:
     w1: 1.000201
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -63,6 +65,7 @@ runs:
   C:
     w1: 0.995999
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -85,9 +88,11 @@ runs:
   C:
     w1: 0.571371
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   path: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   kind: C
@@ -106,6 +111,7 @@ runs:
   C:
     w1: 0.996027
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -127,6 +133,7 @@ runs:
   C:
     w1: 0.99964
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -148,6 +155,7 @@ runs:
   C:
     w1: 0.99747
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -169,6 +177,7 @@ runs:
   C:
     w1: 1.004707
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -190,6 +199,7 @@ runs:
   C:
     w1: 0.995065
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -212,9 +222,11 @@ runs:
   C:
     w1: 0.625644
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-020-R7X21-MT8-EEC489/M_ov-1
   path: PTK-020-R7X21-MT8-EEC489/M_ov-1
   kind: C
@@ -234,9 +246,11 @@ runs:
   C:
     w1: 0.499947
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   path: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   kind: C
@@ -255,6 +269,7 @@ runs:
   C:
     w1: 0.9949
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -277,9 +292,11 @@ runs:
   C:
     w1: 0.574582
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   path: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   kind: C
@@ -298,6 +315,7 @@ runs:
   C:
     w1: 0.993747
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -319,6 +337,7 @@ runs:
   C:
     w1: 1.009945
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -340,6 +359,7 @@ runs:
   C:
     w1: 1.004664
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -362,9 +382,11 @@ runs:
   C:
     w1: 0.36011
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R5X5-22M6P2-014972/M_ov-1
   path: PTK-032-R5X5-22M6P2-014972/M_ov-1
   kind: C
@@ -383,6 +405,7 @@ runs:
   C:
     w1: 1.029757
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -404,6 +427,7 @@ runs:
   C:
     w1: 1.002212
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -425,6 +449,7 @@ runs:
   C:
     w1: 1.000053
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -446,6 +471,7 @@ runs:
   C:
     w1: 1.002212
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -468,9 +494,11 @@ runs:
   C:
     w1: 0.502731
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   path: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   kind: C
@@ -489,6 +517,7 @@ runs:
   C:
     w1: 0.999256
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -510,6 +539,7 @@ runs:
   C:
     w1: 1.001961
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -531,6 +561,7 @@ runs:
   C:
     w1: 1.022565
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -552,6 +583,7 @@ runs:
   C:
     w1: 0.999228
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -573,6 +605,7 @@ runs:
   C:
     w1: 1.001961
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -595,9 +628,11 @@ runs:
   C:
     w1: 0.342027
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R7X16-MT8-462BCF/M_ov-1
   path: PTK-032-R7X16-MT8-462BCF/M_ov-1
   kind: C
@@ -617,9 +652,11 @@ runs:
   C:
     w1: 0.460517
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R7X18-MT8-4E5345/M_ov-1
   path: PTK-032-R7X18-MT8-4E5345/M_ov-1
   kind: C
@@ -639,9 +676,11 @@ runs:
   C:
     w1: 0.480066
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   path: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   kind: C
@@ -660,6 +699,7 @@ runs:
   C:
     w1: 0.994009
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -681,6 +721,7 @@ runs:
   C:
     w1: 0.994311
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -702,6 +743,7 @@ runs:
   C:
     w1: 0.994311
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -723,6 +765,7 @@ runs:
   C:
     w1: 0.992925
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -744,6 +787,7 @@ runs:
   C:
     w1: 0.992133
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -766,9 +810,11 @@ runs:
   C:
     w1: 0.529933
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R7X21-MT8-01859D/M_ov-1
   path: PTK-032-R7X21-MT8-01859D/M_ov-1
   kind: C
@@ -788,9 +834,11 @@ runs:
   C:
     w1: 0.529509
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   path: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   kind: C
@@ -809,6 +857,7 @@ runs:
   C:
     w1: 1.013086
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -831,9 +880,11 @@ runs:
   C:
     w1: 0.291848
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   path: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   kind: C
@@ -852,6 +903,7 @@ runs:
   C:
     w1: 0.992123
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -873,6 +925,7 @@ runs:
   C:
     w1: 0.992123
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -894,6 +947,7 @@ runs:
   C:
     w1: 0.992123
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -915,6 +969,7 @@ runs:
   C:
     w1: 0.992123
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -937,9 +992,11 @@ runs:
   C:
     w1: 0.450709
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R8X16-MT8-3D594A/M_ov-1
   path: PTK-032-R8X16-MT8-3D594A/M_ov-1
   kind: C
@@ -959,9 +1016,11 @@ runs:
   C:
     w1: 0.444794
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   path: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   kind: C
@@ -981,9 +1040,11 @@ runs:
   C:
     w1: 0.426515
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R8X19-MT8-7335E9/M_ov-1
   path: PTK-032-R8X19-MT8-7335E9/M_ov-1
   kind: C
@@ -1003,9 +1064,11 @@ runs:
   C:
     w1: 0.503354
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   path: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   kind: C
@@ -1024,6 +1087,7 @@ runs:
   C:
     w1: 0.992097
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1046,9 +1110,11 @@ runs:
   C:
     w1: 0.375998
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-040-R4X12-MT8-A64C79/M_ov-1
   path: PTK-040-R4X12-MT8-A64C79/M_ov-1
   kind: C
@@ -1068,9 +1134,11 @@ runs:
   C:
     w1: 0.375998
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-040-R5X14-MT8-55A192/M_ov-1
   path: PTK-040-R5X14-MT8-55A192/M_ov-1
   kind: C
@@ -1090,9 +1158,11 @@ runs:
   C:
     w1: 0.365436
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-040-R5X15-MT8-8ED449/M_ov-1
   path: PTK-040-R5X15-MT8-8ED449/M_ov-1
   kind: C
@@ -1112,9 +1182,11 @@ runs:
   C:
     w1: 0.391541
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   path: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   kind: C
@@ -1133,6 +1205,7 @@ runs:
   C:
     w1: 1.002118
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1155,9 +1228,11 @@ runs:
   C:
     w1: 0.328357
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-040-R6X17-MT8-018401/M_ov-1
   path: PTK-040-R6X17-MT8-018401/M_ov-1
   kind: C
@@ -1177,9 +1252,11 @@ runs:
   C:
     w1: 0.425184
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   path: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   kind: C
@@ -1198,6 +1275,7 @@ runs:
   C:
     w1: 0.995301
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1219,6 +1297,7 @@ runs:
   C:
     w1: 0.995303
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1240,6 +1319,7 @@ runs:
   C:
     w1: 0.990489
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1261,6 +1341,7 @@ runs:
   C:
     w1: 0.987772
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1282,6 +1363,7 @@ runs:
   C:
     w1: 0.987772
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1303,6 +1385,7 @@ runs:
   C:
     w1: 1.011269
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1325,9 +1408,11 @@ runs:
   C:
     w1: 0.317988
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   path: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   kind: C
@@ -1346,6 +1431,7 @@ runs:
   C:
     w1: 0.998577
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1368,9 +1454,11 @@ runs:
   C:
     w1: 0.335928
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-050-R4X12-MT8-EF4141/M_ov-1
   path: PTK-050-R4X12-MT8-EF4141/M_ov-1
   kind: C
@@ -1390,9 +1478,11 @@ runs:
   C:
     w1: 0.36353
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-050-R5X13-MT8-9094F0/M_ov-1
   path: PTK-050-R5X13-MT8-9094F0/M_ov-1
   kind: C
@@ -1412,9 +1502,11 @@ runs:
   C:
     w1: 0.316498
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   path: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   kind: C
@@ -1433,6 +1525,7 @@ runs:
   C:
     w1: 0.997994
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1455,9 +1548,11 @@ runs:
   C:
     w1: 0.206918
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   path: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   kind: C
@@ -1476,6 +1571,7 @@ runs:
   C:
     w1: 0.989153
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1497,6 +1593,7 @@ runs:
   C:
     w1: 0.98701
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1518,6 +1615,7 @@ runs:
   C:
     w1: 0.985572
   status: accepted
+  bc: null
   usable: true
   partial: false
   why: ''
@@ -1540,9 +1638,11 @@ runs:
   C:
     w1: 0.317057
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-063-R3X9-MT8-D5277B/M_ov-1
   path: PTK-063-R3X9-MT8-D5277B/M_ov-1
   kind: C
@@ -1562,9 +1662,11 @@ runs:
   C:
     w1: 0.299038
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
 - run: PTK-063-R4X8-MT8-C79CD0/M_ov-1
   path: PTK-063-R4X8-MT8-C79CD0/M_ov-1
   kind: C
@@ -1584,6 +1686,8 @@ runs:
   C:
     w1: 0.184423
   status: returned
+  bc: pin
   usable: false
   partial: false
-  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+  why: 'mono: ГУ pin (Д-257), паритет не пройден: C вне [0.7, 1.4] — не калибровать
+    (Д-258)'
