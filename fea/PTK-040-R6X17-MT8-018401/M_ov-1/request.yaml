@@ -1,0 +1,56 @@
+run:
+  date: 2026-12-18 23:47
+  case: PTK-040-R6X17-MT8-018401
+  steps: 6
+  deck_sha: 3916b351f86fce340bba6bbc121c3332093c2b6476a5af62cfacd98796b7715c
+  dat_sha: 3f6d084c291ba96eb9164981e987ae52926e8deac2dcf9b8ccc3ada6dec2b15a
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-040-R6X17-MT8-018401
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 40
+    z: 41
+    a_w: 1.2
+    R_sum: 87.55
+    d_root: 183.5
+    t: 9.75
+    b: 17.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 23.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10091
+    b_Rc: 0.17594
+    n: 40
+    depth_t: 0.24615
+    L_Rc: 1.0039
+  cat:
+    mode: mono
+    N: 8
+  hash: bf743ce6ff
+status: done
+created: '2026-12-18'
+exec:
+  id: PTK-040-R6X17-MT8-018401
+  u: 40
+  roller: R_D6x18
+  D: null
+  B: null
+  M: 938.0
+  M_by: венец (овализация)

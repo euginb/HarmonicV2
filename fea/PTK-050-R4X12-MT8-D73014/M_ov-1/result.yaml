@@ -1,0 +1,47 @@
+run: PTK-050-R4X12-MT8-D73014/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-050-R4X12-MT8-D73014
+geom_sha: 00f00177a8
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 0.8
+    R_sum: 86.7
+    d_root: 179.0
+    t: 10.5
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 18.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.11082
+    b_Rc: 0.12665
+    n: 50
+    depth_t: 0.15238
+    L_Rc: 0.8127
+  cat:
+    mode: mono
+    N: 8
+  hash: 00f00177a8
+results:
+  w1: 7.1485e-05
+formula:
+  w1: 7.1473311e-05
+C:
+  w1: 1.00017
+status: accepted
+note: 'C по w1; mono: гармоника m = 4 шага load (m = 2 гаснет фазами рядов 0/90/180/270),
+  сверка section ok; s1 не входит в постановку (нет *EL FILE S)'
+date: '2026-12-19'

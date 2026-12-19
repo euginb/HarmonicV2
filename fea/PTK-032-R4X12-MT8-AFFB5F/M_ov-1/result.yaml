@@ -1,0 +1,47 @@
+run: PTK-032-R4X12-MT8-AFFB5F/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-032-R4X12-MT8-AFFB5F
+geom_sha: 060332cc9a
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 0.8
+    R_sum: 72.65
+    d_root: 150.9
+    t: 9.55
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 16.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.11904
+    b_Rc: 0.14958
+    n: 32
+    depth_t: 0.16754
+    L_Rc: 0.8601
+  cat:
+    mode: mono
+    N: 8
+  hash: 060332cc9a
+results:
+  w1: 9.9872e-05
+formula:
+  w1: 9.9852605e-05
+C:
+  w1: 1.00019
+status: accepted
+note: 'C по w1; mono: гармоника m = 4 шага load (m = 2 гаснет фазами рядов 0/90/180/270),
+  сверка section ok; s1 не входит в постановку (нет *EL FILE S)'
+date: '2026-12-19'

@@ -1,0 +1,56 @@
+run:
+  date: 2026-12-18 23:46
+  case: PTK-032-R7X16-MT8-462BCF
+  steps: 6
+  deck_sha: e5b337b69e8fdf4cf3f0c1a625461f2709364512a20b79dd751ff6d0241c84b5
+  dat_sha: 03b7db6d656548fd43e759b6430321354924881a05af9bc4c18ca4dbe0407be8
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-032-R7X16-MT8-462BCF
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.4
+    R_sum: 83.55
+    d_root: 176.9
+    t: 9.55
+    b: 16.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 24.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10244
+    b_Rc: 0.17163
+    n: 32
+    depth_t: 0.29319
+    L_Rc: 1.0834
+  cat:
+    mode: mono
+    N: 8
+  hash: 1aa329b880
+status: done
+created: '2026-12-18'
+exec:
+  id: PTK-032-R7X16-MT8-462BCF
+  u: 32
+  roller: R_D7x20
+  D: null
+  B: null
+  M: 1109.9
+  M_by: венец (овализация)

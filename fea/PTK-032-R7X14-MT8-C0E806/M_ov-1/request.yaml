@@ -1,0 +1,56 @@
+run:
+  date: 2026-12-18 23:46
+  case: PTK-032-R7X14-MT8-C0E806
+  steps: 6
+  deck_sha: 8991b46a648c2a1803086e00eae29505b5bcaaf213524b0aebd43b1e3c82493d
+  dat_sha: d2325f92d48d0bab87a7cbf4d92f4449f3ec8fb79d8446d46b03dff40f145df4
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-032-R7X14-MT8-C0E806
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.4
+    R_sum: 83.55
+    d_root: 176.9
+    t: 9.55
+    b: 14.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 18.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10244
+    b_Rc: 0.15017
+    n: 32
+    depth_t: 0.29319
+    L_Rc: 0.826
+  cat:
+    mode: mono
+    N: 8
+  hash: a4912b583a
+status: done
+created: '2026-12-18'
+exec:
+  id: PTK-032-R7X14-MT8-C0E806
+  u: 32
+  roller: R_D7x17
+  D: null
+  B: null
+  M: 704.5
+  M_by: сепаратор

@@ -1,0 +1,47 @@
+run: PTK-063-R3X9-MT8-47B801__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-063-R3X9-MT8-47B801
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 63
+    z: 64
+    a_w: 0.6
+    R_sum: 86.25
+    d_root: 176.7
+    t: 10.65
+    b: 9.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 17.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.11369
+    b_Rc: 0.09608
+    n: 63
+    depth_t: 0.11268
+    L_Rc: 0.7793
+  cat:
+    mode: mono
+    N: 8
+  hash: ec70e3d11b
+status: pending
+created: '2026-12-18'
+exec:
+  id: PTK-063-R3X9-MT8-47B801
+  u: 63
+  roller: R_D3x8
+  D: null
+  B: null
+  M: 394.5
+  M_by: сепаратор
