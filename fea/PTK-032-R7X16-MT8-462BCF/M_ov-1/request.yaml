@@ -34,7 +34,7 @@ key:
     mode: mono
     N: 8
   hash: 1aa329b880
-status: pending
+status: done
 created: '2026-12-18'
 exec:
   id: PTK-032-R7X16-MT8-462BCF
@@ -57,3 +57,13 @@ run_prev:
 reason: ''
 note: 'Д-255: дека пересобрана — K-mono (объёмная оболочка C3D20R); прежний прогон
   был на плоском кольце B32 (паритет кольца), нужен новый прогон'
+run:
+  date: 2026-12-19 19:01
+  case: PTK-032-R7X16-MT8-462BCF
+  steps: 1
+  deck_sha: dc0661958575a38a40430ff6422efd1b8511311a044e57a5ed0a365565836057
+  dat_sha: 9d2ede6bcd5b8d0be6de99bd3e779cfec6443988ce14e92269bca25764a99d7b
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''

@@ -83,12 +83,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 0.99446
-  status: accepted
+    w1: 0.257727
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   path: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   kind: C
@@ -211,12 +210,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000124
-  status: accepted
+    w1: 0.326756
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-020-R7X21-MT8-EEC489/M_ov-1
   path: PTK-020-R7X21-MT8-EEC489/M_ov-1
   kind: C
@@ -234,12 +232,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 0.999823
-  status: accepted
+    w1: 0.173974
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   path: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   kind: C
@@ -278,12 +275,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 0.999617
-  status: accepted
+    w1: 0.216367
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   path: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   kind: C
@@ -364,12 +360,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000187
-  status: accepted
+    w1: 0.105009
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R5X5-22M6P2-014972/M_ov-1
   path: PTK-032-R5X5-22M6P2-014972/M_ov-1
   kind: C
@@ -471,12 +466,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000152
-  status: accepted
+    w1: 0.174694
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   path: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   kind: C
@@ -599,12 +593,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0001
-  status: accepted
+    w1: 0.084783
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R7X16-MT8-462BCF/M_ov-1
   path: PTK-032-R7X16-MT8-462BCF/M_ov-1
   kind: C
@@ -622,12 +615,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000104
-  status: accepted
+    w1: 0.139263
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R7X18-MT8-4E5345/M_ov-1
   path: PTK-032-R7X18-MT8-4E5345/M_ov-1
   kind: C
@@ -645,12 +637,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000114
-  status: accepted
+    w1: 0.154029
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   path: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   kind: C
@@ -773,12 +764,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000105
-  status: accepted
+    w1: 0.184889
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R7X21-MT8-01859D/M_ov-1
   path: PTK-032-R7X21-MT8-01859D/M_ov-1
   kind: C
@@ -796,12 +786,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000115
-  status: accepted
+    w1: 0.188434
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   path: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   kind: C
@@ -840,12 +829,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000102
-  status: accepted
+    w1: 0.06828
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   path: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   kind: C
@@ -947,12 +935,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000098
-  status: accepted
+    w1: 0.131602
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R8X16-MT8-3D594A/M_ov-1
   path: PTK-032-R8X16-MT8-3D594A/M_ov-1
   kind: C
@@ -970,12 +957,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000131
-  status: accepted
+    w1: 0.133871
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   path: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   kind: C
@@ -993,12 +979,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000129
-  status: accepted
+    w1: 0.119974
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R8X19-MT8-7335E9/M_ov-1
   path: PTK-032-R8X19-MT8-7335E9/M_ov-1
   kind: C
@@ -1016,12 +1001,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.0001
-  status: accepted
+    w1: 0.16325
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   path: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   kind: C
@@ -1060,12 +1044,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000162
-  status: accepted
+    w1: 0.105187
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R4X12-MT8-A64C79/M_ov-1
   path: PTK-040-R4X12-MT8-A64C79/M_ov-1
   kind: C
@@ -1083,12 +1066,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000162
-  status: accepted
+    w1: 0.105187
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R5X14-MT8-55A192/M_ov-1
   path: PTK-040-R5X14-MT8-55A192/M_ov-1
   kind: C
@@ -1106,12 +1088,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000173
-  status: accepted
+    w1: 0.100582
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R5X15-MT8-8ED449/M_ov-1
   path: PTK-040-R5X15-MT8-8ED449/M_ov-1
   kind: C
@@ -1129,12 +1110,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000171
-  status: accepted
+    w1: 0.117704
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   path: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   kind: C
@@ -1173,12 +1153,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.00018
-  status: accepted
+    w1: 0.087107
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R6X17-MT8-018401/M_ov-1
   path: PTK-040-R6X17-MT8-018401/M_ov-1
   kind: C
@@ -1196,12 +1175,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000138
-  status: accepted
+    w1: 0.115551
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   path: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   kind: C
@@ -1345,12 +1323,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000189
-  status: accepted
+    w1: 0.086233
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   path: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   kind: C
@@ -1389,12 +1366,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000172
-  status: accepted
+    w1: 0.088964
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R4X12-MT8-EF4141/M_ov-1
   path: PTK-050-R4X12-MT8-EF4141/M_ov-1
   kind: C
@@ -1412,12 +1388,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000201
-  status: accepted
+    w1: 0.112796
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R5X13-MT8-9094F0/M_ov-1
   path: PTK-050-R5X13-MT8-9094F0/M_ov-1
   kind: C
@@ -1435,12 +1410,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000189
-  status: accepted
+    w1: 0.081464
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   path: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   kind: C
@@ -1479,12 +1453,11 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 1.000182
-  status: accepted
+    w1: 0.052582
+  status: returned
   usable: false
-  partial: true
-  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
-    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   path: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   kind: C
@@ -1548,3 +1521,69 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-063-R3X9-MT8-47B801/M_ov-1
+  path: PTK-063-R3X9-MT8-47B801/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R3X9-MT8-47B801
+  mode: mono
+  hash: ec70e3d11b
+  coords:
+    t_Rc: 0.11369
+    b_Rc: 0.09608
+    n: 63
+    depth_t: 0.11268
+    L_Rc: 0.7793
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.087709
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-063-R3X9-MT8-D5277B/M_ov-1
+  path: PTK-063-R3X9-MT8-D5277B/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R3X9-MT8-D5277B
+  mode: mono
+  hash: 7c7f268f88
+  coords:
+    t_Rc: 0.12504
+    b_Rc: 0.11662
+    n: 63
+    depth_t: 0.12435
+    L_Rc: 0.7386
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.086817
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-063-R4X8-MT8-C79CD0/M_ov-1
+  path: PTK-063-R4X8-MT8-C79CD0/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R4X8-MT8-C79CD0
+  mode: mono
+  hash: 545a91a2e8
+  coords:
+    t_Rc: 0.11058
+    b_Rc: 0.08981
+    n: 63
+    depth_t: 0.16244
+    L_Rc: 0.5052
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.048561
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
