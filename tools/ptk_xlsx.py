@@ -18,6 +18,7 @@ _ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 from egm import ptk_parts as _parts               # Д-239: масса строки — общая с ptk._l_crit
+from egm import fea as _fea                        # Д-254: метки МКЭ в Excel
 
 try:
     from openpyxl import Workbook
@@ -34,7 +35,7 @@ except ModuleNotFoundError as e:                       # Д-232: без openpyxl
     raise SystemExit(2)
 
 KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k", "L_ratio", "m_total",
-       "m01", "m18", "m_brg", "ok", "mount", "gen"]
+       "m01", "m18", "m_brg", "ok", "fea_M", "fea_M_ov", "calib_rev", "mount", "gen"]
 SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
        "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_mat_ref", "sep_why"]
 SKIP = {"hb", "sep_mat"}                               # «Всё» — без служебных; hb — на «Сепараторе»
@@ -48,9 +49,10 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
        "M_body_win": "Потолок окна, Н·м", "sep_w": "Ширина, мм", "sep_h": "Высота, мм",
        "sep_length": "Длина, мм", "sep_band_t": "Пояс, мм", "sep_mat_ref": "Материал .02",
        "sep_why": "Чем ограничен", "M_ov": "M_ov, Н·м", "M_B": "M_B, Н·м", "M_H": "M_H, Н·м",
-       "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл"}
+       "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл",
+       "fea_M": "МКЭ M", "fea_M_ov": "МКЭ M_ov", "calib_rev": "calib_rev"}
 WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6, "u": 6,
-         "sep_why": 46, "sep_mat_ref": 12}
+         "sep_why": 46, "sep_mat_ref": 12, "fea_M": 10, "fea_M_ov": 34, "calib_rev": 12}
 FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
        "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
@@ -67,6 +69,10 @@ LEGEND = {
         "m01 = joint.m (болтовые — кольцо D_В…D × B, оценка); m18 = ряды × m_web_g (.18B);",
         "m_brg = ряды × geom.bearing.m (каталог), без него — ряды × (ecc.m_brg_g − rim.m_g).",
         "Не входят: сепаратор .02, эксцентрики .03, тела .04, шайбы .05, вал, крышки.",
+        "МКЭ M — метка позиции у M по ограничивающему пределу (M_by), Д-254.",
+        "МКЭ M_ov — метка и статус предела M_ov: [✓w] жёсткость (сверка m = 2), [✓m4] mono —",
+        "частичная проверка m = 4 (в калибровку не входит), [≈] калибровка, [⚠] экстраполяция, [н/п] нет.",
+        "calib_rev — ревизия калибровки: хэш принятых прогонов C, входящих в калибровку (free).",
     ],
     "Сепаратор": [
         "hb — высота пояса сепаратора, мм (служебное поле, только на этом листе).",
@@ -95,6 +101,10 @@ def view(r):
     v["sep_band_t"] = (sep.get("band") or {}).get("t")
     v["sep_mat_ref"] = (r.get("sep_mat") or {}).get("ref")
     v["L10h"], v["M_body_win"] = life.get("L10h"), r.get("M_body_win")
+    fm = (r.get("fea") or {}).get("M_ov") or {}                    # Д-254: метки МКЭ
+    v["fea_M"] = _fea.mark(r).strip()
+    v["fea_M_ov"] = " ".join(x for x in (_fea.mark_code(r, "M_ov").strip(), str(fm.get("status") or ""),
+                                         str(fm.get("run") or "")) if x)
     return v
 
 

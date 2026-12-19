@@ -37,6 +37,7 @@ C_MIN, C_MAX = 0.7, 1.4         # Д-155 п. 4
 KINDS = ("V", "K", "C")
 RUN_STATUS = ("pending", "accepted", "returned", "rejected")
 ST_OK, ST_CAL, ST_EXT, ST_NO = "проверено", "калибровано", "экстраполяция", "не проверено"
+ST_PART = "проверено частично"   # Д-254/255: старая mono-дека B32 — паритет кольца, mono не проверен
 # метка предела в M_by -> (код поля, постановка); None — постановки ещё нет
 LIMITERS = {
     "венец (овализация)": ("M_ov", "M_ov/1"),
@@ -57,13 +58,16 @@ GLOSS = {"fea": "CP-139 (Д-155): МКЭ-метки пределов {код: {s
          "calib_rev": "CP-139: ревизия калибровки — хэш принятых прогонов C; 0 — их нет"}
 for _lbl, (_code, _form) in LIMITERS.items():
     GLOSS[f"fea.{_code}"] = f"метка предела «{_lbl}»; постановка {_form or 'не определена'}"
-    GLOSS[f"fea.{_code}.status"] = "проверено | калибровано | экстраполяция | не проверено (Д-155)"
+    GLOSS[f"fea.{_code}.status"] = ("проверено | проверено частично (старая дека B32: паритет кольца, "
+                                    "mono не проверен) | калибровано | экстраполяция | не проверено "
+                                    "(Д-155, Д-254, Д-255)")
     GLOSS[f"fea.{_code}.run"] = "прогоны fea/<ID>/<Р>, давшие метку; null — нет"
     GLOSS[f"fea.{_code}.C"] = "поправка C = МКЭ/формула по величинам постановки; null — нет"
     GLOSS[f"fea.{_code}.key"] = "hash ключа (ограничитель, постановка); null — постановки нет"
     GLOSS[f"fea.{_code}.applied"] = "C применена (limits.fea_apply и статус проверено|калибровано)"
 GLOSS["fea.M_ov.C.w1"] = "C прогиба венца на 1 Н·м"
 GLOSS["fea.M_ov.C.s1"] = "C напряжения венца на 1 Н·м"
+GLOSS["fea_c_dead"] = "CP-139 (Д-254): мёртвая зона C — поправка применяется, только если |C − 1| > fea_c_dead"
 
 
 def _g(r, k):
@@ -150,13 +154,21 @@ def build_registry(base=None):
             raise ValueError(f"{p}: {'; '.join(e)} (CP-139, Д-155)")
         c = {k: float(v) for k, v in (d.get("C") or {}).items()}
         in_c = bool(c) and all(C_MIN <= v <= C_MAX for v in c.values())
+        cat = d["key"].get("cat") or {}
+        mode = cat.get("mode") or (d["key"].get("params") or {}).get("mode") or "free"
+        part = (d["kind"] == "C" and d["status"] == "accepted" and in_c and mode == "mono"
+                and bool(d.get("partial", False)))    # Д-255: без поля — полная сверка rows (не partial)
+        why = ("" if in_c or d["kind"] != "C"
+               else f"C вне [{C_MIN}, {C_MAX}] — модель неверна, не калибровать")
+        if part:
+            why = ("mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono "
+                   "не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)")
         runs.append({"run": d["run"], "path": p.parent.relative_to(base).as_posix(),
-                     "kind": d["kind"], "form": d["form"], "config": d["config"],
+                     "kind": d["kind"], "form": d["form"], "config": d["config"], "mode": mode,
                      "hash": d["key"]["hash"], "coords": d["key"].get("coords") or {},
-                     "cat": d["key"].get("cat") or {}, "C": c, "status": d["status"],
-                     "usable": d["kind"] == "C" and d["status"] == "accepted" and in_c,
-                     "why": "" if in_c or d["kind"] != "C" else
-                     f"C вне [{C_MIN}, {C_MAX}] — модель неверна, не калибровать"})
+                     "cat": cat, "C": c, "status": d["status"],
+                     "usable": d["kind"] == "C" and d["status"] == "accepted" and in_c and not part,
+                     "partial": part, "why": why})
     return {"rev": FEA_REV, "calib_rev": calib_rev(runs), "runs": runs}
 
 
@@ -223,6 +235,10 @@ def status(key, reg):
     hit = [x for x in use if x["hash"] == key["hash"]]
     if hit:
         return {**out, "status": ST_OK, "run": hit[-1]["run"], "C": dict(hit[-1]["C"])}
+    part = [x for x in reg["runs"] if x.get("partial") and x["form"] == key["form"]
+            and x["cat"] == key["cat"] and x["hash"] == key["hash"]]
+    if part:      # Д-254/255: старая mono-дека B32 — паритет кольца пройден, C не калибрует
+        return {**out, "status": ST_PART, "run": part[-1]["run"]}
     pts = [x["coords"] for x in use]
     if len({json.dumps(q, sort_keys=True) for q in pts}) >= 2 and _inside(key["coords"], pts):
         return {**out, "status": ST_CAL, "run": ", ".join(x["run"] for x in use),
@@ -248,12 +264,16 @@ def ring_status(r, lim, reg=None):
     reg = registry(lim) if reg is None else reg
     st = status(ring_key(r, lim), reg)
     ro = _g(r, "ring_ov")
-    if getattr(lim, "fea_apply", False) and st["status"] in (ST_OK, ST_CAL) and st["C"]:
-        ro, st["applied"] = apply_ring(ro, st["C"]), True
+    dead = float(getattr(lim, "fea_c_dead", 0.02) or 0.0)      # Д-254: мёртвая зона C
+    C = {q: v for q, v in (st["C"] or {}).items() if abs(v - 1.0) > dead}
+    if getattr(lim, "fea_apply", False) and st["status"] in (ST_OK, ST_CAL) and C:
+        ro, st["applied"] = apply_ring(ro, C), True
     return ro, st
 
 
-MARK = {ST_OK: "[✓]", ST_CAL: "[≈]", ST_EXT: "[⚠]", ST_NO: "[н/п]"}
+MARK = {ST_OK: "[✓w]", ST_PART: "[✓m4]", ST_CAL: "[≈]", ST_EXT: "[⚠]", ST_NO: "[н/п]"}   # Д-254
+# Д-255: [✓m4] — только для старых mono-дек B32 (паритет кольца; mono не проверен); новая объёмная
+# дека K-mono даёт basis rows и после приёмки — ST_OK [✓w] (полная сверка, partial не ставится)
 
 
 def mark(r):
@@ -346,7 +366,7 @@ def ring_load(r, lim, mode=None):
             for p, fr, ft in loads:
                 q = (p + math.radians(rw["phase"])) % (2 * math.pi)
                 Fr, Ft, c, s = k * fr, k * ft, math.cos(q), math.sin(q)
-                bodies.append({"row": rw["row"], "z_c": rw["z_c"], "phi": round(math.degrees(q), 4),
+                bodies.append({"row": rw["row"], "z_c": rw["z_c"], "phi": round(math.degrees(q), 9),   # Д-254: 4 знаков мало для u = 63 (180/63 = 2.857142857…°)
                                "F_r": round(Fr, 6), "F_t": round(Ft, 6)})
                 fx, fy, tq = fx + Fr * c - Ft * s, fy + Fr * s + Ft * c, tq + Ft
                 h["A_r0"] += Fr / (2 * math.pi)
@@ -425,10 +445,12 @@ def self_test():
     assert len(_mono_block({**r, "errors": ["D 221 > 203: тела Dш 6 не вмещаются", "M_req 400 Н·м не достигнут"]})) == 1
     assert _mono_block(r) == []
     with tempfile.TemporaryDirectory() as tmp:
-        def put(name, key, C, kind="C", st="accepted"):
+        def put(name, key, C, kind="C", st="accepted", partial=False):
             d = {"run": name, "kind": kind, "form": "M_ov/1", "config": r["id"],
                  "geom_sha": "f8de311", "key": key, "results": {q: 2.0 * v for q, v in C.items()},
                  "formula": {q: 2.0 for q in C}, "C": C, "status": st}
+            if partial:                                # Д-254: старая дека B32 — partial в result.yaml
+                d["partial"] = True
             p = Path(tmp) / r["id"] / name
             p.mkdir(parents=True)
             (p / "result.yaml").write_text(yaml.safe_dump(d, allow_unicode=True), encoding="utf-8")
@@ -451,6 +473,22 @@ def self_test():
         sm = status(km, reg)
         assert sm["status"] == ST_CAL and 1.1 < sm["C"]["w1"] < 1.3
         assert status(kx, reg)["status"] == ST_EXT
+        # Д-254: mono — частичная проверка (ST_PART), в калибровку не входит
+        kmn = ring_key(r, lim, "mono")
+        assert kmn["cat"]["mode"] == "mono"
+        put("M1-a", kmn, {"w1": 0.99}, partial=True)      # Д-254: старая дека B32 — частичная проверка
+        reg2 = build_registry(tmp)
+        sp = status(kmn, reg2)
+        assert sp["status"] == ST_PART and sp["run"].endswith("M1-a") and sp["C"] is None, sp
+        m1 = [x for x in reg2["runs"] if x["run"].endswith("M1-a")][0]
+        assert m1["partial"] and not m1["usable"] and "частичная" in m1["why"], m1
+        # Д-255: mono без partial (basis rows, объёмная дека fea_rows) — полная сверка, usable
+        put("M2-a", kmn, {"w1": 0.97})
+        reg3 = build_registry(tmp)
+        s3 = status(kmn, reg3)
+        assert s3["status"] == ST_OK and s3["C"]["w1"] == 0.97, s3
+        m2 = [x for x in reg3["runs"] if x["run"].endswith("M2-a")][0]
+        assert m2["usable"] and not m2["partial"], m2
         bad = [x for x in reg["runs"] if x["run"] == "R9-bad"][0]
         assert not bad["usable"] and "модель неверна" in bad["why"]
         d = {"run": "x", "kind": "C", "form": "M_ov/1", "config": "c", "geom_sha": "s",

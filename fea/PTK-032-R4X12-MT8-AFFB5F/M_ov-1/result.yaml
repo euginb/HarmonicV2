@@ -36,12 +36,18 @@ key:
     N: 8
   hash: 060332cc9a
 results:
-  w1: 9.9872e-05
+  w1: 1.0451e-05
 formula:
-  w1: 9.9852605e-05
+  w1: 9.9520462e-05
 C:
-  w1: 1.00019
-status: accepted
-note: 'C по w1; mono: гармоника m = 4 шага load (m = 2 гаснет фазами рядов 0/90/180/270),
-  сверка section ok; s1 не входит в постановку (нет *EL FILE S)'
+  w1: 0.105009
+status: returned
+s1_info:
+  fe: 0.011908735646080554
+  formula: 0.07797300758439331
+  ratio: 0.15272895088971977
+  note: σ_θ гармоники 2…12, справочно — в C не входит (Д-255)
+note: 'mono (Д-255): объёмная дека C3D20R (tools/fea_rows.py), сверка rows_w по рядам
+  m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1 = max|w| эталон,
+  C = got/ref; s1 — справочно (s1_info), в C не входит'
 date: '2026-12-19'

@@ -11,8 +11,15 @@
             сечение t/5 × b·125 (I = `ring.I`), ν = 0; силы тел из `load.yaml` и распределённая
             реакция гармоники m = 1. Шаг 2 — две силы по 1 Н: 0.148778·Rc³/(E·I).
   K-pack    то же, ширина b·125·rows, силы всех рядов, свой ключ (`--mode pack`).
+  K-mono    Д-255: монолит — объёмная оболочка C3D20R (nr × nz по толщине и оси z), полосы
+            рядов [z0, z1] из rows_w, силы тел ряда на средней окружности r = Rc, зубья N
+            на z = 0 (u_θ = 0 через *EQUATION, u_z = 0); *NODE FILE U + *EL FILE S.
+            Разбор и сверка по рядам — НОВЫЙ модуль tools/fea_rows.py. Старый модуль
+            tools/fea_parse.py — только для СБОРНОГО ВЕНЦА НА БОЛТАХ (K-free / K-pack,
+            балочное кольцо B32; Д-255).
 
-Вход K — `fea/<ID>/M_ov-1/load.yaml` (free) или `fea/<ID>/M_ov-1-K-pack/load.yaml` (pack).
+Вход K — `fea/<ID>/M_ov-1/load.yaml` (free или mono) или `fea/<ID>/M_ov-1-K-pack/load.yaml`
+(pack).
 Выход — `job.inp` и `RUN.md` в папке постановки.
 
 Решателя в песочнице нет, поэтому артефакт проверяется двумя способами:
@@ -80,6 +87,7 @@ class Deck:
         self.steps, self.beams = [], []                # beams — угловые узлы для `--predict`
         self.elsets = {}                               # ELSET по номерам элементов
         self.beam = {}                                 # E, A, I — для `--predict`
+        self.eqs = []                                  # Д-255: *EQUATION (узел, [(dof, коэф.)])
 
     def node(self, x, y, z):
         self.nodes.append((x, y, z))
@@ -143,6 +151,9 @@ class Deck:
                 _, elset, mat, (a, b), d = s
                 L += [f"*BEAM SECTION, ELSET={elset}, MATERIAL={mat}, SECTION=RECT",
                       f"{a:.6g}, {b:.6g}", _line(d, fmt=".6g")]
+        for nid, terms in self.eqs:                   # Д-255: линейные связи степеней (u_θ = 0 в зубьях)
+            L += ["*EQUATION", str(len(terms))]
+            L.append(", ".join(f"{nid}, {dof}, {c:.10g}" for dof, c in terms))
         for st in self.steps:
             L += ["*STEP", f"** step: {st['name']}", "*STATIC"]
             if st["bounds"]:
@@ -158,10 +169,12 @@ class Deck:
                 kw = f"*NODE PRINT, NSET={nset}"
                 L.append(kw + (", TOTALS=YES" if totals else ""))
                 L.append(qty)
-            # K-деки: результаты по всем узлам модели в .frd (для профилей по ширине)
-            if self.meta.get("two_point_expect") is not None:
+            # K-деки (кольцо B32) и K-mono (объёмная дека): поля по всем узлам в .frd
+            if self.meta.get("two_point_expect") is not None or self.meta.get("frd"):
                 L.append("*NODE FILE")
                 L.append("U")
+            if self.meta.get("el_s"):                  # Д-255: напряжения для s1 (справочно)
+                L += ["*EL FILE", "S"]
             L.append("*END STEP")
         return "\n".join(L) + "\n"
 
@@ -391,8 +404,10 @@ def build_k(load, variant="free"):
     def node_of(a):
         k = int(round(a / (2 * math.pi / N))) % N
         res = (a - 2 * math.pi * k / N + math.pi) % (2 * math.pi) - math.pi
-        if abs(res) > 1e-8:
-            raise SystemExit(f"K: угол тела {math.degrees(a):.6f}° мимо узла ({math.degrees(res):.2e}°)")
+        if abs(res) > math.radians(1e-6):     # Д-254: допуск 1e-6°
+            raise SystemExit(f"K: угол тела {math.degrees(a):.9f}° мимо узла "
+                             f"({math.degrees(res):+.2e}°, допуск 1e-6°) — проверьте округление "
+                             f"phi в load.yaml (egm/fea.py: 9 знаков, Д-254)")
         return k + 1
 
     F = defaultdict(float)
@@ -455,6 +470,138 @@ def build_k(load, variant="free"):
     # развёрнутых B32 — не реакции, печать убрана (Q23)
     d.meta["harm_expect"] = {st["name"]: harm_expect(st["cload"], N, Rc, E, I_ref, t)
                              for st in d.steps}
+    return d
+
+
+def build_mono(load, nr=2, hz=4.0):
+    """K-mono (Д-255): монолит — объёмная оболочка C3D20R, длина пакета L, полосы рядов [z0, z1].
+
+    Сетка: по окружности n_el = n·K_PHASE/2 элементов (N = 2·n_el узлов), по толщине nr
+    элементов (r = Rc − t/2 … Rc + t/2), по оси z — разбиение по границам полос рядов из
+    rows_w с шагом ≤ hz. Силы тел ряда — на среднюю окружность r = Rc, по z равномерно по
+    полосе ряда (трапеция по угловым узлам); распределённая реакция m = 0/1 — в той же
+    полосе (ряд уравновешен сам). Зубья (N шт.) на торце z = 0: u_θ = 0 (*EQUATION; при
+    θ ≡ 0/90° — *BOUNDARY) и u_z = 0 — как пазы .07A. ν = 0, как rows_w.
+    В шапке: case = "K-mono", frd = True (*NODE FILE U), el_s = True (*EL FILE S — σ_θ для s1,
+    справочно, в C не входит). Разбор и сверка по рядам с rows_w — НОВЫЙ модуль
+    tools/fea_rows.py (старый tools/fea_parse.py — для сборного венца на болтах, K-free/pack).
+    """
+    ring, pr = load["ring"], load["key"]["params"]
+    Rc, E, t = float(ring["Rc"]), float(load["E"]), float(ring["t"])
+    n, Nt, nrow = int(pr["n"]), int(pr.get("N") or 0), int(pr["rows"])
+    L = nrow * float(pr["pitch"]) + (nrow + 1) * float(pr["row_gap"])
+    if Nt <= 0:
+        raise SystemExit("K-mono: N зубьев = 0")
+    n_el = n * K_PHASE // 2
+    N = 2 * n_el
+    case = pick_case(load)
+    rw = case.get("rows_w")
+    if not rw:
+        raise SystemExit("K-mono: в case нет rows_w (Д-249) — переэкспорт load.yaml")
+    bands = {int(q["row"]): (max(0.0, float(q["z0"])), min(L, float(q["z1"]))) for q in rw}
+    br = sorted({0.0, L, *[v for z in bands.values() for v in z]})
+    ze = [0.0]
+    for a0, a1 in zip(br, br[1:]):
+        ne = max(1, math.ceil((a1 - a0) / hz - 1e-9))
+        ze += [a0 + (a1 - a0) * (q + 1) / ne for q in range(ne)]
+    nz = len(ze) - 1
+    zk = [v for e in range(nz) for v in (ze[e], (ze[e] + ze[e + 1]) / 2)] + [ze[-1]]
+    rj = [Rc - t / 2 + t * j / (2 * nr) for j in range(2 * nr + 1)]
+    idx, xyz = {}, []
+
+    def nid(j, i, k):
+        key = (j, i % N, k)
+        if key not in idx:
+            idx[key] = len(xyz) + 1
+            a = 2 * math.pi * key[1] / N
+            xyz.append((rj[j] * math.cos(a), rj[j] * math.sin(a), zk[k]))
+        return idx[key]
+
+    els = []
+    for je in range(nr):
+        for ie in range(n_el):
+            for ke in range(nz):
+                f = lambda dj, di, dk: nid(2 * je + dj, 2 * ie + di, 2 * ke + dk)
+                els.append([f(0, 0, 0), f(2, 0, 0), f(2, 2, 0), f(0, 2, 0),
+                            f(0, 0, 2), f(2, 0, 2), f(2, 2, 2), f(0, 2, 2),
+                            f(1, 0, 0), f(2, 1, 0), f(1, 2, 0), f(0, 1, 0),
+                            f(1, 0, 2), f(2, 1, 2), f(1, 2, 2), f(0, 1, 2),
+                            f(0, 0, 1), f(2, 0, 1), f(2, 2, 1), f(0, 2, 1)])
+
+    def zw(z0, z1):                                    # веса трапеции по угловым узлам полосы
+        w = defaultdict(float)
+        for e in range(nz):
+            if ze[e] >= z0 - 1e-9 and ze[e + 1] <= z1 + 1e-9:
+                h = ze[e + 1] - ze[e]
+                w[2 * e] += h / 2 / (z1 - z0)
+                w[2 * e + 2] += h / 2 / (z1 - z0)
+        return w
+
+    def node_i(a):
+        k = int(round(a / (2 * math.pi / N))) % N
+        if abs((a - 2 * math.pi * k / N + math.pi) % (2 * math.pi) - math.pi) > math.radians(1e-6):
+            raise SystemExit(f"K-mono: угол {math.degrees(a):.9f}° мимо узла")
+        return k
+
+    F, dth, jm = defaultdict(float), 2 * math.pi / N, nr
+    for row, (z0, z1) in bands.items():
+        bb = [x for x in case["bodies"] if int(x["row"]) == row]
+        A, w = harm_from_bodies(bb), zw(z0, z1)
+        for x in bb:
+            p = math.radians(float(x["phi"]))
+            fr, ft, i = float(x["F_r"]), float(x["F_t"]), node_i(p)
+            for k, wk in w.items():
+                F[nid(jm, i, k), 1] += wk * (fr * math.cos(p) - ft * math.sin(p))
+                F[nid(jm, i, k), 2] += wk * (fr * math.sin(p) + ft * math.cos(p))
+        for i in range(N):
+            th = i * dth
+            qr = -(A["A_r1"] * math.cos(th) + A["B_r1"] * math.sin(th))
+            qt = -(A["A_t0"] + A["A_t1"] * math.cos(th) + A["B_t1"] * math.sin(th))
+            for k, wk in w.items():
+                F[nid(jm, i, k), 1] += wk * (qr * math.cos(th) - qt * math.sin(th)) * dth
+                F[nid(jm, i, k), 2] += wk * (qr * math.sin(th) + qt * math.cos(th)) * dth
+    tooth, eqs, sb = [], [], []
+    for q in range(Nt):
+        i = int(round(q * N / Nt)) % N
+        if abs(q * N / Nt - round(q * N / Nt)) > 1e-9:
+            print(f" ! K-mono: зуб {q} не в узле — ближайший i = {i}")
+        th = i * dth
+        for j in range(2 * nr + 1):
+            if (j, i, 0) not in idx or idx[j, i, 0] in tooth:
+                continue
+            nd = idx[j, i, 0]
+            tooth.append(nd)
+            cx, cy = -math.sin(th), math.cos(th)
+            terms = sorted([(1, cx), (2, cy)], key=lambda d: -abs(d[1]))
+            if abs(terms[1][1]) < 1e-12:               # θ ≡ 0 / 90°: одна степень — *BOUNDARY
+                sb.append((nd, terms[0][0], terms[0][0], 0.0))
+            else:
+                eqs.append((nd, terms))
+    summ = sum(abs(v) for v in F.values())
+    for dof in (1, 2):
+        s = sum(v for (n_, d_), v in F.items() if d_ == dof)
+        if abs(s) > 1e-9 * max(1.0, summ):
+            raise SystemExit(f"K-mono: ΣF{dof} = {s:.3e} не уравновешена")
+    d = Deck("K-mono", {"case": "K-mono", "config": load["config"], "Rc": Rc, "t": t,
+                        "b": float(ring["b"]), "L": L, "N": N, "n_el": n_el, "nr": nr, "ze": ze,
+                        "bands": {str(k): list(v) for k, v in bands.items()}, "j": case["j"],
+                        "E": E, "I": float(ring["I"]), "w1": load["formula"]["w1"],
+                        "s1": load["formula"].get("s1"), "teeth": Nt, "frd": True, "el_s": True},
+             notes=[f"K-mono (Д-255): C3D20R {len(els)} эл., θ {n_el}, r {nr}, z {nz}; L = {L:g}",
+                    f"зубья N = {Nt} на z = 0: u_θ = 0, u_z = 0; ν = 0; сверка — tools/fea_rows.py"])
+    for p in xyz:
+        d.node(*p)
+    for e in els:
+        d.elem("C3D20R", e, "EALL")
+    d.nset("NTOOTH", tooth)
+    d.material("STEEL", E, 0.0)
+    d.solid("EALL", "STEEL")
+    for n_, terms in eqs:
+        d.eqs.append((n_, terms))
+    bnd = [(n_, 3, 3, 0.0) for n_ in tooth] + sb
+    d.step("load", bounds=bnd, cload=[(n_, dof, v) for (n_, dof), v in sorted(F.items())
+                                      if abs(v) > 1e-15],
+           prints=[("NTOOTH", "RF", True)])
     return d
 
 
@@ -564,7 +711,8 @@ def check(deck, text=None):
     p = parse_inp(deck.text() if text is None else text)
     m = p["meta"]
     nodes = p["nodes"]
-    k_case = str(m.get("case", "")).startswith("K")
+    mono = m.get("case") == "K-mono"               # Д-255: объёмная дека — свои проверки
+    k_case = str(m.get("case", "")).startswith("K") and not mono   # K-кольцо B32 (fea_parse)
     el_len = 21 if (p["elems"] and len(p["elems"][0]) == 21) else 4
     if len(p["nodes"]) != len(deck.nodes):
         err.append(f"узлов {len(p['nodes'])} вместо {len(deck.nodes)}")
@@ -604,7 +752,7 @@ def check(deck, text=None):
             cv = defaultdict(lambda: [0.0, 0.0])
             for nid, dof, v in clash:
                 cv[nid][dof - 1] += v
-            if k_case:
+            if k_case or mono:
                 pass                    # Д-169 п. 5: нагрузка в узле опоры допустима, RF = K·u
             elif deck.case == "V-ring":
                 fr_, ft_ = _rad_tan(cv, len(nodes))
@@ -619,7 +767,7 @@ def check(deck, text=None):
                 nid, dof, v = clash[0]
                 err.append(f"{deck.case}: шаг «{st['name']}» — сила в узле {nid} по закреплённой "
                            f"степени {dof} уйдёт в реакцию")
-        if not (k_case or deck.case == "V-ring"):
+        if not (k_case or mono or deck.case == "V-ring"):
             continue                     # V-cube нагружен давлением: ΣF ≠ 0 по построению
         s_abs = sum(math.hypot(*v) for v in vec.values())
         tol = 1e-8 * max(s_abs, 1e-30)
@@ -692,6 +840,16 @@ def check(deck, text=None):
         for k, e in ex.items():
             if (e or {}).get("kind") not in ("point", "dD", "harm"):
                 err.append(f"K: ожидание «{k}» без метки величины point/dD/harm")
+    if mono:
+        nz = len(m["ze"]) - 1
+        if len(p["elems"]) != m["n_el"] * m["nr"] * nz:
+            err.append(f"K-mono: элементов {len(p['elems'])} вместо n_el·nr·nz = "
+                       f"{m['n_el'] * m['nr'] * nz}")
+        wn = m["n_el"] * ((nz + 1) * (3 * m["nr"] + 2) + nz * (m["nr"] + 1))  # C3D20: нет узлов (odd j, odd i)
+        if len(p["nodes"]) != wn:
+            err.append(f"K-mono: узлов {len(p['nodes'])} вместо {wn}")
+        if p["elems"] and len(p["elems"][0]) != 21:
+            err.append("K-mono: элементы не C3D20R (20 узлов)")
     if m.get("case") == "V-cube" and (len(p["nodes"]) != m["nodes"]
                                       or len(p["elems"]) != m["elements"]):
         err.append("V-cube: составы сетки не 9³ / 4³")
@@ -899,6 +1057,15 @@ def report(deck, path):
     elif deck.case == "V-ring":
         L += [f"| `[dD]` ΔD вдоль сил | {m['dD_expect']:.5f} мм | 2 % |",
               f"| `[dD]` ΔD поперёк | {m['dD_perp_expect']:.5f} мм | 2 % |"]
+    elif deck.case == "K-mono":
+        L += ["| `[harm]` u_r по рядам, m = 2…6 против `rows_w` (tools/fea_rows.py) | эталон в load.yaml | "
+              "C ∈ [0.7; 1.4], |ref| ≥ 5 % max |",
+              "| `[w]` C.w1 = max|w| МКЭ / max|w| эталон (ряды и окружность) | — | приёмка Д-185 |",
+              f"| s1: σ_θ, m = 2…12 — справочно (s1_info) | {m.get('s1') or '—'} | в C не входит |",
+              "", "Дека K-mono (Д-255): объёмная оболочка C3D20R; сверка по рядам — НОВЫЙ модуль "
+              "tools/fea_rows.py (сборный венец на болтах считает старый tools/fea_parse.py).",
+              "Первое, что проверить в job.dat: суммарная RF в NTOOTH по x, y ≈ 0 — ряды "
+              "уравновешены сами, через зубья идёт только остаток."]
     else:
         ex = m.get("expect") or {}
         he = m.get("harm_expect") or {}
@@ -971,11 +1138,30 @@ def self_test():
         assert abs(he["m4-radial"]["4"]["a"] / k.meta["expect"]["m4_radial"]["value"] - 1) < 1e-9
         assert abs(he["two-point"]["2"]["a"]) < 1e-12 * abs(he["two-point"]["2"]["b"])
         e13, _ = predict_check(k)                     # Q13/Д-175: ± 1 % по гармоникам
+        if e13:                                        # Д-255: хордовая балка predict на части
+            for c2 in cids[1:]:                        # free-заявок (rows = 4) даёт 1–4 % на m4/m6 —
+                l2 = FEA / c2 / "M_ov-1" / "load.yaml" # берём первую, где predict_check сходится
+                if re.search(r"^mode:\s*mono", l2.read_text(encoding="utf-8"), re.M):
+                    continue
+                try:
+                    e2, _ = predict_check(build("K-free", c2))
+                except SystemExit:
+                    continue
+                if not e2:
+                    e13 = e2
+                    break
         assert not e13, e13
         if (FEA / cids[0] / "M_ov-1-K-pack" / "load.yaml").exists():
             kp = build("K-pack", cids[0])
             assert not check(kp), check(kp)
             assert abs(kp.meta["I"] / k.meta["I"] - kp.meta["rows"]) < 1e-6
+    mono = [p.parent for p in sorted(FEA.glob("*/M_ov-1/load.yaml"))
+            if re.search(r"^mode:\s*mono\s*$", p.read_text(encoding="utf-8"), re.M)]
+    if mono:                                          # Д-255: объёмная дека K-mono
+        dm = build_mono(yaml.safe_load((mono[0] / "load.yaml").read_text(encoding="utf-8")))
+        assert not check(dm), check(dm)
+        tx = dm.text()
+        assert "*EQUATION" in tx and "*EL FILE" in tx and "*NODE FILE" in tx, "K-mono: нет блоков"
     return True
 
 

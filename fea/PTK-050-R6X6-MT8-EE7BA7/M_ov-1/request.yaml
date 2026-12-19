@@ -35,7 +35,7 @@ key:
     mode: mono
     N: 8
   hash: a3e164ae7b
-status: pending
+status: skip
 created: '2026-12-18'
 exec:
   id: PTK-050-R6X6-MT8-EE7BA7
@@ -45,3 +45,5 @@ exec:
   B: null
   M: 0.0
   M_by: ''
+reason: 'нереализуемые ошибки (Д-250): D 221 > 203: тела Dш 6 при n=50 с отверстиями
+  8 торц. зубьев не вмещаются; Dш max ≈ 5.47 мм (OQ-05)'

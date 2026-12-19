@@ -1,9 +1,10 @@
-"""Запуск очереди МКЭ (сгенерировано tools/fea_queue.py, Д-184).
+"""Запуск очереди МКЭ (сгенерировано tools/fea_queue.py, Д-184; Д-254).
 
-    python fea/run_queue.py --list          # что в очереди (ничего не запускает)
-    python fea/run_queue.py                 # запустить ccx по всем pending
-    python fea/run_queue.py --limit 2       # только первые N
-    python fea/run_queue.py --dry-run       # план без ccx
+    python fea/run_queue.py --list           # что в очереди: pending (stale/skip — счётчиком)
+    python fea/run_queue.py                  # запустить ccx по всем pending
+    python fea/run_queue.py --limit 2        # только первые N
+    python fea/run_queue.py --dry-run        # план без ccx
+    python fea/run_queue.py --purge-stale    # перенести stale-заявки в fea/_stale/
 
 Перед прогоном проверяется наличие ccx (--ccx / CCX= / PATH): без него очередь не
 трогается и заявки остаются pending. Каждый расчёт — отдельный вызов
@@ -32,25 +33,60 @@ def find_ccx(explicit=""):
     return ""
 
 
+def status_of(p):
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("status") or ""
+
+
+def purge(dry=False):
+    """Д-254: stale-заявки → fea/_stale/<ID>/<форма>/ (не удаляются)."""
+    moved = []
+    for p in sorted(QUEUE.glob("*/*/request.yaml")):
+        if status_of(p) != "stale":
+            continue
+        dst = QUEUE / "_stale" / p.parent.parent.name / p.parent.name
+        k = 1
+        while dst.exists():
+            k += 1
+            dst = dst.with_name(f"{p.parent.name}_dup{k}")
+        moved.append(f"{p.parent.parent.name}/{p.parent.name}")
+        if not dry:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(p.parent), str(dst))
+    return moved
+
+
 def main(argv):
-    ap = argparse.ArgumentParser(description="очередь МКЭ: запуск ccx по заявкам (Д-184)")
+    ap = argparse.ArgumentParser(description="очередь МКЭ: запуск ccx по заявкам (Д-184, Д-254)")
     ap.add_argument("--list", action="store_true", help="только показать очередь")
     ap.add_argument("--limit", type=int, default=0, help="не больше N расчётов")
     ap.add_argument("--dry-run", action="store_true", help="план без запуска ccx")
     ap.add_argument("--ccx", default="", help="путь к ccx (иначе CCX= или PATH)")
+    ap.add_argument("--purge-stale", action="store_true",
+                    help="перенести stale-заявки в fea/_stale/")
     a = ap.parse_args(argv)
+    if a.purge_stale:
+        mv = purge(a.dry_run)
+        print(f"в fea/_stale/: {len(mv)}" + (" (dry-run)" if a.dry_run else " заявок перенесено"))
     items = sorted(QUEUE.glob("*/*/request.yaml"))
-    todo = [p for p in items if (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("status") == "pending"]
+    cnt = {"pending": 0, "stale": 0, "skip": 0, "done": 0, "failed": 0}
+    todo = []
+    for p in items:
+        st = status_of(p)
+        cnt[st] = cnt.get(st, 0) + 1
+        if st == "pending":
+            todo.append(p)
     if a.limit:
         todo = todo[:a.limit]
     if a.list:
         for p in todo:
             print(p.relative_to(ROOT).as_posix())
-        print(f"в очереди: {len(todo)}")
-        print("запуск: python fea/run_queue.py   (--dry-run — план, --limit N — первые N)")
+        print(f"в очереди pending: {len(todo)}; stale: {cnt['stale']}, skip: {cnt['skip']}, "
+              f"done: {cnt['done']}, failed: {cnt['failed']}")
+        print("запуск: python fea/run_queue.py   (--dry-run — план, --limit N — первые N, "
+              "--purge-stale — stale в fea/_stale/)")
         return 0
     if not todo:
-        print("очередь пуста: все заявки не pending (см. fea/RUNS-QUEUE.md)")
+        print("очередь пуста: pending-заявок нет (см. fea/RUNS-QUEUE.md)")
         return 0
     ccx = find_ccx(a.ccx)
     if not ccx and not a.dry_run:
