@@ -8,9 +8,11 @@ tools/fea_parse.py — он этим файлом не заменяется (в�
     python tools/fea_rows.py --self-test
 
 w_ряд(θ) — u_r, усреднённый по сечению: Симпсон по толщине (r: 1/6, 4/6, 1/6), трапеция по z
-в [z0, z1]. DFT m = 2…6 против rows_w; C(ряд, m) = проекция got на ref, если |ref| ≥ 5 % max.
+в [z0, z1]. DFT m = 2…6 против rows_w; C(ряд, m) = проекция got на ref, если |ref| ≥ 5 % max
+по гармонике и сама гармоника ≥ 1 % общего max (Д-257; раньше — 5 % общего max).
 C.w1 = max|w| МКЭ / max|w| эталона (m = 2…6, по рядам и окружности). s1 — справочно (s1_info;
-σ_θ, гармоники m = 2…12; в C не входит до решения по первому прогону).
+σ_θ, гармоники m = 2…12; против s1_h из load.yaml, если есть, иначе s1; в C не входит).
+bc в check.yaml — ГУ зубьев деки (Д-257): pin — эталон (шарнир), clamp — справочно (нет поля — clamp).
 """
 import argparse
 import json
@@ -132,13 +134,14 @@ def main(argv):
                               - 2 * sxy * math.sin(th) * math.cos(th))
                 s_fe = max(s_fe, wmax(dft(st, N, range(2, 13))))
     amax = max(math.hypot(*v) for r in ref_all.values() for v in r.values())
+    mmax = {mm: max(math.hypot(*r.get(mm, (0.0, 0.0))) for r in ref_all.values()) for mm in ms}   # Д-257
     ok = True
     for row, ref in ref_all.items():
         hh = {}
         for mm, (ra, rb) in ref.items():
             ga, gb = got_all[row][mm]
             e = {"ref_a": ra, "ref_b": rb, "got_a": ga, "got_b": gb}
-            if math.hypot(ra, rb) >= 0.05 * amax:
+            if mmax[mm] >= 0.01 * amax and math.hypot(ra, rb) >= 0.05 * mmax[mm]:   # Д-257
                 c = (ga * ra + gb * rb) / (ra * ra + rb * rb)
                 e.update(ratio=round(c, 6), ok=fea.C_MIN <= c <= fea.C_MAX)
                 ok &= e["ok"]
@@ -146,10 +149,14 @@ def main(argv):
         rows.append({"row": row, "harm": hh})
     wfe = max(wmax(h) for h in got_all.values())
     wref = max(wmax(h) for h in ref_all.values())
-    out = {"basis": "rows", "steps": [{"name": "load"}], "rows": rows, "amp_min": 0.05 * amax,
+    out = {"basis": "rows", "bc": m.get("bc", "clamp"), "steps": [{"name": "load"}], "rows": rows,
+           "amp_min": 0.05 * amax,
+           "amp_rule": "|ref| ≥ 5 % max по гармонике; гармоника ≥ 1 % общего max (Д-257)",
            "w_max_fe": wfe, "w_max_ref": wref, "C_w1": wfe / wref, "ok": bool(ok)}
-    if S and m.get("s1"):
-        out["s1_info"] = {"fe": s_fe, "formula": m["s1"], "ratio": s_fe / m["s1"],
+    if S and (m.get("s1_h") or m.get("s1")):
+        sf = m.get("s1_h") or m["s1"]
+        out["s1_info"] = {"fe": s_fe, "formula": sf, "ratio": s_fe / sf,
+                          "basis": "s1_h" if m.get("s1_h") else "s1 (с местным членом)",
                           "note": "σ_θ гармоники 2…12, справочно — в C не входит (Д-255)"}
     Path(a.o).write_text(yaml.safe_dump(out, allow_unicode=True, sort_keys=False), encoding="utf-8")
     print(f"K-mono: C_w1 {wfe / wref:.4f}, ok {ok}")
@@ -197,6 +204,8 @@ def self_test():
     r4 = out["rows"][0]["harm"][4]
     assert abs(r4["ratio"] - 1.0) < 1e-4 and r4["ok"] is True, r4
     assert "s1_info" not in out                        # STRESS нет — s1 не считается
+    assert out["bc"] == "clamp" and "amp_rule" in out  # Д-257: нет bc в шапке — старая дека (clamp)
+    assert "ratio" not in out["rows"][0]["harm"][2]    # Д-257: m = 2 нулевой — вне приёмки
     return True
 
 

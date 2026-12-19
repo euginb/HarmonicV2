@@ -1,3 +1,4 @@
+run: PTK-050-R5X13-MT8-9094F0__M_ov_1
 kind: C
 form: M_ov/1
 config: PTK-050-R5X13-MT8-9094F0
@@ -34,8 +35,8 @@ key:
     mode: mono
     N: 8
   hash: 321a0e644f
-status: done
-created: '2026-12-18'
+status: pending
+created: '2026-12-19'
 exec:
   id: PTK-050-R5X13-MT8-9094F0
   u: 50
@@ -44,26 +45,3 @@ exec:
   B: null
   M: 731.1
   M_by: сепаратор
-run_prev:
-  date: 2026-12-18 23:48
-  case: PTK-050-R5X13-MT8-9094F0
-  steps: 6
-  deck_sha: e51ee9285eb9449082674de2b295ba29f546798a372cafa561c0cdf07ec36c38
-  dat_sha: 40547fb0d147a092aebab96cac08f5347c818bbeb2d8abfc57122e182d791c49
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''
-reason: ''
-note: 'Д-255: дека пересобрана — K-mono (объёмная оболочка C3D20R); прежний прогон
-  был на плоском кольце B32 (паритет кольца), нужен новый прогон'
-run:
-  date: 2026-12-19 19:07
-  case: PTK-050-R5X13-MT8-9094F0
-  steps: 1
-  deck_sha: 0223e56783031532d32096e3520f68541d30740b87acb3fc21b6bc1c953739d8
-  dat_sha: 8930e95e68331f0939fb4f5d58643401c3705876d737ebe1f3d408757402a219
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''

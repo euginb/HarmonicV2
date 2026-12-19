@@ -163,6 +163,8 @@ def build_registry(base=None):
         if part:
             why = ("mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono "
                    "не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)")
+        if mode == "mono" and d.get("bc") == "clamp":                      # Д-257
+            why = "mono: ГУ зубьев clamp (u_z = 0) ≠ эталон pin — справочно (Д-257, OQ-79)"
         runs.append({"run": d["run"], "path": p.parent.relative_to(base).as_posix(),
                      "kind": d["kind"], "form": d["form"], "config": d["config"], "mode": mode,
                      "hash": d["key"]["hash"], "coords": d["key"].get("coords") or {},
@@ -412,7 +414,8 @@ def _ring_formula(ro, u1, n, mode, lim, uk=None, u0=None):
     wf = lambda u: Rc ** 3 * u["W"] / (lim.E_mod * I)
     w1 = wf(u1)
     s1 = Rc * (u1["Mb"] + 2 * math.pi * u1["F"] / (12 * n)) / Ws + u1["N"] / A
-    return {"w1": w1, "s1": s1, "W": u1["W"], "Mb": u1["Mb"],
+    s1_h = Rc * u1["Mb"] / Ws + u1["N"] / A            # Д-257: гармоническая часть s1 (для МКЭ)
+    return {"w1": w1, "s1": s1, "s1_h": s1_h, "W": u1["W"], "Mb": u1["Mb"],
             "M1": Rc * u1["Mb"] * k, "M1_ring": Rc * u1["Mb"], "beam_k": k,
             "w1_k": wf(uk or u1), "w1_thin": wf(u0 or u1),
             "kappa": float(getattr(lim, "ring_kappa", 0.0) or 0.0)}

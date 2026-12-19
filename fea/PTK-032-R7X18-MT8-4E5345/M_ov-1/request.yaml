@@ -1,3 +1,4 @@
+run: PTK-032-R7X18-MT8-4E5345__M_ov_1
 kind: C
 form: M_ov/1
 config: PTK-032-R7X18-MT8-4E5345
@@ -34,8 +35,8 @@ key:
     mode: mono
     N: 8
   hash: 59e0ca5cb0
-status: done
-created: '2026-12-18'
+status: pending
+created: '2026-12-19'
 exec:
   id: PTK-032-R7X18-MT8-4E5345
   u: 32
@@ -44,26 +45,3 @@ exec:
   B: null
   M: 1015.0
   M_by: сепаратор
-run_prev:
-  date: 2026-12-18 23:46
-  case: PTK-032-R7X18-MT8-4E5345
-  steps: 6
-  deck_sha: f74b93902ce5fbbd8c5779d2e154550cb3e625a06816c986d216b17c1ba60a9b
-  dat_sha: b5a496c301c4d7e68384d10d301bcb75a4c2ff10b446ad4a3cdef0ae769d1248
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''
-reason: ''
-note: 'Д-255: дека пересобрана — K-mono (объёмная оболочка C3D20R); прежний прогон
-  был на плоском кольце B32 (паритет кольца), нужен новый прогон'
-run:
-  date: 2026-12-19 19:01
-  case: PTK-032-R7X18-MT8-4E5345
-  steps: 1
-  deck_sha: 77fb3c7af6f1fb906c041078a1c52e614f665e4b622fcf2725838c6c9284d9aa
-  dat_sha: 1d09423312983847f7f103d758f7217d0cfda526da886feca5d98d1f27d26a12
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''

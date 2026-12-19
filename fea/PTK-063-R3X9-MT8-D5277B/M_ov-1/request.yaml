@@ -1,13 +1,4 @@
-run:
-  date: 2026-12-19 19:08
-  case: PTK-063-R3X9-MT8-D5277B
-  steps: 1
-  deck_sha: 0372fe77078a23442d4d0d7ff1f0dc8050c9abcd72c3801382f333ba5ffbd531
-  dat_sha: e723df40a867e90333a38b7483f96fad20d9c3fb5c26d0a4011de08d3a8203b5
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''
+run: PTK-063-R3X9-MT8-D5277B__M_ov_1
 kind: C
 form: M_ov/1
 config: PTK-063-R3X9-MT8-D5277B
@@ -44,8 +35,8 @@ key:
     mode: mono
     N: 8
   hash: 7c7f268f88
-status: done
-created: '2026-12-18'
+status: pending
+created: '2026-12-19'
 exec:
   id: PTK-063-R3X9-MT8-D5277B
   u: 63

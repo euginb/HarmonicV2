@@ -535,3 +535,10 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - Причина m = 2: эталон m = 2 (1.43e−05…9.79e−05) целиком от pin в mono_infl («зубья держат m», N = 8: (2m) % N ≠ 0 → w = 0 на z = 0); при nt = 0 ring_rows даёт антисимметричный m = 2; 3D-дека (u_θ = 0, u_z = 0 в 8 узлах) даёт амплитуду в ~5 раз меньше.
 - [x] SA: Д-256 в выжимку и план; `tools/mkctx_fea.py` — §0/§7.2/§7.4/§7.5/§11 под rev21.8 (check.yaml K-mono целиком, job.dat RF totals); собран `CTX-cp144m-rev21.8-fea.md` и `response_rev218.md`; `.../M_ov-1/job.dat` в репо (git add -f).
 - Далее: М — ответ по m = 2 (pin vs зубья), порог приёмки (5 % по гармонике?), s1 → C.s1; З — после ответа; `fea_apply: false`; PR `rev21.8` — по команде.
+
+### rev21.8 — Д-257: ответ М — ГУ зубьев K-mono (pin/clamp), правило порога, s1_h; архив MT8
+
+- [x] SA: патч Д-257 — `tools/fea_inp.py` (`build_mono(..., bc="pin")`: pin — u_θ = 0 на зубьях, u_z свободен, 3 многоузловых *EQUATION по u_z на z = 0 снимают m = 0/1; clamp — прежняя заделка), `Deck.eqs_m`; `tools/fea_decks.py` (`--bc pin|clamp`, по умолчанию pin); `tools/fea_rows.py` (порог: |ref| ≥ 5 % max по гармонике, гармоника ≥ 1 % общего max; `bc` в check.yaml; s1_info против s1_h); `tools/fea_result.py` (bc в result.yaml; clamp → returned, note «справочно»); `egm/fea.py` (`s1_h` в formula, why для clamp).
+- [x] SA: `tools/fea_archive.py` — `--apply` перенёс 33 папки MT8 в `fea/archive/` (3 уровня → реестр/очередь их не подхватывают), `--restore` возвращает; реестр пересобран: 44 прогона (free), `--check` ok.
+- [x] SA: очередь пересоздана: pending 30 (mono, pin-деки собраны, `load.yaml` переэкспортированы с `s1_h`, хэши не изменились), skip 2 (Д-250), done 44; `fea_inp --self-test` (pin и clamp), `fea_rows --self-test`, `egm.fea.self_test` — OK.
+- [ ] З: пробный прогон 19EF1A (pin) — RF NTOOTH ≈ 0, `*EQUATION` ccx без жалоб; прогноз М: m = 2 ряды 1–4 0.9…1.1, m = 4 1.00…1.015, C_w1 ≈ 1.0 ± 5 %; ok → 29 mono-дек, реестр, разбор s1_h; OQ-79 (осевое закрепление торца A).

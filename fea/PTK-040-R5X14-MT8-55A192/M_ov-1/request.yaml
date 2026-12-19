@@ -1,3 +1,4 @@
+run: PTK-040-R5X14-MT8-55A192__M_ov_1
 kind: C
 form: M_ov/1
 config: PTK-040-R5X14-MT8-55A192
@@ -34,8 +35,8 @@ key:
     mode: mono
     N: 8
   hash: 356a21c79d
-status: done
-created: '2026-12-18'
+status: pending
+created: '2026-12-19'
 exec:
   id: PTK-040-R5X14-MT8-55A192
   u: 40
@@ -44,26 +45,3 @@ exec:
   B: null
   M: 600.4
   M_by: сепаратор
-run_prev:
-  date: 2026-12-18 23:47
-  case: PTK-040-R5X14-MT8-55A192
-  steps: 6
-  deck_sha: ce869afdd0191ccfd16835a0c2fc4f73afdbb7e2ff1f8626deafb84b6c32875d
-  dat_sha: 136075cd9410139c4395f9f52af31edaa0ef90f920dc27da9f325a6c3866ea94
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''
-reason: ''
-note: 'Д-255: дека пересобрана — K-mono (объёмная оболочка C3D20R); прежний прогон
-  был на плоском кольце B32 (паритет кольца), нужен новый прогон'
-run:
-  date: 2026-12-19 19:05
-  case: PTK-040-R5X14-MT8-55A192
-  steps: 1
-  deck_sha: 7fb9fac1d146c205b655b49088b3b187b15196d6e044f8807764dd12eb908886
-  dat_sha: b9739cd4dd587d6fb57928016acfed419db02050b60e052e412eee1838d6cd7e
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''
