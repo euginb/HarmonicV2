@@ -25,7 +25,10 @@ R = Path(__file__).resolve().parents[1]
 PROFILE = {
     "name": "fea",
     "full": ["egm/fea.py", "tools/fea_queue.py", "fea/run_queue.py", "tools/fea_run_one.py",
-             "tools/fea_decks.py", "tools/fea_result.py", "tools/ptk_xlsx.py", "tools/fea_inp.py"],
+             "tools/fea_decks.py", "tools/fea_result.py", "tools/ptk_xlsx.py", "tools/fea_inp.py",
+             "tools/fea_rows.py", "tools/fea_parse.py"],
+    # Д-255: fea_rows.py — НОВЫЙ модуль МОНОЛИТА (K-mono, C3D20R); fea_parse.py — СТАРЫЙ модуль
+    # СБОРНОГО ВЕНЦА НА БОЛТАХ (K-free / K-pack, кольцо B32)
     "funcs": {"egm/ptk_force.py": ["ring_loads", "mono_infl", "_mono_ce", "_mono_wm",
                                    "ring_rows", "ring_rows_check", "ring_unit"]},
     "ptk_excerpt": [r"^\s+fea_\w+.*$", r"^\s+fea\.ring_status.*$", r"^\s+r\.fea = fea\.marks.*$",
@@ -66,7 +69,7 @@ def head_until_step(text):
     lines = text.splitlines()
     out = []
     for s in lines:
-        if s.startswith("*STEP"):
+        if s.startswith("*STEP") or s.startswith("*NODE"):   # шапка без узлов (K-mono — 14 тыс. строк)
             break
         out.append(s)
     return "\n".join(out)
@@ -183,8 +186,9 @@ def main():
         lt = yaml.safe_dump(ld2, allow_unicode=True, sort_keys=False)
         add("(case[0] — полностью; тела case[1:] опущены, полный файл — в репозитории)\n")
     add("\n```yaml\n" + lt + "\n```\n")
-    add(f"\n### 7.2 `fea/{run}/result.yaml`\n\n```yaml\n" + read(f"fea/{run}/result.yaml") + "```\n")
-    add(f"\n### 7.3 `fea/{run}/job.inp` — шапка (до первого *STEP)\n\n```\n"
+    add(f"\n### 7.2 `fea/{run}/result.yaml` (старая B32-дека до Д-255; новая K-mono-дека ждёт прогона)\n\n```yaml\n"
+        + read(f"fea/{run}/result.yaml") + "```\n")
+    add(f"\n### 7.3 `fea/{run}/job.inp` — шапка (до первого *STEP/*NODE)\n\n```\n"
         + head_until_step(read(f"fea/{run}/job.inp")) + "\n```\n")
     chk = yaml.safe_load(read(f"fea/{run}/check.yaml")) or {}
     add(f"\n### 7.4 `fea/{run}/check.yaml` — compare и шаг load (harm, w_rad, w_abs_max)\n\n```yaml\n"
