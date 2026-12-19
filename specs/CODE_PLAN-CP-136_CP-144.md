@@ -560,3 +560,10 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] SA: дека harm 19EF1A (run 2): 39 *EQUATION (20·2 + 3·78 + 16·120/122), 21 *BOUNDARY; fea_inp --check OK; реестр пересобран (74; calib_rev d55aa3cf; 30 mono pin — usable false, why «справочно (Д-259)»); заявка 19EF1A — pending (note Д-259).
 - [ ] З: прогон 19EF1A (harm): прогноз М — m = 2 ряды 1–4 1.0…1.12, m = 4 1.00…1.02, C_w1 1.0…1.1; если ряд 1 < 0.7 — сетка mono_infl у z = 0 (h_max = 2) и ширина полосы ряда 1.
 - [ ] З → SA: остальные 29 дек harm (после 19EF1A ok), реестр (usable mono harm), решение З о ring_twist = 1 (карта ID по Д-172), fea_apply, s1_info/s1_h; OQ-79 — запись из ответа М (осевое закрепление торца A, податливость боковой грани зуба).
+
+### rev22.0 — Д-260: прогон 19EF1A harm — паритет пройден (ok True, C_w1 1.0376)
+
+- [x] З: прогон 19EF1A harm (a509735): ok True; m = 2 0.909/1.006/0.997/1.039; m = 4 1.0087; C_w1 1.0376; s1_info 0.6364; result accepted; registry calib_rev c052c732 (usable 45).
+- [x] SA: проверка check.yaml по AI Drive job.frd (расхождения got — последний бит); поле: a2(0) ≈ 0, наклон 6.18e−7/мм (1.05 эталона с кручением), ноль z = 2.1 мм; RF NTOOTH fx −4.47e−2, fy +0.479 → вопрос М.
+- [x] SA: PR #116 (rev21.9 → main) слит (af325ce); ветка rev22.0; 29 mono-дек harm + заявки pending; Д-260; mkctx_fea.py §0/§11; CTX-cp144m-rev22.0-fea.md + response_rev220.md.
+- [ ] З: 29 дек harm → 30/30 ok; реестр; решение З о ring_twist = 1 (карта ID по Д-172), fea_apply; ответ М по RF NTOOTH / s1_info / OQ-79.
