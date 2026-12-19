@@ -36,18 +36,20 @@ key:
     N: 8
   hash: 92d515034b
 results:
-  w1: 6.995e-06
+  w1: 2.324e-05
 formula:
   w1: 5.2248883e-05
 C:
-  w1: 0.133871
+  w1: 0.444794
 status: returned
 s1_info:
-  fe: 0.005195318666491524
-  formula: 0.029548315788639062
-  ratio: 0.17582452765341894
+  fe: 0.01049700432053911
+  formula: 0.026007522500533377
+  ratio: 0.4036141589543499
+  basis: s1_h
   note: σ_θ гармоники 2…12, справочно — в C не входит (Д-255)
-note: 'mono (Д-255): объёмная дека C3D20R (tools/fea_rows.py), сверка rows_w по рядам
-  m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1 = max|w| эталон,
-  C = got/ref; s1 — справочно (s1_info), в C не входит'
+bc: pin
+note: 'mono (Д-255/257): объёмная дека C3D20R (tools/fea_rows.py), bc pin; сверка
+  rows_w по рядам m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1
+  = max|w| эталон, C = got/ref; s1 — справочно (s1_info), в C не входит'
 date: '2026-12-19'

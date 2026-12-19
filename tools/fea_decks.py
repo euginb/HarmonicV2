@@ -3,6 +3,7 @@
     python tools/fea_decks.py --all          # все fea/<ID>/M_ov-1 без job.inp
     python tools/fea_decks.py --id <ID>      # одна заявка
     python tools/fea_decks.py --all --force  # пересобрать существующие
+    python tools/fea_decks.py --id <ID> --force --bc clamp   # ГУ зубьев заделка — справочно (Д-257)
 
 load.yaml берётся из fea/<ID>/M_ov-1/load.yaml (нет — экспорт egm.fea.export), дека из
 tools/fea_inp.py: mode = mono → build_mono (K-mono, объёмная оболочка C3D20R, Д-255; разбор — новый
@@ -19,6 +20,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from egm import fea as feam                       # noqa: E402
+
+BC = "pin"                     # Д-257: паритет с mono_infl (шарнир); clamp — справочно (--bc clamp)
 
 
 def _inp():
@@ -40,7 +43,8 @@ def build(cid, force=False):
     if not lp.exists():
         raise SystemExit(f"нет {lp.relative_to(ROOT)}")
     ld = yaml.safe_load(lp.read_text(encoding="utf-8"))
-    deck = fi.build_mono(ld) if str(ld.get("mode")) == "mono" else fi.build_k(ld, "free")   # Д-255
+    deck = (fi.build_mono(ld, bc=BC) if str(ld.get("mode")) == "mono"
+            else fi.build_k(ld, "free"))                                   # Д-255/257
     sub.mkdir(parents=True, exist_ok=True)
     deck.meta["run"] = fi.RUN_NO or (fi._prev_run(deck_p) + 1)
     deck_p.write_text(deck.text(), encoding="utf-8")
@@ -53,7 +57,10 @@ def main(argv):
     ap.add_argument("--id")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--bc", default="pin", choices=("pin", "clamp"))   # Д-257: K-mono ГУ зубьев
     a = ap.parse_args(argv)
+    global BC
+    BC = a.bc
     ids = [a.id] if a.id else sorted(p.parent.parent.name
                                      for p in (ROOT / "fea").glob("*/M_ov-1/request.yaml"))
     made, skip, bad = 0, 0, 0

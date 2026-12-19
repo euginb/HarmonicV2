@@ -1,3 +1,13 @@
+run:
+  date: 2026-12-19 21:57
+  case: PTK-032-R7X16-MT8-462BCF
+  steps: 1
+  deck_sha: 902b3cfb1718e0265e52661aa9b8375dafafc2236228844bd42fda094e768dbc
+  dat_sha: c7a9c28bb97c9e228188992ede794bf510e0dbd8ae8fd1b6f76d17f2caf29a89
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-032-R7X16-MT8-462BCF
@@ -35,7 +45,7 @@ key:
     N: 8
   hash: 1aa329b880
 status: done
-created: '2026-12-18'
+created: '2026-12-19'
 exec:
   id: PTK-032-R7X16-MT8-462BCF
   u: 32
@@ -44,26 +54,3 @@ exec:
   B: null
   M: 1109.9
   M_by: венец (овализация)
-run_prev:
-  date: 2026-12-18 23:46
-  case: PTK-032-R7X16-MT8-462BCF
-  steps: 6
-  deck_sha: e5b337b69e8fdf4cf3f0c1a625461f2709364512a20b79dd751ff6d0241c84b5
-  dat_sha: 03b7db6d656548fd43e759b6430321354924881a05af9bc4c18ca4dbe0407be8
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''
-reason: ''
-note: 'Д-255: дека пересобрана — K-mono (объёмная оболочка C3D20R); прежний прогон
-  был на плоском кольце B32 (паритет кольца), нужен новый прогон'
-run:
-  date: 2026-12-19 19:01
-  case: PTK-032-R7X16-MT8-462BCF
-  steps: 1
-  deck_sha: dc0661958575a38a40430ff6422efd1b8511311a044e57a5ed0a365565836057
-  dat_sha: 9d2ede6bcd5b8d0be6de99bd3e779cfec6443988ce14e92269bca25764a99d7b
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''

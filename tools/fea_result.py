@@ -90,16 +90,19 @@ def build(req_p, dry=False, st_force="", quiet=False):
     mode = str(load.get("mode") or "").lower()
     partial = False
     s1i = None
+    bc_m = "clamp"
     if mode == "mono" and chk.get("basis") == "rows":     # Д-255: объёмная дека, сверка по рядам
+        bc_m = chk.get("bc", "clamp")                      # Д-257: pin — эталон, clamp — справочно
         w1, wfu = float(chk["w_max_fe"]), float(chk["w_max_ref"])
         if wfu <= 0:
             return None, "mono (rows): w_max_ref = 0 в check.yaml"
         C = {"w1": round(w1 / wfu, 6)}
-        st_force = st_force or ("" if chk.get("ok") else "returned")
+        st_force = st_force or ("returned" if bc_m != "pin" or not chk.get("ok") else "")  # Д-257
         s1i = chk.get("s1_info")
-        note = ("mono (Д-255): объёмная дека C3D20R (tools/fea_rows.py), сверка rows_w по рядам "
-                "m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1 = max|w| эталон, "
-                "C = got/ref; s1 — справочно (s1_info), в C не входит")
+        note = (f"mono (Д-255/257): объёмная дека C3D20R (tools/fea_rows.py), bc {bc_m}"
+                + ("" if bc_m == "pin" else " ≠ эталон pin — справочно (Д-257, OQ-79)")
+                + "; сверка rows_w по рядам m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, "
+                  "formula.w1 = max|w| эталон, C = got/ref; s1 — справочно (s1_info), в C не входит")
     elif mode == "mono":                             # Д-252/Д-254: старая дека B32 — паритет кольца
         cw, hm, cmp_ok, ref, got = c_mono(chk)
         if cw is None:
@@ -129,6 +132,8 @@ def build(req_p, dry=False, st_force="", quiet=False):
         doc["partial"] = True
     if s1i:
         doc["s1_info"] = s1i
+    if mode == "mono" and chk.get("basis") == "rows":
+        doc["bc"] = bc_m                                    # Д-257: ГУ зубьев деки
     doc["note"], doc["date"] = note, str(date.today())
     if not quiet:
         print(f" {req.get('config')}/{d.name}: w1 МКЭ {w1:.6g} / эталон {wfu:.6g} "
