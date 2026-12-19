@@ -391,8 +391,10 @@ def build_k(load, variant="free"):
     def node_of(a):
         k = int(round(a / (2 * math.pi / N))) % N
         res = (a - 2 * math.pi * k / N + math.pi) % (2 * math.pi) - math.pi
-        if abs(res) > 1e-8:
-            raise SystemExit(f"K: угол тела {math.degrees(a):.6f}° мимо узла ({math.degrees(res):.2e}°)")
+        if abs(res) > math.radians(1e-6):     # Д-254: допуск 1e-6°
+            raise SystemExit(f"K: угол тела {math.degrees(a):.9f}° мимо узла "
+                             f"({math.degrees(res):+.2e}°, допуск 1e-6°) — проверьте округление "
+                             f"phi в load.yaml (egm/fea.py: 9 знаков, Д-254)")
         return k + 1
 
     F = defaultdict(float)

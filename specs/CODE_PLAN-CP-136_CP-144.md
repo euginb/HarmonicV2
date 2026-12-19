@@ -507,3 +507,9 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] SA: `CTX-cp144m-rev21.6-fea.md` собран (основные данные + пример расчёта + вопросы В-1…В-4)
 - [ ] М: ответы В-1 (c_mono / rows_w), В-2 (fea_apply, s1), В-3 (метка [✓], xlsx), В-4 (очередь, дека u = 63)
 
+### rev21.7 — Д-254: ответ М на rev21.6 (SA-исправления) и профиль CTX «fea»
+
+- PR #113 (rev21.6) слит в main (`12c8dac`), ветка `rev21.7` от main. Ответ М (`response_rev216.md`) разобран: В-1 `c_mono` — не калибровка (ST_PART, [✓m4], `usable: false`, `calib_rev` только free = d55aa3cf); В-2 `fea_apply` не включать, мёртвая зона `fea_c_dead` = 0.02; В-3 [✓w]/[✓m4], колонки xlsx; В-4 `stale`/`skip` и `phi` до 9 знаков (u = 63: деки собраны, хэши не изменились, 3 pending).
+- Сделано: `egm/fea.py` (phi 9 знаков, ST_PART, partial/usable, dead zone, MARK), `egm/ptk.py` + `specs/ptk_input.yaml` (`fea_c_dead`), `tools/fea_inp.py` (допуск 1e-6°), `tools/fea_result.py` (mono: results = |got|, formula = |ref|, `partial: true`), `tools/fea_queue.py` + `fea/run_queue.py` (sweep/purge/–list), `tools/ptk_xlsx.py` (МКЭ M, МКЭ M_ov, calib_rev); 53 stale → `fea/_stale/`.
+- Профиль CTX «fea»: `tools/mkctx_fea.py` → `CTX-cp144m-rev21.7-fea.md` (только МКЭ-цепочка, по списку М) и `response_rev217.md` — запрос патча: rows_w-сверка, постановка s1, подтверждение семантики results.w1.
+- Далее: патч М → пересборка реестра и calc/design; З — 3 прогона u = 63; `fea_apply` — после s1 и решения З; PR `rev21.7` — по команде.

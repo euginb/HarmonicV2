@@ -1,16 +1,24 @@
 """Очередь МКЭ: реестр → заявки под текущие исполнения → один скрипт запуска (CP-139, Д-184).
 
 Одна команда:
-    python tools/fea_queue.py            # реестр (если нет) + заявки + fea/run_queue.py
-    python tools/fea_queue.py --dry-run  # только показать, что будет создано
+    python tools/fea_queue.py              # реестр (если нет) + статусы + заявки + fea/run_queue.py
+    python tools/fea_queue.py --dry-run    # только показать, что будет создано
+    python tools/fea_queue.py --purge-stale  # перенести stale-заявки в fea/_stale/ (Д-254)
     python tools/fea_queue.py --self-test
 
-Заявка — fea/<ID>/_<форма>/request.yaml: ключ (params/coords/cat/hash) из egm.fea.ring_key,
+Заявка — fea/<ID>/M_ov-1/request.yaml: ключ (params/coords/cat/hash) из egm.fea.ring_key,
 поэтому заявка и будущий result.yaml считаются по одному ключу. Уже посчитанное (есть прогон
 C с тем же hash) и уже поставленное в очередь не дублируется: повторный запуск идемпотентен.
+
+Д-254 (по ревью М rev21.6): sweep() сверяет существующие заявки с текущим ptk_configs —
+  stale  — ID нет в ptk_configs / строка excluded / ключ устарел (hash ≠ ring_key);
+  skip   — строка с нереализуемыми ошибками (Д-250): деку не собрать;
+  pending — было stale, ключ снова совпал.
+Заявки не удаляются: stale переносятся в fea/_stale/<ID>/<форма>/ (--purge-stale).
 """
 import argparse
 import json
+import shutil
 import sys
 from datetime import date
 from pathlib import Path
@@ -25,6 +33,7 @@ from egm import config, fea, ptk               # noqa: E402
 FORM = "M_ov/1"
 QUEUE = ROOT / "fea"
 REQ = "request.yaml"
+STALE_DIR = "_stale"
 
 
 def _rows(cfg_path):
@@ -36,6 +45,10 @@ def _rows(cfg_path):
 def _lim(cfg_path):
     d = config.load(Path(cfg_path))
     return ptk.load_config(d)[0]
+
+
+def _req(p):
+    return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
 
 
 def ensure_registry(dry=False):
@@ -52,6 +65,66 @@ def ensure_registry(dry=False):
         return f"реестр: собран, прогонов {len(fea.build_registry(QUEUE)['runs'])}"
     n = len(fea.build_registry(QUEUE)["runs"])
     return f"реестр: есть, прогонов {n}"
+
+
+def sweep(rows, lim, dry=False):
+    """Д-254: статусы существующих заявок по текущим ptk_configs (stale / skip / pending)."""
+    by_id = {str(r.get("id")): r for r in rows if r.get("id")}
+    res = {"stale": [], "skip": [], "revived": [], "ok": 0}
+    for p in sorted(QUEUE.glob("*/*/request.yaml")):
+        req = _req(p)
+        st = req.get("status")
+        if st in ("done", "failed"):
+            continue
+        cid = str(req.get("config") or p.parent.parent.name)
+        r = by_id.get(cid)
+        old = (req.get("key") or {}).get("hash")
+        new, why, kh = st, "", None
+        if r is None:
+            new, why = "stale", "ID нет в specs/ptk_configs.yaml"
+        elif r.get("excluded"):
+            new, why = "stale", "строка excluded"
+        else:
+            try:
+                kh = fea.ring_key(r, lim)["hash"]
+            except (KeyError, TypeError, ValueError) as e:
+                new, why = "stale", f"ключ не собран — {e!r}"
+            if kh and kh != old:
+                new, why = "stale", f"ключ устарел: hash {old} → {kh}"
+            elif kh and fea._mono_block(r):
+                new, why = "skip", f"нереализуемые ошибки (Д-250): {fea._mono_block(r)[0]}"
+            elif kh and st == "stale":
+                new, why = "pending", ""
+        if new == st and (req.get("reason") or "") == why:
+            res["ok"] += 1
+            continue
+        if new == "pending":
+            res["revived"].append((cid, ""))
+        elif new in res:
+            res[new].append((cid, why))
+        if not dry:
+            req["status"], req["reason"] = new, why
+            p.write_text(yaml.safe_dump(req, allow_unicode=True, sort_keys=False),
+                         encoding="utf-8")
+    return res
+
+
+def purge_stale(dry=False):
+    """Д-254: stale-заявки → fea/_stale/<ID>/<форма>/ (данные не удаляются)."""
+    moved = []
+    for p in sorted(QUEUE.glob("*/*/request.yaml")):
+        if _req(p).get("status") != "stale":
+            continue
+        dst = QUEUE / STALE_DIR / p.parent.parent.name / p.parent.name
+        k = 1
+        while dst.exists():
+            k += 1
+            dst = dst.with_name(f"{p.parent.name}_dup{k}")
+        moved.append(f"{p.parent.parent.name}/{p.parent.name}")
+        if not dry:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(p.parent), str(dst))
+    return moved
 
 
 def planned(rows, lim, reg, dry=False):
@@ -86,12 +159,13 @@ def planned(rows, lim, reg, dry=False):
     return out, skip_done, skip_queue, errs
 
 
-RUNNER = '''"""Запуск очереди МКЭ (сгенерировано tools/fea_queue.py, Д-184).
+RUNNER = '''"""Запуск очереди МКЭ (сгенерировано tools/fea_queue.py, Д-184; Д-254).
 
-    python fea/run_queue.py --list          # что в очереди (ничего не запускает)
-    python fea/run_queue.py                 # запустить ccx по всем pending
-    python fea/run_queue.py --limit 2       # только первые N
-    python fea/run_queue.py --dry-run       # план без ccx
+    python fea/run_queue.py --list           # что в очереди: pending (stale/skip — счётчиком)
+    python fea/run_queue.py                  # запустить ccx по всем pending
+    python fea/run_queue.py --limit 2        # только первые N
+    python fea/run_queue.py --dry-run        # план без ccx
+    python fea/run_queue.py --purge-stale    # перенести stale-заявки в fea/_stale/
 
 Перед прогоном проверяется наличие ccx (--ccx / CCX= / PATH): без него очередь не
 трогается и заявки остаются pending. Каждый расчёт — отдельный вызов
@@ -120,25 +194,60 @@ def find_ccx(explicit=""):
     return ""
 
 
+def status_of(p):
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("status") or ""
+
+
+def purge(dry=False):
+    """Д-254: stale-заявки → fea/_stale/<ID>/<форма>/ (не удаляются)."""
+    moved = []
+    for p in sorted(QUEUE.glob("*/*/request.yaml")):
+        if status_of(p) != "stale":
+            continue
+        dst = QUEUE / "_stale" / p.parent.parent.name / p.parent.name
+        k = 1
+        while dst.exists():
+            k += 1
+            dst = dst.with_name(f"{p.parent.name}_dup{k}")
+        moved.append(f"{p.parent.parent.name}/{p.parent.name}")
+        if not dry:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(p.parent), str(dst))
+    return moved
+
+
 def main(argv):
-    ap = argparse.ArgumentParser(description="очередь МКЭ: запуск ccx по заявкам (Д-184)")
+    ap = argparse.ArgumentParser(description="очередь МКЭ: запуск ccx по заявкам (Д-184, Д-254)")
     ap.add_argument("--list", action="store_true", help="только показать очередь")
     ap.add_argument("--limit", type=int, default=0, help="не больше N расчётов")
     ap.add_argument("--dry-run", action="store_true", help="план без запуска ccx")
     ap.add_argument("--ccx", default="", help="путь к ccx (иначе CCX= или PATH)")
+    ap.add_argument("--purge-stale", action="store_true",
+                    help="перенести stale-заявки в fea/_stale/")
     a = ap.parse_args(argv)
+    if a.purge_stale:
+        mv = purge(a.dry_run)
+        print(f"в fea/_stale/: {len(mv)}" + (" (dry-run)" if a.dry_run else " заявок перенесено"))
     items = sorted(QUEUE.glob("*/*/request.yaml"))
-    todo = [p for p in items if (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("status") == "pending"]
+    cnt = {"pending": 0, "stale": 0, "skip": 0, "done": 0, "failed": 0}
+    todo = []
+    for p in items:
+        st = status_of(p)
+        cnt[st] = cnt.get(st, 0) + 1
+        if st == "pending":
+            todo.append(p)
     if a.limit:
         todo = todo[:a.limit]
     if a.list:
         for p in todo:
             print(p.relative_to(ROOT).as_posix())
-        print(f"в очереди: {len(todo)}")
-        print("запуск: python fea/run_queue.py   (--dry-run — план, --limit N — первые N)")
+        print(f"в очереди pending: {len(todo)}; stale: {cnt['stale']}, skip: {cnt['skip']}, "
+              f"done: {cnt['done']}, failed: {cnt['failed']}")
+        print("запуск: python fea/run_queue.py   (--dry-run — план, --limit N — первые N, "
+              "--purge-stale — stale в fea/_stale/)")
         return 0
     if not todo:
-        print("очередь пуста: все заявки не pending (см. fea/RUNS-QUEUE.md)")
+        print("очередь пуста: pending-заявок нет (см. fea/RUNS-QUEUE.md)")
         return 0
     ccx = find_ccx(a.ccx)
     if not ccx and not a.dry_run:
@@ -221,7 +330,9 @@ def self_test():
     assert len({i["path"] for i in items}) == len(items), "дубли путей"
     for i in items[:3]:
         assert i["key"]["hash"] == fea._hash(i["form"], i["key"]["params"])
-    print(f"self-test OK: строк {len(rows)}, в очередь {len(items)}, уже посчитано {sd}, уже в очереди {sq}")
+    sw = sweep(rows, lim, dry=True)
+    print(f"self-test OK: строк {len(rows)}, в очередь {len(items)}, уже посчитано {sd}, уже в очереди {sq}; "
+          f"stale {len(sw['stale'])}, skip {len(sw['skip'])}")
     return 0
 
 
@@ -229,6 +340,7 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--configs", default="specs/ptk_configs.yaml")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--purge-stale", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -237,18 +349,25 @@ def main(argv):
     lim = _lim(ROOT / "specs/ptk_input.yaml")
     rows = _rows(ROOT / a.configs)
     reg = fea.build_registry(QUEUE)
+    sw = sweep(rows, lim, a.dry_run)
+    if a.purge_stale:
+        mv = purge_stale(a.dry_run)
+        print(f"в fea/_stale/: {len(mv)} заявок")
     items, sd, sq, errs = planned(rows, lim, reg, a.dry_run)
     made = write_all(items, a.dry_run)
     if not a.dry_run:
         import subprocess
         subprocess.call([sys.executable, str(ROOT / "tools/fea_decks.py"), "--all"])
     print(msg)
+    print(f"заявки: stale {len(sw['stale'])}, skip {len(sw['skip'])}, снова pending {len(sw['revived'])}, "
+          f"без изменений {sw['ok']}")
     print(f"строк {len(rows)}: в очередь {made}, уже посчитано {sd}, уже в очереди {sq}, ошибок {len(errs)}")
     for e in errs[:5]:
         print(" !", e)
     if not a.dry_run:
         print("дальше: python fea/run_queue.py --list   # очередь")
         print("        python fea/run_queue.py          # запуск ccx по всей очереди")
+        print("        python fea/run_queue.py --purge-stale  # stale → fea/_stale/")
     return 0
 
 

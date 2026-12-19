@@ -1,12 +1,17 @@
-"""Сборка result.yaml из check.yaml — шаг цепочки МКЭ (Д-184/Д-185).
+"""Сборка result.yaml из check.yaml — шаг цепочки МКЭ (Д-184/Д-185, Д-252, Д-254).
 
     python tools/fea_result.py --request fea/<ID>/M_ov-1/request.yaml
     python tools/fea_result.py --all [--dry-run]
 
-C = МКЭ/формула по величинам постановки. w1 — амплитуда m = 2 радиального прогиба шага
-«load» (нагрузка 1 Н·м) к formula.w1 из load.yaml. s1 в эту постановку не входит: дека
-пишет только *NODE FILE U (напряжений в job.dat нет), поэтому C по s1 не выдумывается —
-поле остаётся пустым, apply_ring берёт 1.0. Появится *EL FILE S — добавится и s1.
+C = МКЭ/формула по величинам постановки. free/pack: w1 — амплитуда m = 2 радиального
+прогиба шага «load» (нагрузка 1 Н·м) к formula.w1 из load.yaml.
+mono (Д-252, Д-254): m = 2 гаснет фазами рядов 0/90/180/270 — сверка идёт по compare
+(basis section, гармоники m = 2…6); определяющая — наибольшая по |ref| гармоника шага load:
+results.w1 = |got| (МКЭ), formula.w1 = |ref| (эталон), C = |got|/|ref|; в result.yaml
+ставится partial: true — частичная проверка (m = 4), в калибровку не входит
+(registry: partial: true, usable: false; статус «проверено частично», метка [✓m4]).
+s1 в постановку не входит: дека пишет только *NODE FILE U (напряжений нет) — поле пустое,
+apply_ring берёт 1.0. Появится *EL FILE S / *EL PRINT S — добавится и s1.
 Статус: accepted, если все C в [C_MIN, C_MAX]; иначе returned (модель/дека под вопросом).
 Реестр fea/registry.yaml пересобирается сразу (--no-registry — не пересобирать).
 """
@@ -36,22 +41,23 @@ def amp2(step):
 
 
 def c_mono(chk):
-    """Монолит (mode mono, Д-249): в шаге load гармоника m = 2 гаснет фазами рядов
-    0/90/180/270 — сверка идёт по гармоникам m = 2…6 (compare, basis section). C — отношение
-    МКЭ/формула (поле ratio) по наибольшей по |ref| гармонике шага load.
-    -> (C, m, compare ok) или (None, None, False)."""
+    """Монолит (mode mono, Д-249/Д-254): определяющая гармоника шага load — наибольшая по |ref|
+    в compare (basis section). -> (C, m, compare ok, |ref|, |got|) или (None,)*5."""
     cmp_ = (chk.get("compare") or {}).get("load") or {}
     hh = cmp_.get("harm") or {}
     best = None
     for m, r in hh.items():
-        if not isinstance(r, dict) or r.get("ratio") is None:
+        if not isinstance(r, dict):
             continue
-        A = math.hypot(float(r.get("ref_a") or 0.0), float(r.get("ref_b") or 0.0))
-        if best is None or A > best[0]:
-            best = (A, str(m), float(r["ratio"]))
+        ref = math.hypot(float(r.get("ref_a") or 0.0), float(r.get("ref_b") or 0.0))
+        got = math.hypot(float(r.get("got_a") or 0.0), float(r.get("got_b") or 0.0))
+        if ref <= 0:
+            continue
+        if best is None or ref > best[0]:
+            best = (ref, str(m), got / ref, got)
     if best is None:
-        return None, None, False
-    return best[2], best[1], bool(cmp_.get("ok"))
+        return None, None, False, None, None
+    return best[2], best[1], bool(cmp_.get("ok")), best[0], best[3]
 
 
 def build(req_p, dry=False, st_force="", quiet=False):
@@ -76,33 +82,38 @@ def build(req_p, dry=False, st_force="", quiet=False):
         return None, "в check.yaml нет steps"
     step = next((s for s in steps if s.get("name") == "load"), steps[0])
     mode = str(load.get("mode") or "").lower()
-    note = "C по w1; s1 не входит в постановку (нет *EL FILE S)"
-    if mode == "mono":                               # Д-252: m = 2 гаснет фазами рядов
-        cw, hm, cmp_ok = c_mono(chk)
+    partial = False
+    if mode == "mono":                               # Д-252/Д-254: m = 2 гаснет фазами рядов
+        cw, hm, cmp_ok, ref, got = c_mono(chk)
         if cw is None:
-            return None, "mono: в compare шага load нет ratio (сверка section не прошла)"
-        w1 = cw * float(wf)
-        C = {"w1": cw}
+            return None, "mono: в compare шага load нет гармоник (сверка section не прошла)"
+        w1, wfu, partial = got, ref, True
+        C = {"w1": round(cw, 6)}
         st_force = st_force or ("" if cmp_ok else "returned")
-        note = (f"C по w1; mono: гармоника m = {hm} шага load (m = 2 гаснет фазами рядов "
-                f"0/90/180/270), сверка section {'ok' if cmp_ok else 'НЕ ok'}; "
-                f"s1 не входит в постановку (нет *EL FILE S)")
+        note = (f"mono: гармоника m = {hm} шага load (m = 2 гаснет фазами рядов 0/90/180/270), "
+                f"сверка section {'ok' if cmp_ok else 'НЕ ok'}; results.w1 = |got| МКЭ, "
+                f"formula.w1 = |ref| эталон, C = |got|/|ref| — частичная проверка (Д-254), "
+                f"в калибровку не входит; s1 не входит в постановку (нет *EL FILE S)")
     else:
         w1 = amp2(step)
         if w1 is None:
             return None, "в check.yaml нет амплитуды m = 2 у шага load"
+        wfu = float(wf)
         C = {"w1": w1 / float(wf)}
+        note = "C по w1; s1 не входит в постановку (нет *EL FILE S)"
     st = st_force or ("accepted" if all(fea.C_MIN <= v <= fea.C_MAX for v in C.values())
                       else "returned")
     doc = {"run": f"{req.get('config')}/{d.name}", "kind": kind, "form": "M_ov/1",
            "config": req.get("config"), "geom_sha": req.get("geom_sha") or req["key"]["hash"],
            "key": load.get("key") or req.get("key"), "results": {"w1": round(w1, 9)},
-           "formula": {"w1": round(float(wf), 12)},
-           "C": {q: round(v, 6) for q, v in C.items()}, "status": st,
-           "note": note, "date": str(date.today())}
+           "formula": {"w1": round(float(wfu), 12)},
+           "C": {q: round(v, 6) for q, v in C.items()}, "status": st}
+    if partial:
+        doc["partial"] = True
+    doc["note"], doc["date"] = note, str(date.today())
     if not quiet:
-        print(f" {req.get('config')}/{d.name}: w1 МКЭ {w1:.6g} / формула {float(wf):.6g} "
-              f"= C {C['w1']:.4f} → {st}")
+        print(f" {req.get('config')}/{d.name}: w1 МКЭ {w1:.6g} / эталон {wfu:.6g} "
+              f"= C {C['w1']:.4f} → {st}{' (частично)' if partial else ''}")
     if not dry:
         (d / "result.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False),
                                        encoding="utf-8")

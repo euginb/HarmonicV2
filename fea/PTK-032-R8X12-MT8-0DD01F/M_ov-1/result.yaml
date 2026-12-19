@@ -36,12 +36,15 @@ key:
     N: 8
   hash: 7fcbe6d7dd
 results:
-  w1: 8.526e-05
+  w1: 1.174e-05
 formula:
-  w1: 8.5251497e-05
+  w1: 1.17388e-05
 C:
-  w1: 1.0001
+  w1: 1.000102
 status: accepted
-note: 'C по w1; mono: гармоника m = 4 шага load (m = 2 гаснет фазами рядов 0/90/180/270),
-  сверка section ok; s1 не входит в постановку (нет *EL FILE S)'
+partial: true
+note: 'mono: гармоника m = 4 шага load (m = 2 гаснет фазами рядов 0/90/180/270), сверка
+  section ok; results.w1 = |got| МКЭ, formula.w1 = |ref| эталон, C = |got|/|ref| —
+  частичная проверка (Д-254), в калибровку не входит; s1 не входит в постановку (нет
+  *EL FILE S)'
 date: '2026-12-19'
