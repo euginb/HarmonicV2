@@ -131,11 +131,11 @@ def main():
   предсуществующих K-free ΣMz.
 - **19EF1A после Д-261:** load.yaml переэкспортирован; check.yaml пересчитан по прежнему job.frd
   (C_w1 1.0376, ok True); result.yaml: C 1.037649, tw 1.0, s1_info ratio 0.6364, ratio_tw 0.9475;
-  дека не тронута (deck_sha 8ad8d053). pin_diag harm: maxres 1.32e−6, max_res_z25 = %.3e.
-- **29 дек** пересобраны (run 3): NSET NSUP (D17A6B: %d узлов) + *NODE PRINT NSUP; 19EF1A — без изменений.
+  дека не тронута (deck_sha 8ad8d053). pin_diag harm: maxres 1.32e−6, max_res_z25 = 1.32e−06.
+- **29 дек** пересобраны (run 3): NSET NSUP (D17A6B: 192 узла) + *NODE PRINT NSUP; 19EF1A — без изменений.
 
 Читать по порядку: §11 (вопросы) → §1.2 (дифф Д-261) → §7.4 check.yaml 19EF1A → §2 build_mono / fea_rows.py.
-""" % (d["max_res_z25"], len(nsup)))
+""")
 
 
     add("\n## 1. Состояние git\n\n```\n" + git("log", "--oneline", "-10") + "```\n")
