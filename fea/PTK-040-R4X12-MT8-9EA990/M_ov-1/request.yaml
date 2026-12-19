@@ -1,4 +1,13 @@
-run: PTK-040-R4X12-MT8-9EA990__M_ov_1
+run:
+  date: 2026-12-19 22:01
+  case: PTK-040-R4X12-MT8-9EA990
+  steps: 1
+  deck_sha: 0faed88f0bbfe64a990356f4f90ea21abf3ec50289e3eeb6201231078a049945
+  dat_sha: 4944caa232af84834688be46819d548c626d67509b713d4fec53eb01e38d448b
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-040-R4X12-MT8-9EA990
@@ -35,7 +44,7 @@ key:
     mode: mono
     N: 8
   hash: fb5ed76443
-status: pending
+status: done
 created: '2026-12-19'
 exec:
   id: PTK-040-R4X12-MT8-9EA990

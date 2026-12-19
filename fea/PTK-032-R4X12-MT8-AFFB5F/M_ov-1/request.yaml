@@ -1,4 +1,13 @@
-run: PTK-032-R4X12-MT8-AFFB5F__M_ov_1
+run:
+  date: 2026-12-19 21:56
+  case: PTK-032-R4X12-MT8-AFFB5F
+  steps: 1
+  deck_sha: 258ab7310aa1ea86593857aa774e3dd5b97324359c32bd63bbd829493622a58a
+  dat_sha: d4efa26f07e0245f33ee581d572e2369a8dc3c277b8516bcb18135c4a0c43484
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-032-R4X12-MT8-AFFB5F
@@ -35,7 +44,7 @@ key:
     mode: mono
     N: 8
   hash: 060332cc9a
-status: pending
+status: done
 created: '2026-12-19'
 exec:
   id: PTK-032-R4X12-MT8-AFFB5F

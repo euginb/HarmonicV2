@@ -66,6 +66,28 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-010-R8X21-MT8-19EF1A/M_ov-1
+  path: PTK-010-R8X21-MT8-19EF1A/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-010-R8X21-MT8-19EF1A
+  mode: mono
+  hash: 5d541dabc8
+  coords:
+    t_Rc: 0.12366
+    b_Rc: 0.27193
+    n: 10
+    depth_t: 0.33508
+    L_Rc: 1.3597
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.571371
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   path: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   kind: C
@@ -171,6 +193,50 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-020-R7X21-MT8-D17A6B/M_ov-1
+  path: PTK-020-R7X21-MT8-D17A6B/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R7X21-MT8-D17A6B
+  mode: mono
+  hash: cbd847a2d9
+  coords:
+    t_Rc: 0.13315
+    b_Rc: 0.28533
+    n: 20
+    depth_t: 0.28571
+    L_Rc: 1.5353
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.625644
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-020-R7X21-MT8-EEC489/M_ov-1
+  path: PTK-020-R7X21-MT8-EEC489/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R7X21-MT8-EEC489
+  mode: mono
+  hash: 0cdaf419e1
+  coords:
+    t_Rc: 0.11238
+    b_Rc: 0.21852
+    n: 20
+    depth_t: 0.25926
+    L_Rc: 1.1759
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.499947
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   path: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   kind: C
@@ -192,6 +258,28 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-020-R8X24-MT8-017FB9/M_ov-1
+  path: PTK-020-R8X24-MT8-017FB9/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-020-R8X24-MT8-017FB9
+  mode: mono
+  hash: 880bc5a121
+  coords:
+    t_Rc: 0.09982
+    b_Rc: 0.24825
+    n: 20
+    depth_t: 0.33161
+    L_Rc: 1.3757
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.574582
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   path: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   kind: C
@@ -255,6 +343,28 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-032-R4X12-MT8-AFFB5F/M_ov-1
+  path: PTK-032-R4X12-MT8-AFFB5F/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R4X12-MT8-AFFB5F
+  mode: mono
+  hash: 060332cc9a
+  coords:
+    t_Rc: 0.11904
+    b_Rc: 0.14958
+    n: 32
+    depth_t: 0.16754
+    L_Rc: 0.8601
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.36011
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R5X5-22M6P2-014972/M_ov-1
   path: PTK-032-R5X5-22M6P2-014972/M_ov-1
   kind: C
@@ -339,6 +449,28 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-032-R6X18-MT8-41FA20/M_ov-1
+  path: PTK-032-R6X18-MT8-41FA20/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R6X18-MT8-41FA20
+  mode: mono
+  hash: 53b34adeb9
+  coords:
+    t_Rc: 0.11206
+    b_Rc: 0.21121
+    n: 32
+    depth_t: 0.25131
+    L_Rc: 1.1851
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.502731
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   path: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   kind: C
@@ -444,6 +576,72 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-032-R7X14-MT8-C0E806/M_ov-1
+  path: PTK-032-R7X14-MT8-C0E806/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X14-MT8-C0E806
+  mode: mono
+  hash: a4912b583a
+  coords:
+    t_Rc: 0.10244
+    b_Rc: 0.15017
+    n: 32
+    depth_t: 0.29319
+    L_Rc: 0.826
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.342027
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-032-R7X16-MT8-462BCF/M_ov-1
+  path: PTK-032-R7X16-MT8-462BCF/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X16-MT8-462BCF
+  mode: mono
+  hash: 1aa329b880
+  coords:
+    t_Rc: 0.10244
+    b_Rc: 0.17163
+    n: 32
+    depth_t: 0.29319
+    L_Rc: 1.0834
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.460517
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-032-R7X18-MT8-4E5345/M_ov-1
+  path: PTK-032-R7X18-MT8-4E5345/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X18-MT8-4E5345
+  mode: mono
+  hash: 59e0ca5cb0
+  coords:
+    t_Rc: 0.10417
+    b_Rc: 0.18658
+    n: 32
+    depth_t: 0.27861
+    L_Rc: 1.1298
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.480066
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   path: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   kind: C
@@ -549,6 +747,50 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-032-R7X20-MT8-A631DB/M_ov-1
+  path: PTK-032-R7X20-MT8-A631DB/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X20-MT8-A631DB
+  mode: mono
+  hash: d6838ba8b7
+  coords:
+    t_Rc: 0.10244
+    b_Rc: 0.21453
+    n: 32
+    depth_t: 0.29319
+    L_Rc: 1.255
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.529933
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-032-R7X21-MT8-01859D/M_ov-1
+  path: PTK-032-R7X21-MT8-01859D/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R7X21-MT8-01859D
+  mode: mono
+  hash: 64fcda5886
+  coords:
+    t_Rc: 0.10417
+    b_Rc: 0.21767
+    n: 32
+    depth_t: 0.27861
+    L_Rc: 1.2542
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.529509
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   path: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   kind: C
@@ -570,6 +812,28 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-032-R8X12-MT8-0DD01F/M_ov-1
+  path: PTK-032-R8X12-MT8-0DD01F/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X12-MT8-0DD01F
+  mode: mono
+  hash: 7fcbe6d7dd
+  coords:
+    t_Rc: 0.10084
+    b_Rc: 0.12605
+    n: 32
+    depth_t: 0.33333
+    L_Rc: 0.7248
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.291848
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   path: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   kind: C
@@ -654,6 +918,94 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-032-R8X16-MT8-0BD6F9/M_ov-1
+  path: PTK-032-R8X16-MT8-0BD6F9/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X16-MT8-0BD6F9
+  mode: mono
+  hash: f0b570dceb
+  coords:
+    t_Rc: 0.10084
+    b_Rc: 0.16807
+    n: 32
+    depth_t: 0.33333
+    L_Rc: 1.0609
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.450709
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-032-R8X16-MT8-3D594A/M_ov-1
+  path: PTK-032-R8X16-MT8-3D594A/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X16-MT8-3D594A
+  mode: mono
+  hash: 92d515034b
+  coords:
+    t_Rc: 0.10472
+    b_Rc: 0.16589
+    n: 32
+    depth_t: 0.31683
+    L_Rc: 1.0472
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.444794
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-032-R8X17-MT8-8EEE22/M_ov-1
+  path: PTK-032-R8X17-MT8-8EEE22/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X17-MT8-8EEE22
+  mode: mono
+  hash: 4d86cf4d74
+  coords:
+    t_Rc: 0.10472
+    b_Rc: 0.17626
+    n: 32
+    depth_t: 0.31683
+    L_Rc: 1.0057
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.426515
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-032-R8X19-MT8-7335E9/M_ov-1
+  path: PTK-032-R8X19-MT8-7335E9/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-032-R8X19-MT8-7335E9
+  mode: mono
+  hash: 5e69a15056
+  coords:
+    t_Rc: 0.10084
+    b_Rc: 0.19958
+    n: 32
+    depth_t: 0.33333
+    L_Rc: 1.187
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.503354
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   path: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   kind: C
@@ -675,6 +1027,94 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-040-R4X12-MT8-9EA990/M_ov-1
+  path: PTK-040-R4X12-MT8-9EA990/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R4X12-MT8-9EA990
+  mode: mono
+  hash: fb5ed76443
+  coords:
+    t_Rc: 0.10859
+    b_Rc: 0.12652
+    n: 40
+    depth_t: 0.15534
+    L_Rc: 0.8962
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.375998
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-040-R4X12-MT8-A64C79/M_ov-1
+  path: PTK-040-R4X12-MT8-A64C79/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R4X12-MT8-A64C79
+  mode: mono
+  hash: fb5ed76443
+  coords:
+    t_Rc: 0.10859
+    b_Rc: 0.12652
+    n: 40
+    depth_t: 0.15534
+    L_Rc: 0.8962
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.375998
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-040-R5X14-MT8-55A192/M_ov-1
+  path: PTK-040-R5X14-MT8-55A192/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R5X14-MT8-55A192
+  mode: mono
+  hash: 356a21c79d
+  coords:
+    t_Rc: 0.11064
+    b_Rc: 0.15887
+    n: 40
+    depth_t: 0.20513
+    L_Rc: 0.8738
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.365436
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-040-R5X15-MT8-8ED449/M_ov-1
+  path: PTK-040-R5X15-MT8-8ED449/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R5X15-MT8-8ED449
+  mode: mono
+  hash: 662215f720
+  coords:
+    t_Rc: 0.11734
+    b_Rc: 0.15645
+    n: 40
+    depth_t: 0.17778
+    L_Rc: 0.9283
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.391541
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   path: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   kind: C
@@ -696,6 +1136,50 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-040-R6X12-MT8-C41CE3/M_ov-1
+  path: PTK-040-R6X12-MT8-C41CE3/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R6X12-MT8-C41CE3
+  mode: mono
+  hash: 5af5ae619b
+  coords:
+    t_Rc: 0.11255
+    b_Rc: 0.13853
+    n: 40
+    depth_t: 0.24615
+    L_Rc: 0.7965
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.328357
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-040-R6X17-MT8-018401/M_ov-1
+  path: PTK-040-R6X17-MT8-018401/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R6X17-MT8-018401
+  mode: mono
+  hash: bf743ce6ff
+  coords:
+    t_Rc: 0.10091
+    b_Rc: 0.17594
+    n: 40
+    depth_t: 0.24615
+    L_Rc: 1.0039
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.425184
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   path: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   kind: C
@@ -822,6 +1306,28 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-050-R3X9-MT8-BF1F1E/M_ov-1
+  path: PTK-050-R3X9-MT8-BF1F1E/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R3X9-MT8-BF1F1E
+  mode: mono
+  hash: 7f748342bd
+  coords:
+    t_Rc: 0.11309
+    b_Rc: 0.09557
+    n: 50
+    depth_t: 0.11268
+    L_Rc: 0.7752
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.317988
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   path: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   kind: C
@@ -843,6 +1349,72 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-050-R4X12-MT8-D73014/M_ov-1
+  path: PTK-050-R4X12-MT8-D73014/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R4X12-MT8-D73014
+  mode: mono
+  hash: 00f00177a8
+  coords:
+    t_Rc: 0.11082
+    b_Rc: 0.12665
+    n: 50
+    depth_t: 0.15238
+    L_Rc: 0.8127
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.335928
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-050-R4X12-MT8-EF4141/M_ov-1
+  path: PTK-050-R4X12-MT8-EF4141/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R4X12-MT8-EF4141
+  mode: mono
+  hash: ef661e0398
+  coords:
+    t_Rc: 0.12579
+    b_Rc: 0.15094
+    n: 50
+    depth_t: 0.16
+    L_Rc: 0.8679
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.36353
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-050-R5X13-MT8-9094F0/M_ov-1
+  path: PTK-050-R5X13-MT8-9094F0/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R5X13-MT8-9094F0
+  mode: mono
+  hash: 321a0e644f
+  coords:
+    t_Rc: 0.10917
+    b_Rc: 0.13778
+    n: 50
+    depth_t: 0.19417
+    L_Rc: 0.7737
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.316498
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   path: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   kind: C
@@ -864,6 +1436,28 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-050-R5X9-MT8-D3B466/M_ov-1
+  path: PTK-050-R5X9-MT8-D3B466/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R5X9-MT8-D3B466
+  mode: mono
+  hash: f47ea9f94c
+  coords:
+    t_Rc: 0.10999
+    b_Rc: 0.10101
+    n: 50
+    depth_t: 0.20408
+    L_Rc: 0.5499
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.206918
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
 - run: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   path: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   kind: C
@@ -927,3 +1521,69 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-063-R3X9-MT8-47B801/M_ov-1
+  path: PTK-063-R3X9-MT8-47B801/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R3X9-MT8-47B801
+  mode: mono
+  hash: ec70e3d11b
+  coords:
+    t_Rc: 0.11369
+    b_Rc: 0.09608
+    n: 63
+    depth_t: 0.11268
+    L_Rc: 0.7793
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.317057
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-063-R3X9-MT8-D5277B/M_ov-1
+  path: PTK-063-R3X9-MT8-D5277B/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R3X9-MT8-D5277B
+  mode: mono
+  hash: 7c7f268f88
+  coords:
+    t_Rc: 0.12504
+    b_Rc: 0.11662
+    n: 63
+    depth_t: 0.12435
+    L_Rc: 0.7386
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.299038
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать
+- run: PTK-063-R4X8-MT8-C79CD0/M_ov-1
+  path: PTK-063-R4X8-MT8-C79CD0/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R4X8-MT8-C79CD0
+  mode: mono
+  hash: 545a91a2e8
+  coords:
+    t_Rc: 0.11058
+    b_Rc: 0.08981
+    n: 63
+    depth_t: 0.16244
+    L_Rc: 0.5052
+  cat:
+    mode: mono
+    N: 8
+  C:
+    w1: 0.184423
+  status: returned
+  usable: false
+  partial: false
+  why: C вне [0.7, 1.4] — модель неверна, не калибровать

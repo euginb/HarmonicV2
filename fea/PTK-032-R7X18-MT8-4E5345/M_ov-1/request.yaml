@@ -1,4 +1,13 @@
-run: PTK-032-R7X18-MT8-4E5345__M_ov_1
+run:
+  date: 2026-12-19 21:57
+  case: PTK-032-R7X18-MT8-4E5345
+  steps: 1
+  deck_sha: dbcb885229639df33b9c431d64a23c5449f07093b4530fab115e21bbbd7556bd
+  dat_sha: 613311374757c957e1973e1e10887165a86b95e62a137798321af087db45f794
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-032-R7X18-MT8-4E5345
@@ -35,7 +44,7 @@ key:
     mode: mono
     N: 8
   hash: 59e0ca5cb0
-status: pending
+status: done
 created: '2026-12-19'
 exec:
   id: PTK-032-R7X18-MT8-4E5345

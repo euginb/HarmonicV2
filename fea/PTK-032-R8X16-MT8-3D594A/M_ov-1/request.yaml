@@ -1,4 +1,13 @@
-run: PTK-032-R8X16-MT8-3D594A__M_ov_1
+run:
+  date: 2026-12-19 21:59
+  case: PTK-032-R8X16-MT8-3D594A
+  steps: 1
+  deck_sha: aa866bedf6909d1fda1fe6558bd635fdf026c0a0a6047464aef79440429e8e7d
+  dat_sha: 52aa2f3c0d9b54f3118fc45ef0feae7405b2eb3cb139db8640e6bb9f7f79cc9a
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-032-R8X16-MT8-3D594A
@@ -35,7 +44,7 @@ key:
     mode: mono
     N: 8
   hash: 92d515034b
-status: pending
+status: done
 created: '2026-12-19'
 exec:
   id: PTK-032-R8X16-MT8-3D594A

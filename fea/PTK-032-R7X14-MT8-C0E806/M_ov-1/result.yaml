@@ -1,0 +1,55 @@
+run: PTK-032-R7X14-MT8-C0E806/M_ov-1
+kind: C
+form: M_ov/1
+config: PTK-032-R7X14-MT8-C0E806
+geom_sha: a4912b583a
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 32
+    z: 33
+    a_w: 1.4
+    R_sum: 83.55
+    d_root: 176.9
+    t: 9.55
+    b: 14.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 18.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10244
+    b_Rc: 0.15017
+    n: 32
+    depth_t: 0.29319
+    L_Rc: 0.826
+  cat:
+    mode: mono
+    N: 8
+  hash: a4912b583a
+results:
+  w1: 2.8142e-05
+formula:
+  w1: 8.2279304e-05
+C:
+  w1: 0.342027
+status: returned
+s1_info:
+  fe: 0.013890218028414617
+  formula: 0.04018982522472679
+  ratio: 0.3456152882164976
+  basis: s1_h
+  note: σ_θ гармоники 2…12, справочно — в C не входит (Д-255)
+bc: pin
+note: 'mono (Д-255/257): объёмная дека C3D20R (tools/fea_rows.py), bc pin; сверка
+  rows_w по рядам m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1
+  = max|w| эталон, C = got/ref; s1 — справочно (s1_info), в C не входит'
+date: '2026-12-19'

@@ -1,4 +1,13 @@
-run: PTK-010-R8X21-MT8-19EF1A__M_ov_1
+run:
+  date: 2026-12-19 21:55
+  case: PTK-010-R8X21-MT8-19EF1A
+  steps: 1
+  deck_sha: 92534ef019a65a905761943a0a23c39bcff72171b36f6cebb717240b89acb1a4
+  dat_sha: 9e59dd4217a5638f9ffe99c9383fbb36988c5d0f90619b3da097eb0038450077
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-010-R8X21-MT8-19EF1A
@@ -35,7 +44,7 @@ key:
     mode: mono
     N: 8
   hash: 5d541dabc8
-status: pending
+status: done
 created: '2026-12-19'
 exec:
   id: PTK-010-R8X21-MT8-19EF1A

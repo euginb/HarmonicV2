@@ -1,4 +1,13 @@
-run: PTK-020-R8X24-MT8-017FB9__M_ov_1
+run:
+  date: 2026-12-19 21:56
+  case: PTK-020-R8X24-MT8-017FB9
+  steps: 1
+  deck_sha: d969fbfdba334bb61a37d6bb71533a9843129272a2b2d81ada1973403535389b
+  dat_sha: 5011a68ee974efcf440236bcdaa256bd17bab658f2060c2064e3ec81b390c2c9
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-020-R8X24-MT8-017FB9
@@ -35,7 +44,7 @@ key:
     mode: mono
     N: 8
   hash: 880bc5a121
-status: pending
+status: done
 created: '2026-12-19'
 exec:
   id: PTK-020-R8X24-MT8-017FB9
