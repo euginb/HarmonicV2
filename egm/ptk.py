@@ -112,6 +112,9 @@ class PtkLimits:
     ring_teeth: int = 8           # CP-136 (Д-152, Д-176): торцевых зубьев венец–крышка (торец
                                   #   ряда 1); mono: держат m, если N не делит 2m; 0 — без опоры; не в ID
     ring_kappa: float = 1.0       # CP-139 1b (Д-171): сдвиг толстого кольца, k_m; 0 — тонкая теория
+    ring_twist: float = 0.0       # CP-139 (Д-259): кручение оболочки в mono_infl калькулятора (0 —
+                                  #   Власов, как до приёмки K-mono; 1 — после приёмки, решение З); не в ID
+    ring_twist_fea: float = 1.0   # CP-139 (Д-259): то же для эталона rows_w (K-mono, эталон с кручением); не в ID
     ring_joint: str = "bolts"     # CP-136b (Д-178): bolts — венцы на крепеже (стопка, шайбы .05);
                                   #   mono — монолит (Д-151), момент через торцевые зубья (Д-152)
     ring_t_min: float = 9.55      # CP-136b (Д-151): наименьшая стенка монолита (D - D_В)/2, мм
@@ -1223,7 +1226,7 @@ def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow, pitch=None):
     shell = ((round(t, 6), round(Rc, 6), b, pz, lim.row_gap, int(lim.ring_teeth))
              if mode == "mono" else None)
     u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm,
-                             al, ks, shell)
+                             al, ks, shell, tw=lim.ring_twist, nu=lim.nu)      # Д-259
     I, A, Ws = b * t ** 3 / 12, b * t, b * t ** 2 / 6
     ok = t > 0 and b > 0
     w1 = Rc ** 3 * u1["W"] / (lim.E_mod * I) if ok else math.inf
@@ -1695,6 +1698,10 @@ def _lim_digest(lim):
     raw = dataclasses.asdict(lim) if dataclasses.is_dataclass(lim) else dict(vars(lim))
     if float(raw.get("life_k") or 1.0) == 1.0:
         raw.pop("life_k", None)              # Д-246: дефолт не меняет digest (ID и l-ключи прежние)
+    if float(raw.get("ring_twist") or 0.0) == 0.0:
+        raw.pop("ring_twist", None)          # Д-259: дефолт не меняет digest (l-ключи прежние)
+    if float(raw.get("ring_twist_fea") or 1.0) == 1.0:
+        raw.pop("ring_twist_fea", None)      # Д-259
     return hashlib.sha1(json.dumps(raw, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 

@@ -165,6 +165,8 @@ def build_registry(base=None):
                    "не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)")
         if mode == "mono" and d.get("bc") == "clamp":                      # Д-257
             why = "mono: ГУ зубьев clamp (u_z = 0) ≠ эталон pin — справочно (Д-257, OQ-79)"
+        elif mode == "mono" and d.get("bc") == "pin":                      # Д-259
+            why = "mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)"
         elif mode == "mono" and d["kind"] == "C" and not in_c:             # Д-258
             why = (f"mono: ГУ pin (Д-257), паритет не пройден: C вне [{C_MIN}, {C_MAX}]"
                    " — не калибровать (Д-258)")
@@ -172,7 +174,8 @@ def build_registry(base=None):
                      "kind": d["kind"], "form": d["form"], "config": d["config"], "mode": mode,
                      "hash": d["key"]["hash"], "coords": d["key"].get("coords") or {},
                      "cat": cat, "C": c, "status": d["status"], "bc": d.get("bc"),
-                     "usable": d["kind"] == "C" and d["status"] == "accepted" and in_c and not part,
+                     "usable": (d["kind"] == "C" and d["status"] == "accepted" and in_c and not part
+                                and not (mode == "mono" and d.get("bc") in ("pin", "clamp"))),
                      "partial": part, "why": why})
     return {"rev": FEA_REV, "calib_rev": calib_rev(runs), "runs": runs}
 
@@ -385,15 +388,18 @@ def ring_load(r, lim, mode=None):
                 "harm": {kk: round(v, 6) for kk, v in h.items()}, "bodies": bodies}
         if mode == "mono":            # Д-249: эталон по рядам, ν = 0 (как дека), средний по полосе
             bw = float(ro["b"])
+            tw = float(getattr(lim, "ring_twist_fea", 1.0))                    # Д-259
             case["rows_w"] = [
                 {"row": q["row"], "z0": round(rows[q["row"] - 1]["z_c"] - bw / 2, 3),
                  "z1": round(rows[q["row"] - 1]["z_c"] + bw / 2, 3), "m": q["m"],
                  "a": [float(f"{wk * c:.6e}") for c in q["C"]],
                  "b": [float(f"{wk * s:.6e}") for s in q["S"]]}
                 for q in ptk_force.ring_rows(n, z, a, R, lim.rows, lim.row_phases, j,
-                                             lim.ring_harm, al, ks0, shell)]
+                                             lim.ring_harm, al, ks0, shell, tw=tw, nu=0.0)]
+            case["rows_w_twist"] = tw                                          # Д-259
             case["rows_w_note"] = ("u_r МКЭ усреднять по z в [z0, z1] каждого ряда; "
-                                   "w = Σ a cos mθ + b sin mθ, мм на 1 Н·м; приёмка C по Д-185")
+                                   "w = Σ a cos mθ + b sin mθ, мм на 1 Н·м; приёмка C по Д-185; "
+                                   "Д-259: эталон с кручением оболочки (T_m)")
         cases.append(case)
     return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim, mode),
             "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,

@@ -1,4 +1,4 @@
-run:
+run_prev:
   date: 2026-12-19 21:55
   case: PTK-010-R8X21-MT8-19EF1A
   steps: 1
@@ -44,7 +44,8 @@ key:
     mode: mono
     N: 8
   hash: 5d541dabc8
-status: done
+status: pending
+note: "Д-259: дека пересобрана — K-mono bc harm (гармонический шарнир u_r; эталон rows_w с кручением); нужен прогон 19EF1A"
 created: '2026-12-19'
 exec:
   id: PTK-010-R8X21-MT8-19EF1A

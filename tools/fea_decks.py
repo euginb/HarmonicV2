@@ -4,6 +4,7 @@
     python tools/fea_decks.py --id <ID>      # одна заявка
     python tools/fea_decks.py --all --force  # пересобрать существующие
     python tools/fea_decks.py --id <ID> --force --bc clamp   # ГУ зубьев заделка — справочно (Д-257)
+    python tools/fea_decks.py --id <ID> --force --bc pin     # точечный шарнир — справочно (Д-259)
 
 load.yaml берётся из fea/<ID>/M_ov-1/load.yaml (нет — экспорт egm.fea.export), дека из
 tools/fea_inp.py: mode = mono → build_mono (K-mono, объёмная оболочка C3D20R, Д-255; разбор — новый
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from egm import fea as feam                       # noqa: E402
 
-BC = "pin"                     # Д-257: паритет с mono_infl (шарнир); clamp — справочно (--bc clamp)
+BC = "harm"                    # Д-259: паритет с mono_infl — гармонический шарнир; pin/clamp — справочно
 
 
 def _inp():
@@ -57,7 +58,7 @@ def main(argv):
     ap.add_argument("--id")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--bc", default="pin", choices=("pin", "clamp"))   # Д-257: K-mono ГУ зубьев
+    ap.add_argument("--bc", default="harm", choices=("harm", "pin", "clamp"))   # Д-259: K-mono ГУ зубьев
     a = ap.parse_args(argv)
     global BC
     BC = a.bc

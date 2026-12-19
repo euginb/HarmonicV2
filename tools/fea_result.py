@@ -97,10 +97,10 @@ def build(req_p, dry=False, st_force="", quiet=False):
         if wfu <= 0:
             return None, "mono (rows): w_max_ref = 0 в check.yaml"
         C = {"w1": round(w1 / wfu, 6)}
-        st_force = st_force or ("returned" if bc_m != "pin" or not chk.get("ok") else "")  # Д-257
+        st_force = st_force or ("returned" if bc_m != "harm" or not chk.get("ok") else "")  # Д-259
         s1i = chk.get("s1_info")
-        note = (f"mono (Д-255/257): объёмная дека C3D20R (tools/fea_rows.py), bc {bc_m}"
-                + ("" if bc_m == "pin" else " ≠ эталон pin — справочно (Д-257, OQ-79)")
+        note = (f"mono (Д-255/257/259): объёмная дека C3D20R (tools/fea_rows.py), bc {bc_m}"
+                + ("" if bc_m == "harm" else " ≠ эталон harm — справочно (Д-259)")
                 + "; сверка rows_w по рядам m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, "
                   "formula.w1 = max|w| эталон, C = got/ref; s1 — справочно (s1_info), в C не входит")
     elif mode == "mono":                             # Д-252/Д-254: старая дека B32 — паритет кольца
