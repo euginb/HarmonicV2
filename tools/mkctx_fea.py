@@ -194,7 +194,7 @@ def main():
         + "\n".join(plan[max(0, j - 12):j + 12]) + "\n```\n")
     add(f"\n## 11. Вопросы к М — что просим патчем\n\n"
         f"1. **rows_w-сверка mono (главный патч).** `egm/fea.py:ring_load` уже пишет `rows_w`\n"
-        f"   (`[{row, z0, z1, m:[2..6], a:[], b:[]}]`, мм на 1 Н·м) в каждом case mono: `tools/fea_parse.py`\n"
+        "   (`[row, z0, z1, m:[2..6], a:[], b:[]]`, мм на 1 Н·м) в каждом case mono: `tools/fea_parse.py`\n"
         f"   + `tools/fea_result.py`: усреднить u_r МКЭ по z в [z0, z1] каждого ряда, разложить по\n"
         f"   m = 2…6, сравнить с `rows_w` (эталон) по рядам; C = got/ref при амплитуде ≥ 5 % max,\n"
         f"   приёмка Д-185 (C ∈ [0.7; 1.4]); после патча — снять `partial`, вернуть `usable`.\n"
