@@ -1,7 +1,7 @@
 # fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
 # python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
 rev: 1
-calib_rev: d55aa3cf
+calib_rev: c052c732
 runs:
 - run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
   path: PTK-010-R6X8-10M5P2-F95440/M_ov-1
@@ -86,12 +86,12 @@ runs:
     mode: mono
     N: 8
   C:
-    w1: 0.571371
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.037649
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   path: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   kind: C
