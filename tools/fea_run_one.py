@@ -6,8 +6,9 @@
 
 Дека `job.inp` лежит рядом с заявкой; прогон идёт там же (ccx -i job → job.dat/frd/out).
 Проверки как в run_ccx.sh: rc, *ERROR в job.out, «Job finished», непустой job.dat;
-разбор — tools/fea_parse.py → check.yaml, затем tools/fea_result.py → result.yaml
-(C = МКЭ/формула, Д-185) и пересборка fea/registry.yaml. Итог пишется в заявку
+разбор → check.yaml: K-mono (монолит, объёмная дека C3D20R) — НОВЫЙ модуль tools/fea_rows.py,
+остальные (K-free / K-pack — сборный венец на болтах, кольцо B32) — старый tools/fea_parse.py (Д-255);
+затем tools/fea_result.py → result.yaml (C = МКЭ/формула, Д-185) и пересборка fea/registry.yaml. Итог пишется в заявку
 (status/rc/check) и в журнал fea/RUNS-QUEUE.md.
 """
 import argparse
@@ -44,7 +45,11 @@ def find_ccx(explicit=""):
 
 def parse(dirp, deck):
     frd = dirp / "job.frd"
-    cmd = [sys.executable, str(ROOT / "tools/fea_parse.py"), "--inp", str(deck),
+    # Д-255: K-mono (монолит) разбирает НОВЫЙ tools/fea_rows.py; сборный венец на болтах
+    # (K-free / K-pack, кольцо B32) — старый tools/fea_parse.py
+    mono = '"case": "K-mono"' in deck.read_text(encoding="utf-8", errors="replace")[:20000]
+    tool = "tools/fea_rows.py" if mono else "tools/fea_parse.py"
+    cmd = [sys.executable, str(ROOT / tool), "--inp", str(deck),
            "--dat", str(dirp / "job.dat")]
     if frd.exists() and frd.stat().st_size:
         cmd += ["--frd", str(frd)]
@@ -113,7 +118,7 @@ def main(argv):
     if ok and not a.no_parse:
         parsed = parse(dirp, deck)
         if parsed != 0:
-            why, ok = "fea_parse упал (см. parse.log)", False
+            why, ok = f"{tool.split('/')[-1]} упал (см. parse.log)", False
         else:
             res_rc = subprocess.call([sys.executable, str(ROOT / "tools/fea_result.py"),
                                       "--request", str(req_p)])

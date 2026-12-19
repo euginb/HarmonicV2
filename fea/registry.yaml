@@ -87,8 +87,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   path: PTK-010-R8X8-10M5P2-D12AFA/M_ov-1
   kind: C
@@ -215,8 +215,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-020-R7X21-MT8-EEC489/M_ov-1
   path: PTK-020-R7X21-MT8-EEC489/M_ov-1
   kind: C
@@ -238,8 +238,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   path: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   kind: C
@@ -282,8 +282,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   path: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   kind: C
@@ -368,8 +368,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R5X5-22M6P2-014972/M_ov-1
   path: PTK-032-R5X5-22M6P2-014972/M_ov-1
   kind: C
@@ -475,8 +475,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   path: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   kind: C
@@ -603,8 +603,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R7X16-MT8-462BCF/M_ov-1
   path: PTK-032-R7X16-MT8-462BCF/M_ov-1
   kind: C
@@ -626,8 +626,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R7X18-MT8-4E5345/M_ov-1
   path: PTK-032-R7X18-MT8-4E5345/M_ov-1
   kind: C
@@ -649,8 +649,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   path: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   kind: C
@@ -777,8 +777,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R7X21-MT8-01859D/M_ov-1
   path: PTK-032-R7X21-MT8-01859D/M_ov-1
   kind: C
@@ -800,8 +800,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   path: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   kind: C
@@ -844,8 +844,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   path: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   kind: C
@@ -951,8 +951,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R8X16-MT8-3D594A/M_ov-1
   path: PTK-032-R8X16-MT8-3D594A/M_ov-1
   kind: C
@@ -974,8 +974,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   path: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   kind: C
@@ -997,8 +997,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R8X19-MT8-7335E9/M_ov-1
   path: PTK-032-R8X19-MT8-7335E9/M_ov-1
   kind: C
@@ -1020,8 +1020,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   path: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   kind: C
@@ -1064,8 +1064,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-040-R4X12-MT8-A64C79/M_ov-1
   path: PTK-040-R4X12-MT8-A64C79/M_ov-1
   kind: C
@@ -1087,8 +1087,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-040-R5X14-MT8-55A192/M_ov-1
   path: PTK-040-R5X14-MT8-55A192/M_ov-1
   kind: C
@@ -1110,8 +1110,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-040-R5X15-MT8-8ED449/M_ov-1
   path: PTK-040-R5X15-MT8-8ED449/M_ov-1
   kind: C
@@ -1133,8 +1133,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   path: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   kind: C
@@ -1177,8 +1177,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-040-R6X17-MT8-018401/M_ov-1
   path: PTK-040-R6X17-MT8-018401/M_ov-1
   kind: C
@@ -1200,8 +1200,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   path: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   kind: C
@@ -1349,8 +1349,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   path: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   kind: C
@@ -1393,8 +1393,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-050-R4X12-MT8-EF4141/M_ov-1
   path: PTK-050-R4X12-MT8-EF4141/M_ov-1
   kind: C
@@ -1416,8 +1416,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-050-R5X13-MT8-9094F0/M_ov-1
   path: PTK-050-R5X13-MT8-9094F0/M_ov-1
   kind: C
@@ -1439,8 +1439,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   path: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   kind: C
@@ -1483,8 +1483,8 @@ runs:
   status: accepted
   usable: false
   partial: true
-  why: 'mono: C по m = 4 шага load — частичная проверка (Д-254), калибровка после
-    rows_w (Д-249)'
+  why: 'mono: старая дека B32 — паритет кольца (частичная проверка, Д-254/255), mono
+    не проверен; калибровка после rows_w (Д-249, модуль tools/fea_rows.py)'
 - run: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   path: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   kind: C

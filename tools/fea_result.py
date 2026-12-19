@@ -5,13 +5,18 @@
 
 C = МКЭ/формула по величинам постановки. free/pack: w1 — амплитуда m = 2 радиального
 прогиба шага «load» (нагрузка 1 Н·м) к formula.w1 из load.yaml.
-mono (Д-252, Д-254): m = 2 гаснет фазами рядов 0/90/180/270 — сверка идёт по compare
-(basis section, гармоники m = 2…6); определяющая — наибольшая по |ref| гармоника шага load:
-results.w1 = |got| (МКЭ), formula.w1 = |ref| (эталон), C = |got|/|ref|; в result.yaml
-ставится partial: true — частичная проверка (m = 4), в калибровку не входит
-(registry: partial: true, usable: false; статус «проверено частично», метка [✓m4]).
-s1 в постановку не входит: дека пишет только *NODE FILE U (напряжений нет) — поле пустое,
-apply_ring берёт 1.0. Появится *EL FILE S / *EL PRINT S — добавится и s1.
+mono — два вида check.yaml:
+  * basis = rows (Д-255, НОВЫЙ модуль tools/fea_rows.py, объёмная дека C3D20R K-mono):
+    сверка u_r по рядам с rows_w (m = 2…6); results.w1 = max|w| МКЭ, formula.w1 = max|w|
+    эталон, C = got/ref; s1 — справочно (s1_info), в C не входит; partial не ставится —
+    прогон полный (usable, калибровка по Д-249/Д-185);
+  * basis = section (старые mono-деки B32, Д-252/Д-254, разбор старым tools/fea_parse.py):
+    m = 2 гаснет фазами рядов 0/90/180/270 — сверка по compare (гармоники m = 2…6);
+    определяющая — наибольшая по |ref| гармоника шага load: results.w1 = |got| (МКЭ),
+    formula.w1 = |ref| (эталон), C = |got|/|ref|; partial: true — частичная проверка
+    (m = 4), в калибровку не входит (usable: false; статус «проверено частично», [✓m4]).
+s1 в C не входит: у K-mono дека пишет *EL FILE S, но σ_θ идёт только в s1_info (справочно,
+Д-255); apply_ring берёт C_s = 1 до первого прогона и решения по s1.
 Статус: accepted, если все C в [C_MIN, C_MAX]; иначе returned (модель/дека под вопросом).
 Реестр fea/registry.yaml пересобирается сразу (--no-registry — не пересобирать).
 """
@@ -41,8 +46,9 @@ def amp2(step):
 
 
 def c_mono(chk):
-    """Монолит (mode mono, Д-249/Д-254): определяющая гармоника шага load — наибольшая по |ref|
-    в compare (basis section). -> (C, m, compare ok, |ref|, |got|) или (None,)*5."""
+    """Старая mono-дека B32 (Д-249/Д-254, basis section): определяющая гармоника шага load —
+    наибольшая по |ref| в compare. -> (C, m, compare ok, |ref|, |got|) или (None,)*5.
+    Д-255: для монолита используется НОВЫЙ модуль tools/fea_rows.py (basis rows) и c_mono не нужен."""
     cmp_ = (chk.get("compare") or {}).get("load") or {}
     hh = cmp_.get("harm") or {}
     best = None
@@ -83,7 +89,18 @@ def build(req_p, dry=False, st_force="", quiet=False):
     step = next((s for s in steps if s.get("name") == "load"), steps[0])
     mode = str(load.get("mode") or "").lower()
     partial = False
-    if mode == "mono":                               # Д-252/Д-254: m = 2 гаснет фазами рядов
+    s1i = None
+    if mode == "mono" and chk.get("basis") == "rows":     # Д-255: объёмная дека, сверка по рядам
+        w1, wfu = float(chk["w_max_fe"]), float(chk["w_max_ref"])
+        if wfu <= 0:
+            return None, "mono (rows): w_max_ref = 0 в check.yaml"
+        C = {"w1": round(w1 / wfu, 6)}
+        st_force = st_force or ("" if chk.get("ok") else "returned")
+        s1i = chk.get("s1_info")
+        note = ("mono (Д-255): объёмная дека C3D20R (tools/fea_rows.py), сверка rows_w по рядам "
+                "m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1 = max|w| эталон, "
+                "C = got/ref; s1 — справочно (s1_info), в C не входит")
+    elif mode == "mono":                             # Д-252/Д-254: старая дека B32 — паритет кольца
         cw, hm, cmp_ok, ref, got = c_mono(chk)
         if cw is None:
             return None, "mono: в compare шага load нет гармоник (сверка section не прошла)"
@@ -110,6 +127,8 @@ def build(req_p, dry=False, st_force="", quiet=False):
            "C": {q: round(v, 6) for q, v in C.items()}, "status": st}
     if partial:
         doc["partial"] = True
+    if s1i:
+        doc["s1_info"] = s1i
     doc["note"], doc["date"] = note, str(date.today())
     if not quiet:
         print(f" {req.get('config')}/{d.name}: w1 МКЭ {w1:.6g} / эталон {wfu:.6g} "

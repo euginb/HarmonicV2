@@ -513,3 +513,15 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - Сделано: `egm/fea.py` (phi 9 знаков, ST_PART, partial/usable, dead zone, MARK), `egm/ptk.py` + `specs/ptk_input.yaml` (`fea_c_dead`), `tools/fea_inp.py` (допуск 1e-6°), `tools/fea_result.py` (mono: results = |got|, formula = |ref|, `partial: true`), `tools/fea_queue.py` + `fea/run_queue.py` (sweep/purge/–list), `tools/ptk_xlsx.py` (МКЭ M, МКЭ M_ov, calib_rev); 53 stale → `fea/_stale/`.
 - Профиль CTX «fea»: `tools/mkctx_fea.py` → `CTX-cp144m-rev21.7-fea.md` (только МКЭ-цепочка, по списку М) и `response_rev217.md` — запрос патча: rows_w-сверка, постановка s1, подтверждение семантики results.w1.
 - Далее: патч М → пересборка реестра и calc/design; З — 3 прогона u = 63; `fea_apply` — после s1 и решения З; PR `rev21.7` — по команде.
+
+### rev21.7 — Д-255: патч М по mono — объёмная дека K-mono (C3D20R) и новый модуль fea_rows.py
+
+- Граница модулей: СТАРЫЙ `tools/fea_parse.py` — только СБОРНЫЙ ВЕНЕЦ НА БОЛТАХ (K-free / K-pack, кольцо B32); НОВЫЙ `tools/fea_rows.py` (Д-255) — МОНОЛИТ (K-mono, объёмная оболочка C3D20R); выбор — `tools/fea_run_one.py` по `"case": "K-mono"` в шапке деки.
+- `tools/fea_inp.py`: `build_mono(load, nr=2, hz=4.0)`; `Deck.eqs` → *EQUATION (u_θ = 0 в зубьях; θ = 0/90° — *BOUNDARY); *NODE FILE U (`frd`), *EL FILE S (`el_s`); `check`/`report`/`self_test` — ветки K-mono (число узлов n_el·[(nz+1)(3nr+2)+nz(nr+1)]).
+- `tools/fea_decks.py`: mode = mono → build_mono; Д-250 строки — skip; собраны 30 mono-дек (объёмные C3D20R), free без изменений, ошибок 0.
+- `tools/fea_rows.py`: .frd → basis rows; C(ряд, m) по rows_w при |ref| ≥ 5 % max, приёмка [0.7; 1.4]; C_w1 = max|w| МКЭ / эталон; s1_info справочно; --self-test.
+- `tools/fea_result.py`: mono + basis rows → partial не ставится (usable после приёмки), s1_info; c_mono (basis section) — partial: true.
+- `egm/fea.py`: partial по умолчанию False; ST_PART/GLOSS — «паритет кольца (старая дека B32), mono не проверен»; self_test M1-a/M2-a. Реестр пересобран, `--check` ok, calib_rev d55aa3cf.
+- Очередь: 27 mono-заявок → pending (run → run_prev, note Д-255); pending 30 (27 mono + 3 u = 63), done 44, skip 2.
+- Профиль CTX «fea»: + `tools/fea_rows.py`, + `tools/fea_parse.py`; §0/§11 под Д-255 → `CTX-cp144m-rev21.7-fea2.md`.
+- Далее: З — 19EF1A (RF в NTOOTH ≈ 0; C рядов 2–4 0.9…1.1; ряд 1 — z_h, OQ-51); ok → 29 mono-дек, реестр, calc/design; fea_apply — после З и s1_info; note о пройденных шагах в fea_result; PR rev21.7 — по команде.

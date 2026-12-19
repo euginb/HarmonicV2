@@ -86,41 +86,52 @@ def main():
     head = git("rev-parse", "--short", "HEAD").strip()
     out = []
     add = out.append
-    add(f"""# CTX-cp144m-{a.label}-fea — профиль «fea»: код МКЭ-сверки для патча (CP-144, Д-254)
+    name = Path(a.out).stem
+    add(f"""# {name} — профиль «fea»: код МКЭ-сверки (CP-144, Д-254/Д-255)
 
 Дата: {a.date}. База диффа: **{a.base}** (main после PR rev21.6), голова: **{head}** (ветка {git("branch", "--show-current").strip()}).
-Профиль: {", ".join(PROFILE["full"])}; выдержки `egm/ptk_force.py` ({", ".join(PROFILE["funcs"]["egm/ptk_force.py"])});
+Профиль: {", ".join(PROFILE["full"])};
+выдержки `egm/ptk_force.py` ({", ".join(PROFILE["funcs"]["egm/ptk_force.py"])});
 прогон {PROFILE["run"]}; `fea/registry.yaml`; Д-249…; шаг 7 CP-139; строки конфигов {", ".join(PROFILE["cfg_ids"])}.
-Не входит (по ревью М rev21.6): {"; ".join(PROFILE["exclude"])}.
+Модули (Д-255): `tools/fea_rows.py` — НОВЫЙ модуль МОНОЛИТА (K-mono, объёмная оболочка C3D20R);
+`tools/fea_parse.py` — СТАРЫЙ модуль СБОРНОГО ВЕНЦА НА БОЛТАХ (K-free / K-pack, кольцо B32).
+Не входит: {"; ".join(PROFILE["exclude"])}.
+""")
+    add("""
+## 0. Что сделано по патчу М Д-255 (rev21.7) и что просим проверить
 
-## 0. Что сделано по ревью М rev21.6 (Д-254) и что просим патчем
+Патч Д-255 применён (прямой коммит в rev21.7; подробно — Д-255 в выжимке и в диффе ниже):
+- Граница модулей: СТАРЫЙ `tools/fea_parse.py` — только СБОРНЫЙ ВЕНЕЦ НА БОЛТАХ (K-free / K-pack,
+  кольцо B32); НОВЫЙ `tools/fea_rows.py` — МОНОЛИТ (K-mono, объёмная оболочка C3D20R). Выбор —
+  `tools/fea_run_one.py` по `"case": "K-mono"` в шапке деки; комментарии — в шапках обоих модулей.
+- `tools/fea_inp.py`: `build_mono(load, nr=2, hz=4.0)` (C3D20R; полосы рядов из rows_w; зубья N на
+  z = 0: u_θ = 0 через *EQUATION, u_z = 0; ν = 0; *NODE FILE U + *EL FILE S); `Deck.eqs` → *EQUATION;
+  `check()` / `report()` / `self_test` — ветки K-mono. Правки SA к патчу: зубья без дублей узлов;
+  число узлов C3D20 — n_el·[(nz+1)(3nr+2) + nz(nr+1)] (в сетке нет узлов (odd j, odd i)); для
+  K-mono в `check()` — равновесие ΣFx/ΣFy/ΣMz.
+- `tools/fea_decks.py`: mode = mono → build_mono; нереализуемые строки (Д-250) — skip; `--all --force`:
+  все mono-деки пересобраны (объёмные C3D20R; старые плоские кольца B32 заменены).
+- `tools/fea_result.py`: mono + basis rows (check.yaml от fea_rows) → results.w1 = max|w| МКЭ,
+  formula.w1 = max|w| эталон, C = got/ref, `partial` не ставится, `s1_info` в result.yaml; старая
+  ветка c_mono (basis section, B32) — partial: true.
+- `egm/fea.py`: `build_registry`: `partial` по умолчанию False; ST_PART/GLOSS — «паритет кольца
+  (старая дека B32), mono не проверен». Реестр пересобран, `calib_rev` = d55aa3cf (44 usable,
+  27 partial) — не изменился.
+- Очередь: 27 mono-заявок (done на старых B32-деках) возвращены в pending (run → run_prev, note
+  Д-255); `run_queue.py --list`: pending 30 (27 mono + 3 u = 63), done 44, skip 2.
+- Self-tests: `fea_inp` (сборка K-mono), `fea_rows` (синтетический .frd: u_r = cos 4θ → C_w1 = 1),
+  `egm.fea` (partial по умолчанию False; mono basis rows → usable) — OK.
 
-Сделано в rev21.7 (подробно — Д-254 в выжимке и диффе ниже):
-- `ring_load`: `phi` округляется до **9 знаков** (было 4) — причина «угол тела 2.857100° мимо узла»
-  у u = 63; `fea_inp.node_of`: допуск 1e-6°, сообщение с подсказкой. Три `load.yaml` u = 63
-  переэкспортированы, хэши не изменились, деки собраны (pending 3).
-- `fea_result` mono: `results.w1` = |got| (МКЭ, compare section), `formula.w1` = |ref| (эталон),
-  `C = |got|/|ref|`; `partial: true`. Тавтология «results.w1 = formula.w1 × C» убрана.
-- Реестр: у 27 mono-прогонов `usable: false`, `partial: true`, `mode: mono`; `calib_rev` = ревизия
-  только free-прогонов (44 usable). Статус `ST_PART` «проверено частично», метки [✓w] (free,
-  жёсткость) / [✓m4] (mono). `fea_apply` остаётся false; в `ring_status` мёртвая зона
-  `fea_c_dead` = 0.02 (`ptk_input.yaml`).
-- Очередь: `fea_queue.sweep()` — stale / skip / pending; 53 stale → `fea/_stale/` (не удалены),
-  2 нереализуемые → skip; `run_queue.py --list` показывает pending отдельно, `--purge-stale`.
-- `ptk_xlsx`: колонки «МКЭ M» (метка по M_by), «МКЭ M_ov» (метка + статус + run), `calib_rev`
-  на листах «Ключевые» и «Всё».
-
-Просим патчем от М (вопросы в §8):
-1. `rows_w`-сверка mono: `u_r` усреднять по z в [z0, z1] ряда, гармоники m = 2…6 по рядам
-   против `rows_w` из `load.yaml`; приёмка C ∈ [0.7; 1.4] при амплитуде ≥ 5 % max; статус/usable
-   после патча (снять `partial`).
-2. Постановка `s1`: `*EL PRINT, S` / `*EL FILE, S` — σ_θ на внутренней и наружной поверхностях,
-   сверка с `s_k·M` по тем же рядам; поле `C.s1` в result.yaml и `apply_ring`.
-3. Подтвердить семантику `results.w1` / `formula.w1` для mono (|got| / |ref|) — или убрать поле.
-4. Подтвердить `ST_PART` / [✓w] / [✓m4], исключение mono из `calib_rev`, `[н/п]` у u = 63
-   (было [⚠] экстраполяция), `fea_c_dead` = 0.02 при `fea_apply: false`.
+Просим проверить/подсказать (вопросы в §11):
+1. Первый прогон 19EF1A на новой K-mono-деке: ждём RF в NTOOTH по x, y ≈ 0; C рядов 2–4 в 0.9…1.1;
+   ряд 1 — выше 1.4 (гипотеза z_h, OQ-51)? Что смотреть в job.dat/job.frd первым.
+2. `s1_info` после первого прогона: вводить `C.s1` или нет (местный член 2πF/(12n) в formula.s1).
+3. Урезанные места патча: note «не пройдены шаги: …» у free-прогонов (m6-radial 19EF1A 0.9895);
+   `report()` K-mono; self_test — достаточно так?
+4. Сетка/зубья: формула числа узлов; дубли зубьев убраны; при θ = 0/90° — *BOUNDARY одной степенью.
 
 """)
+
     add("\n## 1. Состояние git\n\n```\n" + git("log", "--oneline", "-10") + "```\n")
     add("\n## 1.1 Диффстат " + a.base + "..HEAD\n\n```\n" + git("diff", "--stat", f"{a.base}..HEAD") + "```\n")
     add("\n## 1.2 Дифф кода " + a.base + "..HEAD (egm, tools, fea/run_queue.py)\n\n```diff\n"
@@ -192,17 +203,20 @@ def main():
         j = next((n for n, s in enumerate(plan) if "CP-139" in s), 0)
     add("\n## 10. План: CP-139, шаг 7 (контекст ±12 строк)\n\n```\n"
         + "\n".join(plan[max(0, j - 12):j + 12]) + "\n```\n")
-    add(f"\n## 11. Вопросы к М — что просим патчем\n\n"
-        f"1. **rows_w-сверка mono (главный патч).** `egm/fea.py:ring_load` уже пишет `rows_w`\n"
-        "   (`[row, z0, z1, m:[2..6], a:[], b:[]]`, мм на 1 Н·м) в каждом case mono: `tools/fea_parse.py`\n"
-        f"   + `tools/fea_result.py`: усреднить u_r МКЭ по z в [z0, z1] каждого ряда, разложить по\n"
-        f"   m = 2…6, сравнить с `rows_w` (эталон) по рядам; C = got/ref при амплитуде ≥ 5 % max,\n"
-        f"   приёмка Д-185 (C ∈ [0.7; 1.4]); после патча — снять `partial`, вернуть `usable`.\n"
-        f"2. **s1.** Постановка `*EL PRINT, S` (или `*EL FILE, S`): σ_θ на r_in и r_out венца по тем\n"
-        f"   же рядам; сверка с `s_k·M`; поле `C.s1`, применение в `apply_ring`.\n"
-        f"3. **results.w1 / formula.w1 mono** — подтвердить |got|/|ref| (Д-254) или убрать поле из схемы.\n"
-        f"4. **Метки/статусы:** ST_PART, [✓w]/[✓m4], mono вне `calib_rev`, [н/п] у u = 63,\n"
-        f"   `fea_c_dead` = 0.02 при `fea_apply: false` — ок или поправить.\n")
+    add("""
+## 11. Вопросы к М — что просим проверить/подсказать
+
+1. **Первый прогон K-mono (19EF1A):** ждём RF в NTOOTH по x, y ≈ 0 (ряды уравновешены сами), C по
+   рядам 2–4 в 0.9…1.1, ряд 1 — выше 1.4 (податливость зубьев, OQ-51)? Если ccx даст отрицательный
+   якобиан — менять местами θ и r в f()?
+2. **s1_info:** вводить ли `C.s1` в `apply_ring` после первого прогона и по какому отношению
+   (fe / formula)?
+3. **Урезано в патче SA:** note «не пройдены шаги: …» у free-прогонов (`fea_result` смотрит только
+   шаг load; у 19EF1A m6-radial 0.9895 не прошла); `report()` для RUN.md K-mono; self_test для
+   build_mono и fea_rows (добавлен синтетический .frd). Достаточно так?
+4. **Сетка/зубья:** число узлов n_el·[(nz+1)(3nr+2)+nz(nr+1)]; дубли зубьев убраны; при θ = 0/90°
+   ограничение одной степенью через *BOUNDARY — ок?
+""")
     text = "".join(out)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(text, encoding="utf-8")
