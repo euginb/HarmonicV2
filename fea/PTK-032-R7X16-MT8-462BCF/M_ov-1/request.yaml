@@ -1,13 +1,3 @@
-run:
-  date: 2026-12-19 21:57
-  case: PTK-032-R7X16-MT8-462BCF
-  steps: 1
-  deck_sha: 902b3cfb1718e0265e52661aa9b8375dafafc2236228844bd42fda094e768dbc
-  dat_sha: c7a9c28bb97c9e228188992ede794bf510e0dbd8ae8fd1b6f76d17f2caf29a89
-  ccx_rc: 0
-  parse_rc: 0
-  result_rc: 0
-  why: ''
 kind: C
 form: M_ov/1
 config: PTK-032-R7X16-MT8-462BCF
@@ -44,7 +34,7 @@ key:
     mode: mono
     N: 8
   hash: 1aa329b880
-status: done
+status: pending
 created: '2026-12-19'
 exec:
   id: PTK-032-R7X16-MT8-462BCF
@@ -54,3 +44,15 @@ exec:
   B: null
   M: 1109.9
   M_by: венец (овализация)
+run_prev:
+  date: 2026-12-19 21:57
+  case: PTK-032-R7X16-MT8-462BCF
+  steps: 1
+  deck_sha: 902b3cfb1718e0265e52661aa9b8375dafafc2236228844bd42fda094e768dbc
+  dat_sha: c7a9c28bb97c9e228188992ede794bf510e0dbd8ae8fd1b6f76d17f2caf29a89
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+note: 'Д-260: дека пересобрана — K-mono bc harm (гармонический шарнир u_r; эталон
+  rows_w с кручением); нужен прогон'
