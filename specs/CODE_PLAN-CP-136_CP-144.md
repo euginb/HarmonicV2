@@ -525,3 +525,13 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - Очередь: 27 mono-заявок → pending (run → run_prev, note Д-255); pending 30 (27 mono + 3 u = 63), done 44, skip 2.
 - Профиль CTX «fea»: + `tools/fea_rows.py`, + `tools/fea_parse.py`; §0/§11 под Д-255 → `CTX-cp144m-rev21.7-fea2.md`.
 - Далее: З — 19EF1A (RF в NTOOTH ≈ 0; C рядов 2–4 0.9…1.1; ряд 1 — z_h, OQ-51); ok → 29 mono-дек, реестр, calc/design; fea_apply — после З и s1_info; note о пройденных шагах в fea_result; PR rev21.7 — по команде.
+
+
+### rev21.8 — Д-256: прогон K-mono (30 mono-дек, З) — проверки, CTX и ответ М
+
+- PR #114 (`rev21.7` → main) слит (`4105d86`); ветка `rev21.8` от main. Коммит З `1f82330` «Результаты прогона МКЭ и перерасчёта»: 30 mono-дек K-mono прогнаны, реестр пересобран, SPEC-10/configs перевыпущены (M_ov → `[н/п]`, 30 строк «не проверено»).
+- Итог: все 30 mono — `ok: false`, `usable: false` («C вне [0.7, 1.4] — модель неверна, не калибровать»), C_w1 0.0486…0.3268 (медиана 0.1142); calib_rev d55aa3cf (44 free); `fea_apply: false`; очередь done 74, pending 0, skip 2.
+- Проверки: RF NTOOTH totals ≈ 0 ✓ (19EF1A); приёмка (|ref| ≥ 5 % max) отбирает только m = 2 (ряды 2–4: 0.18–0.23 эталона; ряд 1 ≈ 0), m = 4 вне фильтра и сходится: got/ref медиана отклонения 0.67 %, max 2.05 % (120 пар); s1_info 0.131…0.282.
+- Причина m = 2: эталон m = 2 (1.43e−05…9.79e−05) целиком от pin в mono_infl («зубья держат m», N = 8: (2m) % N ≠ 0 → w = 0 на z = 0); при nt = 0 ring_rows даёт антисимметричный m = 2; 3D-дека (u_θ = 0, u_z = 0 в 8 узлах) даёт амплитуду в ~5 раз меньше.
+- [x] SA: Д-256 в выжимку и план; `tools/mkctx_fea.py` — §0/§7.2/§7.4/§7.5/§11 под rev21.8 (check.yaml K-mono целиком, job.dat RF totals); собран `CTX-cp144m-rev21.8-fea.md` и `response_rev218.md`; `.../M_ov-1/job.dat` в репо (git add -f).
+- Далее: М — ответ по m = 2 (pin vs зубья), порог приёмки (5 % по гармонике?), s1 → C.s1; З — после ответа; `fea_apply: false`; PR `rev21.8` — по команде.

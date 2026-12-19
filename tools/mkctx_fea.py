@@ -90,9 +90,9 @@ def main():
     out = []
     add = out.append
     name = Path(a.out).stem
-    add(f"""# {name} — профиль «fea»: код МКЭ-сверки (CP-144, Д-254/Д-255)
+    add(f"""# {name} — профиль «fea»: код МКЭ-сверки (CP-144, Д-254/Д-255/Д-256)
 
-Дата: {a.date}. База диффа: **{a.base}** (main после PR rev21.6), голова: **{head}** (ветка {git("branch", "--show-current").strip()}).
+Дата: {a.date}. База диффа: **{a.base}** (main после PR rev21.7), голова: **{head}** (ветка {git("branch", "--show-current").strip()}).
 Профиль: {", ".join(PROFILE["full"])};
 выдержки `egm/ptk_force.py` ({", ".join(PROFILE["funcs"]["egm/ptk_force.py"])});
 прогон {PROFILE["run"]}; `fea/registry.yaml`; Д-249…; шаг 7 CP-139; строки конфигов {", ".join(PROFILE["cfg_ids"])}.
@@ -101,38 +101,38 @@ def main():
 Не входит: {"; ".join(PROFILE["exclude"])}.
 """)
     add("""
-## 0. Что сделано по патчу М Д-255 (rev21.7) и что просим проверить
+## 0. Прогон K-mono выполнен (rev21.7 → main, PR #114): результаты и что просим проверить
 
-Патч Д-255 применён (прямой коммит в rev21.7; подробно — Д-255 в выжимке и в диффе ниже):
-- Граница модулей: СТАРЫЙ `tools/fea_parse.py` — только СБОРНЫЙ ВЕНЕЦ НА БОЛТАХ (K-free / K-pack,
-  кольцо B32); НОВЫЙ `tools/fea_rows.py` — МОНОЛИТ (K-mono, объёмная оболочка C3D20R). Выбор —
-  `tools/fea_run_one.py` по `"case": "K-mono"` в шапке деки; комментарии — в шапках обоих модулей.
-- `tools/fea_inp.py`: `build_mono(load, nr=2, hz=4.0)` (C3D20R; полосы рядов из rows_w; зубья N на
-  z = 0: u_θ = 0 через *EQUATION, u_z = 0; ν = 0; *NODE FILE U + *EL FILE S); `Deck.eqs` → *EQUATION;
-  `check()` / `report()` / `self_test` — ветки K-mono. Правки SA к патчу: зубья без дублей узлов;
-  число узлов C3D20 — n_el·[(nz+1)(3nr+2) + nz(nr+1)] (в сетке нет узлов (odd j, odd i)); для
-  K-mono в `check()` — равновесие ΣFx/ΣFy/ΣMz.
-- `tools/fea_decks.py`: mode = mono → build_mono; нереализуемые строки (Д-250) — skip; `--all --force`:
-  все mono-деки пересобраны (объёмные C3D20R; старые плоские кольца B32 заменены).
-- `tools/fea_result.py`: mono + basis rows (check.yaml от fea_rows) → results.w1 = max|w| МКЭ,
-  formula.w1 = max|w| эталон, C = got/ref, `partial` не ставится, `s1_info` в result.yaml; старая
-  ветка c_mono (basis section, B32) — partial: true.
-- `egm/fea.py`: `build_registry`: `partial` по умолчанию False; ST_PART/GLOSS — «паритет кольца
-  (старая дека B32), mono не проверен». Реестр пересобран, `calib_rev` = d55aa3cf (44 usable,
-  27 partial) — не изменился.
-- Очередь: 27 mono-заявок (done на старых B32-деках) возвращены в pending (run → run_prev, note
-  Д-255); `run_queue.py --list`: pending 30 (27 mono + 3 u = 63), done 44, skip 2.
-- Self-tests: `fea_inp` (сборка K-mono), `fea_rows` (синтетический .frd: u_r = cos 4θ → C_w1 = 1),
-  `egm.fea` (partial по умолчанию False; mono basis rows → usable) — OK.
+З прогнал 30 mono-дек K-mono (C3D20R, tools/fea_rows.py); 44 free-деки — без изменений.
+Очередь: pending 0, done 74, skip 2 (Д-250), failed 0. Реестр пересобран (--check ok):
+calib_rev = d55aa3cf (44 free usable; 30 mono — usable: false, «C вне [0.7, 1.4] — модель
+неверна, не калибровать», partial: false). SPEC-10 / ptk_configs: метка M_ov у 30 строк — [н/п]
+(«не проверено»), fea_apply: false.
 
-Просим проверить/подсказать (вопросы в §11):
-1. Первый прогон 19EF1A на новой K-mono-деке: ждём RF в NTOOTH по x, y ≈ 0; C рядов 2–4 в 0.9…1.1;
-   ряд 1 — выше 1.4 (гипотеза z_h, OQ-51)? Что смотреть в job.dat/job.frd первым.
-2. `s1_info` после первого прогона: вводить `C.s1` или нет (местный член 2πF/(12n) в formula.s1).
-3. Урезанные места патча: note «не пройдены шаги: …» у free-прогонов (m6-radial 19EF1A 0.9895);
-   `report()` K-mono; self_test — достаточно так?
-4. Сетка/зубья: формула числа узлов; дубли зубьев убраны; при θ = 0/90° — *BOUNDARY одной степенью.
+Итог 19EF1A (M_ov-1, check.yaml basis rows):
+- job.out: 14400 узлов, 2560 эл. C3D20R, 43120 уравнений; 60 SPC (40 u_z + 20 u_θ *BOUNDARY),
+  20 *EQUATION; 4424 сосредоточенных сил; ccx 2.22 — 1 инкремент, «Job finished», отрицательного
+  якобиана нет.
+- job.dat: RF по NTOOTH (totals): fx −8.299e−13, fy −3.353e−13, fz −4.799e−13 → 0 ✓.
+- check.yaml: ok false; C_w1 = 0.2577 (w_max_fe 2.6675e−05 / w_max_ref 1.0350e−04).
+- Отбор приёмки (|ref| ≥ 5 % max = amp_min 4.940e−06) в 19EF1A пропускает ТОЛЬКО m = 2
+  (эталон m = 4 амплитудой 3.81e−06 ниже порога — ratio у m = 4 в check.yaml не считается).
+  ratio m = 2: row1 −0.004016, row2 0.18261, row3 0.192259, row4 0.225161 — все вне [0.7; 1.4].
+- Сырое m = 4 (вне фильтра): got/ref = 1.0154 / 1.0024 / 1.0023 / 1.0138.
+- По всем 30 прогонам: C_w1 0.0486…0.3268 (медиана 0.1142), ok false у всех; ratio m = 2:
+  row1 −0.038…0.044, row2 0.011…0.249, row3 0.020…0.259, row4 0.025…0.304;
+  m = 4 got/ref по 120 парам: медианное отклонение 0.67 %, максимум 2.05 %;
+  s1_info ratio 0.131…0.282 (19EF1A: fe 0.05138 / formula 0.18246 = 0.282).
+- Нагрузка (*CLOAD): радиальные гармоники m = 0, 4, 8, 12, 16 (кратные 4; m = 2 по всем 16 телам
+  гасится фазами 0/90/180/270: 7.63 на ряд × (1, −1, 1, −1) = 0); эталон rows_w m = 2 =
+  1.43e−05…9.79e−05 — доминирует (в 25 раз больше m = 4). Проверка ring_rows: при nt = 0 (без pin)
+  m = 2 антисимметричен (row1 = −row4, row2 = −row3, ±0.115 безразм.) — весь m = 2 эталона от
+  pin «зубья держат m» в mono_infl (N = 8: (2m) % N = 4 ≠ 0 → w = 0 на z = 0).
+  МКЭ даёт row1 ≈ 0 (0.02 эталона) и rows 2–4 = 0.18…0.23 эталона при той же фазе.
+  Вопросы — §11.
 
+Читать по порядку: §11 (вопросы) → §7.4 check.yaml 19EF1A → §2 fea_rows.py / fea_inp.py build_mono →
+§3 ring_rows / mono_infl / _mono_ce.
 """)
 
     add("\n## 1. Состояние git\n\n```\n" + git("log", "--oneline", "-10") + "```\n")
@@ -186,16 +186,20 @@ def main():
         lt = yaml.safe_dump(ld2, allow_unicode=True, sort_keys=False)
         add("(case[0] — полностью; тела case[1:] опущены, полный файл — в репозитории)\n")
     add("\n```yaml\n" + lt + "\n```\n")
-    add(f"\n### 7.2 `fea/{run}/result.yaml` (старая B32-дека до Д-255; новая K-mono-дека ждёт прогона)\n\n```yaml\n"
+    add(f"\n### 7.2 `fea/{run}/result.yaml` (K-mono, прогон 19.12, Д-255)\n\n```yaml\n"
         + read(f"fea/{run}/result.yaml") + "```\n")
     add(f"\n### 7.3 `fea/{run}/job.inp` — шапка (до первого *STEP/*NODE)\n\n```\n"
         + head_until_step(read(f"fea/{run}/job.inp")) + "\n```\n")
-    chk = yaml.safe_load(read(f"fea/{run}/check.yaml")) or {}
-    add(f"\n### 7.4 `fea/{run}/check.yaml` — compare и шаг load (harm, w_rad, w_abs_max)\n\n```yaml\n"
-        + yaml.safe_dump({"compare": chk.get("compare"),
-                          "load_step": {k: v for k, v in (chk.get("steps") or [{}])[0].items()
-                                        if k in ("name", "w_abs_max", "w_rad", "harm")}},
-                         allow_unicode=True, sort_keys=False) + "```\n")
+    add(f"\n### 7.4 `fea/{run}/check.yaml` — K-mono, basis rows (целиком)\n\n```yaml\n"
+        + read(f"fea/{run}/check.yaml") + "```\n")
+    dp = R / f"fea/{run}/job.dat"
+    if dp.exists():
+        ls_ = dp.read_text(encoding="latin-1").splitlines()
+        rf = ""
+        for n_, s_ in enumerate(ls_):
+            if "total force" in s_:
+                rf = " ".join(x.strip() for x in ls_[n_:n_ + 3] if x.strip())
+        add(f"\n### 7.5 `fea/{run}/job.dat` — итог RF по NTOOTH\n\n```\n{rf}\n```\n")
     add("\n## 8. `fea/registry.yaml` (HEAD)\n\n```yaml\n" + read("fea/registry.yaml") + "```\n")
     dec = read("specs/DECISIONS-CP-136_CP-144.md").splitlines()
     i = next((n for n, s in enumerate(dec) if s.startswith(PROFILE["decisions_from"])), 0)
@@ -210,16 +214,22 @@ def main():
     add("""
 ## 11. Вопросы к М — что просим проверить/подсказать
 
-1. **Первый прогон K-mono (19EF1A):** ждём RF в NTOOTH по x, y ≈ 0 (ряды уравновешены сами), C по
-   рядам 2–4 в 0.9…1.1, ряд 1 — выше 1.4 (податливость зубьев, OQ-51)? Если ccx даст отрицательный
-   якобиан — менять местами θ и r в f()?
-2. **s1_info:** вводить ли `C.s1` в `apply_ring` после первого прогона и по какому отношению
-   (fe / formula)?
-3. **Урезано в патче SA:** note «не пройдены шаги: …» у free-прогонов (`fea_result` смотрит только
-   шаг load; у 19EF1A m6-radial 0.9895 не прошла); `report()` для RUN.md K-mono; self_test для
-   build_mono и fea_rows (добавлен синтетический .frd). Достаточно так?
-4. **Сетка/зубья:** число узлов n_el·[(nz+1)(3nr+2)+nz(nr+1)]; дубли зубьев убраны; при θ = 0/90°
-   ограничение одной степенью через *BOUNDARY — ок?
+1. **m = 2: эталон (pin) или МКЭ (зубья)?** В rows_w m = 2 доминирует (1.43e−05…9.79e−05 против
+   3.81e−06 у m = 4) и целиком сидит на pin в mono_infl (N = 8: (2m) % N ≠ 0 → w = 0 на z = 0):
+   при nt = 0 ring_rows даёт антисимметричный m = 2 (±0.115 безразм.). МКЭ-дека: 8 зубьев —
+   u_θ = 0 и u_z = 0 в 8 узлах на z = 0, u_r свободен; получилось row1 ≈ 0 (0.02 эталона) и
+   rows 2–4 = 0.18…0.23 эталона при той же фазе (все 30 прогонов, C_w1 0.049…0.327). Что верно:
+   pin w = 0 (тогда где ошибка 3D-деки — или 3D-условия зубьев так не моделируют pin?) или
+   3D-зубья (тогда как считать rows_w m = 2)? Как связаны «(2m) % N ≠ 0 → зубья держат» и
+   3D-условия u_θ = 0, u_z = 0?
+2. **Порог приёмки** |ref| ≥ 5 % max (amp_min = 0.05·max = 4.94e−06) при таком эталоне отбирает
+   только m = 2; m = 4 (сходится на 0.7…2 % по всем 120 парам) в приёмку не попадает — `ok`
+   сейчас = только m = 2. Заменить порог на 5 % от max по гармонике (или по ряду)?
+3. **s1_info:** fe / formula = 0.131…0.282 (19EF1A 0.05138 / 0.18246 = 0.282) — вводить ли C.s1
+   после этого прогона, и с каким определением?
+4. **30 mono-результатов:** сейчас все returned / usable: false («C вне [0.7, 1.4] — модель
+   неверна, не калибровать»), calib_rev = d55aa3cf (только 44 free), fea_apply: false. Так и
+   оставить до вашего ответа по п.1–2?
 """)
     text = "".join(out)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
