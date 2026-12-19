@@ -478,8 +478,8 @@ def build_k(load, variant="free"):
     return d
 
 
-def build_mono(load, nr=2, hz=4.0, bc="pin"):
-    """K-mono (Д-255, Д-257): монолит — объёмная оболочка C3D20R, длина пакета L, полосы рядов [z0, z1].
+def build_mono(load, nr=2, hz=4.0, bc="harm", m_hold=11):
+    """K-mono (Д-255, Д-257, Д-259): монолит — объёмная оболочка C3D20R, длина пакета L, полосы рядов [z0, z1].
 
     Сетка: по окружности n_el = n·K_PHASE/2 элементов (N = 2·n_el узлов), по толщине nr
     элементов (r = Rc − t/2 … Rc + t/2), по оси z — разбиение по границам полос рядов из
@@ -489,13 +489,16 @@ def build_mono(load, nr=2, hz=4.0, bc="pin"):
     θ ≡ 0/90° — *BOUNDARY). Д-257: bc = pin — u_z на зубьях свободен (шарнир, как mono_infl:
     w(0) = 0), жёсткие смещения по z (m = 0, 1) снимаются 3 *EQUATION по срединной окружности
     z = 0 (eqs_m); bc = clamp — дополнительно u_z = 0 на зубьях (w′(0) = 0, справочно, OQ-79).
-    ν = 0, как rows_w.
+    Д-259: bc = harm — гармонический шарнир: на срединной окружности z = 0 гармоники u_r с
+    номерами m = 2…m_hold, у которых N зубьев не делит 2m, = 0 (*EQUATION, Гаусс-Жордан;
+    m = 4, 8, 12 при N = 8 свободны) — то же условие, что в mono_infl; pin (точечный) и
+    clamp — справочно. ν = 0, как rows_w.
     В шапке: case = "K-mono", frd = True (*NODE FILE U), el_s = True (*EL FILE S — σ_θ для s1,
     справочно, в C не входит). Разбор и сверка по рядам с rows_w — НОВЫЙ модуль
     tools/fea_rows.py (старый     tools/fea_parse.py — для сборного венца на болтах, K-free/pack).
     """
-    if bc not in ("pin", "clamp"):
-        raise SystemExit(f"K-mono: bc {bc!r} — допустимо pin | clamp")
+    if bc not in ("harm", "pin", "clamp"):
+        raise SystemExit(f"K-mono: bc {bc!r} — допустимо harm | pin | clamp")
     ring, pr = load["ring"], load["key"]["params"]
     Rc, E, t = float(ring["Rc"]), float(load["E"]), float(ring["t"])
     n, Nt, nrow = int(pr["n"]), int(pr.get("N") or 0), int(pr["rows"])
@@ -587,9 +590,9 @@ def build_mono(load, nr=2, hz=4.0, bc="pin"):
                 sb.append((nd, terms[0][0], terms[0][0], 0.0))
             else:
                 eqs.append((nd, terms))
+    jm2 = nr if nr % 2 == 0 else nr - 1                # уровень угловых узлов по толщине
     rig = []                                           # Д-257: *EQUATION по u_z (dof 3), окружность z = 0
-    if bc == "pin":                                    # снять только жёсткие смещения m = 0/1
-        jm2 = nr if nr % 2 == 0 else nr - 1            # уровень угловых узлов по толщине
+    if bc in ("pin", "harm"):                          # снять только жёсткие смещения m = 0/1
         ii = [i for i in range(N) if (jm2, i, 0) in idx]
         th_ = [2 * math.pi * i / N for i in ii]
         Cm = [[1.0] * len(ii), [math.cos(a) for a in th_], [math.sin(a) for a in th_]]
@@ -605,6 +608,53 @@ def build_mono(load, nr=2, hz=4.0, bc="pin"):
             rig.append([(idx[jm2, ii[dc], 0], 3, 1.0)] +
                        [(idx[jm2, ii[c], 0], 3, v) for c, v in enumerate(Cm[r_])
                         if c not in D and abs(v) > 1e-12])
+    hold = []
+    if bc == "harm":                                   # Д-259: гармонический шарнир
+        hold = [mm for mm in range(2, m_hold + 1) if (2 * mm) % Nt != 0]   # N не делит 2m -> u_r_m = 0
+        cols = [(i, d_) for i in range(N) for d_ in (1, 2)]
+        th_ = [2 * math.pi * i / N for i in range(N)]
+        R_ = []
+        for mm in hold:
+            for fn in (math.cos, math.sin):
+                R_.append([fn(mm * th_[i]) * (math.cos(th_[i]) if d_ == 1 else math.sin(th_[i]))
+                           for i, d_ in cols])
+        # узлы зубьев: зависимая степень u_θ-уравнения выражается через независимую,
+        # степень под *BOUNDARY = 0 — столбцы зубьев в уравнениях не остаются зависимыми
+        tdep = {n_: (t_[0][0], t_[1][0], -t_[1][1] / t_[0][1]) for n_, t_ in eqs}
+        tspc = {(n_, d_) for n_, d_, _, _ in sb}
+        tset = set(tooth)
+        col = {c: q for q, c in enumerate(cols)}
+        bad = set()
+        for q, (i, d_) in enumerate(cols):
+            nd_ = idx[jm2, i, 0]
+            if nd_ in tset:
+                bad.add(q)
+                if (nd_, d_) in tspc:
+                    for r_ in R_:
+                        r_[q] = 0.0
+                elif nd_ in tdep and tdep[nd_][0] == d_:
+                    qi = col[(i, tdep[nd_][1])]
+                    for r_ in R_:
+                        r_[qi] += r_[q] * tdep[nd_][2]
+                        r_[q] = 0.0
+        piv = []
+        for r_ in range(len(R_)):
+            c = max((q for q in range(len(cols)) if q not in bad and q not in piv),
+                    key=lambda q: abs(R_[r_][q]))
+            pv = R_[r_][c]
+            if abs(pv) < 1e-9:
+                raise SystemExit("K-mono harm: вырожденная система *EQUATION (нулевой ведущий)")
+            R_[r_] = [v / pv for v in R_[r_]]
+            for o in range(len(R_)):
+                if o != r_ and abs(R_[o][c]) > 0:
+                    f_ = R_[o][c]
+                    R_[o] = [x - f_ * y for x, y in zip(R_[o], R_[r_])]
+            piv.append(c)
+        for r_, c in enumerate(piv):
+            i, d_ = cols[c]
+            rig.append([(idx[jm2, i, 0], d_, 1.0)] +
+                       [(idx[jm2, cols[q][0], 0], cols[q][1], v) for q, v in enumerate(R_[r_])
+                        if q not in piv and abs(v) > 1e-12])
     summ = sum(abs(v) for v in F.values())
     for dof in (1, 2):
         s = sum(v for (n_, d_), v in F.items() if d_ == dof)
@@ -615,10 +665,14 @@ def build_mono(load, nr=2, hz=4.0, bc="pin"):
                         "bands": {str(k): list(v) for k, v in bands.items()}, "j": case["j"],
                         "E": E, "I": float(ring["I"]), "w1": load["formula"]["w1"],
                         "s1": load["formula"].get("s1"), "s1_h": load["formula"].get("s1_h"),
-                        "teeth": Nt, "bc": bc, "frd": True, "el_s": True},
+                        "teeth": Nt, "bc": bc, "hold": hold, "frd": True, "el_s": True},
              notes=[f"K-mono (Д-255): C3D20R {len(els)} эл., θ {n_el}, r {nr}, z {nz}; L = {L:g}",
-                    f"зубья N = {Nt} на z = 0: u_θ = 0" + (", u_z = 0 (clamp)" if bc == "clamp" else
-                    "; u_z: 3 *EQUATION m = 0/1 (pin, Д-257)") + "; ν = 0; сверка — tools/fea_rows.py"])
+                    f"зубья N = {Nt} на z = 0: u_θ = 0" + (
+                        ", u_z = 0 (clamp)" if bc == "clamp" else
+                        "; u_z: 3 *EQUATION m = 0/1 (pin, Д-257)" if bc == "pin" else
+                        "; u_z: 3 *EQUATION m = 0/1 (Д-257); u_r: гармоники " +
+                        ",".join(map(str, hold)) + " = 0 (Д-259, harm)") +
+                    "; ν = 0; сверка — tools/fea_rows.py"])
     for p in xyz:
         d.node(*p)
     for e in els:
@@ -639,7 +693,7 @@ def build_mono(load, nr=2, hz=4.0, bc="pin"):
 # ---------------------------------------------------------------- разбор и проверки
 def parse_inp(text):
     """Минимальный разбор `.inp`: узлы, элементы, наборы, шаги с *CLOAD, метаданные."""
-    out = {"nodes": {}, "elems": [], "nsets": {}, "steps": [], "meta": {}}
+    out = {"nodes": {}, "elems": [], "nsets": {}, "steps": [], "meta": {}, "eqs": []}
     kw, cur, step, buf, need = "", None, None, [], 0
     for raw in text.splitlines():
         s = raw.strip()
@@ -670,6 +724,9 @@ def parse_inp(text):
                 step = {"name": nm, "cload": [], "bounds": [], "op_new": False}
                 out["steps"].append(step)
                 cur = "step"
+            elif kw == "*EQUATION":
+                cur = "equation"
+                out["eqs"].append([])
             elif kw in ("*CLOAD", "*BOUNDARY"):
                 cur = "cload" if kw == "*CLOAD" else "bounds"
                 if kw == "*CLOAD" and step is not None:
@@ -693,6 +750,12 @@ def parse_inp(text):
         elif cur == "bounds":
             p = [x.strip() for x in s.split(",")]
             step["bounds"].append(tuple(p))
+        elif cur == "equation":
+            vals = [x.strip() for x in s.split(",")]
+            if len(vals) == 1 and not out["eqs"][-1]:
+                continue                            # строка числа термов
+            for q in range(0, len(vals) - 2, 3):
+                out["eqs"][-1].append((int(vals[q]), int(vals[q + 1]), float(vals[q + 2])))
     if cur == "elem" and buf:
         out["elems"].append(buf)
     return out
@@ -881,6 +944,27 @@ def check(deck, text=None):
             err.append(f"K-mono: узлов {len(p['nodes'])} вместо {wn}")
         if p["elems"] and len(p["elems"][0]) != 21:
             err.append("K-mono: элементы не C3D20R (20 узлов)")
+        if m.get("bc") == "harm":                      # Д-259: гармонический шарнир
+            eqs = [e for e in (p.get("eqs") or []) if e]
+            dep = [(e[0][0], e[0][1]) for e in eqs]
+            if len(dep) != len(set(dep)):
+                err.append("K-mono harm: зависимая степень повторяется в *EQUATION")
+            fixed = {(n_, dd) for n_, ds in cum.items() for dd in ds}
+            hit = [d for d in dep if d in fixed]
+            if hit:
+                err.append(f"K-mono harm: зависимая степень под *BOUNDARY: {hit[:3]}")
+            deps = set(dep)
+            for e in eqs:
+                for n_, dd, _ in e[1:]:
+                    if (n_, dd) in deps:
+                        err.append(f"K-mono harm: зависимая степень ({n_}, {dd}) входит независимой")
+            hold = m.get("hold") or []
+            nh = sum(1 for e in eqs if len(e) > 2 and e[0][1] in (1, 2))
+            na = sum(1 for e in eqs if len(e) > 2 and e[0][1] == 3)
+            if nh != 2 * len(hold):
+                err.append(f"K-mono harm: гармонических *EQUATION {nh} вместо {2 * len(hold)}")
+            if na != 3:
+                err.append(f"K-mono harm: осевых *EQUATION {na} вместо 3")
     if m.get("case") == "V-cube" and (len(p["nodes"]) != m["nodes"]
                                       or len(p["elems"]) != m["elements"]):
         err.append("V-cube: составы сетки не 9³ / 4³")
@@ -1096,7 +1180,12 @@ def report(deck, path):
               f"| s1: σ_θ, m = 2…12 — справочно (s1_info против s1_h) | {m.get('s1_h') or m.get('s1') or '—'} | в C не входит |",
               "", "Дека K-mono (Д-255): объёмная оболочка C3D20R; сверка по рядам — НОВЫЙ модуль "
               "tools/fea_rows.py (сборный венец на болтах считает старый tools/fea_parse.py).",
-              ("ГУ зубьев (Д-257): bc = pin — шарнир (u_θ = 0 на зубьях, u_z свободен; жёсткие "
+              ("ГУ зубьев (Д-259): bc = harm — гармонический шарнир: u_θ = 0 на зубьях, u_z свободен "
+               "(3 *EQUATION m = 0/1); u_r: гармоники " + ",".join(map(str, m.get("hold") or [])) +
+               " = 0 на окружности z = 0 (2·len(hold) *EQUATION; m = 4, 8, 12 при N = 8 свободны) "
+               "— паритет с mono_infl."
+               if bc == "harm" else
+               "ГУ зубьев (Д-257): bc = pin — шарнир (u_θ = 0 на зубьях, u_z свободен; жёсткие "
                "смещения по z сняты 3 *EQUATION на окружности z = 0) — паритет с mono_infl."
                if bc == "pin" else
                "ГУ зубьев (Д-257): bc = clamp — заделка (u_θ = 0 и u_z = 0 на зубьях), справочно, "
@@ -1194,14 +1283,33 @@ def self_test():
             assert abs(kp.meta["I"] / k.meta["I"] - kp.meta["rows"]) < 1e-6
     mono = [p.parent for p in sorted(FEA.glob("*/M_ov-1/load.yaml"))
             if re.search(r"^mode:\s*mono\s*$", p.read_text(encoding="utf-8"), re.M)]
-    if mono:                                          # Д-255: объёмная дека K-mono; Д-257: pin | clamp
+    if mono:                    # Д-255: объёмная дека K-mono; Д-257: pin | clamp; Д-259: harm (по умолчанию)
         ld_m = yaml.safe_load((mono[0] / "load.yaml").read_text(encoding="utf-8"))
-        dm = build_mono(ld_m)                          # Д-257: по умолчанию pin (шарнир)
-        assert not check(dm), check(dm)
-        tx = dm.text()
+        dh = build_mono(ld_m)                          # Д-259: harm — гармонический шарнир
+        assert not check(dh), check(dh)
+        tx = dh.text()
         assert "*EQUATION" in tx and "*EL FILE" in tx and "*NODE FILE" in tx, "K-mono: нет блоков"
-        assert dm.meta["bc"] == "pin" and len(dm.eqs_m) == 3, "K-mono pin: нет 3 *EQUATION по u_z"
-        assert not any(b[1] == 3 and b[3] == 0.0 for b in dm.steps[0]["bounds"]), \
+        hold = dh.meta["hold"]
+        assert dh.meta["bc"] == "harm" and len(dh.eqs_m) == 3 + 2 * len(hold), \
+            "K-mono harm: нет 3 осевых + 2·len(hold) гармонических *EQUATION"
+        assert not any(b[1] == 3 and b[3] == 0.0 for b in dh.steps[0]["bounds"]), \
+            "K-mono harm: u_z на зубьях не должен быть закреплён"
+        lev = [n_ for n_, (x, y, z_) in enumerate(dh.nodes, 1)
+               if abs(z_) < 1e-9 and abs(math.hypot(x, y) - dh.meta["Rc"]) < 1e-6]
+        nh_ = dh.eqs_m[3:]                             # гармонические *EQUATION (после 3 осевых)
+
+        def res(m0):
+            u = {}
+            for n_ in lev:
+                x, y, _ = dh.nodes[n_ - 1]
+                th = math.atan2(y, x)
+                u[n_] = (math.cos(m0 * th) * math.cos(th), math.cos(m0 * th) * math.sin(th))
+            return max(abs(sum(c * u[n_][dd - 1] for n_, dd, c in e)) for e in nh_)
+        assert res(4) < 1e-9 and res(2) > 1e-3, (res(2), res(4))   # m = 4 свободен, m = 2 держится
+        dp = build_mono(ld_m, bc="pin")
+        assert not check(dp), check(dp)
+        assert dp.meta["bc"] == "pin" and len(dp.eqs_m) == 3, "K-mono pin: нет 3 *EQUATION по u_z"
+        assert not any(b[1] == 3 and b[3] == 0.0 for b in dp.steps[0]["bounds"]), \
             "K-mono pin: u_z на зубьях не должен быть закреплён"
         dc = build_mono(ld_m, bc="clamp")
         assert not check(dc), check(dc)
@@ -1295,7 +1403,7 @@ def _deck_of(text, path):
     for rec in p["elems"]:
         # запись = номер элемента + узлы: 21 для C3D20, 4 для B32
         deck.elems.append(("C3D20" if len(rec) == 21 else "B32", tuple(rec[1:]), "EALL"))
-    if "n_el" in m:
+    if "n_el" in m and m.get("case") != "K-mono":    # Д-259: у K-mono n_el — число эл. по окружности
         deck.beam = {"E": m["E"], "A": m["width"] * m["h"], "I": m["I"]}
         nel = m["n_el"]
         deck.beams = [(2 * k, 2 * ((k + 1) % nel)) for k in range(nel)]

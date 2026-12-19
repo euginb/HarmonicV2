@@ -550,3 +550,13 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] SA: `egm/fea.py` — why для mono pin (Д-258) и поле `bc` в реестре; реестр пересобран, `--check` ok; Д-258 в выжимку/план; PR rev21.8 → main, ветка rev21.9.
 - [ ] М: разбор rev21.9 — почему pin-зубья дают 0.61 эталона: ГУ (u_θ = 0 в 8 точках ≠ w(0) ≡ 0) или EI_m полубезмембранной теории при m = 2; m = 4 член EI_m·w'''' не проверяет.
 - [ ] З: вариант деки 19EF1A с шарниром-линией (u_r = 0 на окружности z = 0) — проверка ГУ; справка clamp 19EF1A для OQ-79; OQ-79 — З.
+
+### rev21.9 — Д-259: ответ М — кручение оболочки (T_m), bc = harm (гармонический шарнир), эталон rows_w с кручением
+
+- [x] SA: патч Д-259 — `egm/ptk_force.py`: `mono_infl(tw, nu)` (EIm += tw·t³/12, Tm = tw·t³/(6(1+nu))·((m²−1)/(m·Rc))², Kg), `ring_rows`/`ring_rows_check`/`ring_unit` — проброс tw, nu; `egm/ptk.py`: Limits ring_twist 0.0, ring_twist_fea 1.0, ring_ov → ring_unit(tw=lim.ring_twist, nu=lim.nu), _lim_digest без дефолтов tw; `specs/ptk_input.yaml`.
+- [x] SA: `egm/fea.py` — ring_load: rows_w с tw = ring_twist_fea (nu 0), поле rows_w_twist; build_registry: why pin «справочно (Д-259)», usable false у mono pin|clamp.
+- [x] SA: `tools/fea_inp.py` — `build_mono(bc="harm", m_hold=11)`: гармонический шарнир u_r m = 2,3,5,6,7,9,10,11 = 0 (16 *EQUATION, Гаусс-Жордан, подстановка зубьев), meta hold, notes/report, parse_inp eqs, check() (зависимые степени), self_test (u_r = cos 2θ — невязка, cos 4θ — ноль; pin/clamp); `tools/fea_decks.py` BC = harm, --bc harm|pin|clamp; `tools/fea_result.py` — эталон harm.
+- [x] SA: 30 load.yaml переэкспортированы (rows_w с кручением; hash и formula те же); fea_rows по pin .frd 19EF1A → check-tw.yaml: m = 2 ряды 0.471 / 0.911 / 0.949 / 1.008 (2–4 в 0.9…1.15 ✓), m = 4 1.0087, C_w1 1.0088, ok false (ряд 1); гипотеза кручения подтверждена.
+- [x] SA: дека harm 19EF1A (run 2): 39 *EQUATION (20·2 + 3·78 + 16·120/122), 21 *BOUNDARY; fea_inp --check OK; реестр пересобран (74; calib_rev d55aa3cf; 30 mono pin — usable false, why «справочно (Д-259)»); заявка 19EF1A — pending (note Д-259).
+- [ ] З: прогон 19EF1A (harm): прогноз М — m = 2 ряды 1–4 1.0…1.12, m = 4 1.00…1.02, C_w1 1.0…1.1; если ряд 1 < 0.7 — сетка mono_infl у z = 0 (h_max = 2) и ширина полосы ряда 1.
+- [ ] З → SA: остальные 29 дек harm (после 19EF1A ok), реестр (usable mono harm), решение З о ring_twist = 1 (карта ID по Д-172), fea_apply, s1_info/s1_h; OQ-79 — запись из ответа М (осевое закрепление торца A, податливость боковой грани зуба).

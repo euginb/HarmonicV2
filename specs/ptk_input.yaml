@@ -370,6 +370,11 @@ limits:
   ring_ov_mode: mono
   ring_k_w: 0.05
   ring_harm: 12
+  # CP-139 (Д-259): кручение оболочки в mono_infl калькулятора: 0 — Власов (как до приёмки
+  #   K-mono), 1 — с кручением (после приёмки, решение З); не в ID. ring_twist_fea — то же
+  #   для эталона rows_w (K-mono): 1 — эталон с кручением.
+  ring_twist: 0.0
+  ring_twist_fea: 1.0
   ring_teeth: 8                 # CP-136 (Д-152): зубьев венец–крышка у ряда 1, опора mono; в ID — MT<N>
   ring_grade: ""
   ring_sigma_m1: 509.0
