@@ -158,6 +158,10 @@ def main(argv):
         out["s1_info"] = {"fe": s_fe, "formula": sf, "ratio": s_fe / sf,
                           "basis": "s1_h" if m.get("s1_h") else "s1 (с местным членом)",
                           "note": "σ_θ гармоники 2…12, справочно — в C не входит (Д-255)"}
+        s1tw = (load.get("formula") or {}).get("s1_h_tw")       # Д-261: тот же знаменатель с кручением
+        if s1tw:
+            out["s1_info"]["formula_tw"] = s1tw
+            out["s1_info"]["ratio_tw"] = s_fe / s1tw
     Path(a.o).write_text(yaml.safe_dump(out, allow_unicode=True, sort_keys=False), encoding="utf-8")
     print(f"K-mono: C_w1 {wfe / wref:.4f}, ok {ok}")
     return 0

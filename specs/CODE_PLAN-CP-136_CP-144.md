@@ -567,3 +567,12 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 - [x] SA: проверка check.yaml по AI Drive job.frd (расхождения got — последний бит); поле: a2(0) ≈ 0, наклон 6.18e−7/мм (1.05 эталона с кручением), ноль z = 2.1 мм; RF NTOOTH fx −4.47e−2, fy +0.479 → вопрос М.
 - [x] SA: PR #116 (rev21.9 → main) слит (af325ce); ветка rev22.0; 29 mono-дек harm + заявки pending; Д-260; mkctx_fea.py §0/§11; CTX-cp144m-rev22.0-fea.md + response_rev220.md.
 - [ ] З: 29 дек harm → 30/30 ok; реестр; решение З о ring_twist = 1 (карта ID по Д-172), fea_apply; ответ М по RF NTOOTH / s1_info / OQ-79.
+
+
+### rev22.1 — Д-261: ответ М на Д-260 (C mono относительно tw эталона; NSUP; s1_h_tw; ряд 1 — краевой слой)
+
+- [x] SA: PR #117 (rev22.0 → main) слит (6cd848b); ветка rev22.1; патч Д-261 — `egm/fea.py` (`ring_key(..., tw)`: cat mono += tw, по умолчанию lim.ring_twist; build_registry — tw из bc у прогонов до Д-261; status — та же геометрия/хэш, другая категория → ST_EXT; ring_load — ut = ring_unit(tw = ring_twist_fea, nu = 0); `_ring_formula` → s1_h_tw, w1_tw; self_test); `tools/fea_inp.py` (NSET NSUP = зубья ∪ окружность z = 0, *NODE PRINT NSUP RF TOTALS=YES, meta nsup, check/report/self_test); `tools/fea_rows.py` (s1_info.formula_tw, ratio_tw); `tools/fea_result.py` (ratio_tw, tw: 1.0); `tools/fea_pin_diag.py` (max_res_z25).
+- [x] SA: приёмка патча — хэши 30 mono те же (5d541dabc8), calc бит в бит, cat.tw 1.0 у 19EF1A usable, калькулятор tw = 0 → [⚠]; 30 load.yaml переэкспортированы (s1_h_tw 0.069379 у 19EF1A), 29 дек пересобраны (run 3, NSUP), 19EF1A не тронут; check/result 19EF1A пересчитаны: ratio_tw 0.9475, tw 1.0; реестр 74 / calib_rev c052c732 / usable 45; CTX-cp144m-rev22.1-fea.md + response_rev221.md.
+- [ ] З: прогон 29 дек harm (NSUP): приёмка |ΣRF_NSUP| ≤ 1e−6·Σ|F|; Д-185; ряды с z0 > 1.5/λ — m = 2 0.9…1.15; m = 4 1.00…1.02; C_w1 1.0…1.1; внутри краевого слоя (1/λ ≈ 20.6 мм) — только ≥ 0.7.
+- [ ] SA: таблица 30/30, реестр (usable mono harm), карта ID tw 0→1 (D, M_w, M, ID — Д-172), оценка C.s1 по ratio_tw (вводить только если 30/30 ratio_tw ∈ [0.7; 1.4], разброс ≤ ±10 %).
+- [ ] З: решение о ring_twist = 1 (ring_fit: D, хэши, ID; ring_twist в _lim_digest); fea_apply отдельной картой (fea_c_dead 0.02); OQ-79 открыт, OQ-51 закрыт для M_ov mono после 30/30.

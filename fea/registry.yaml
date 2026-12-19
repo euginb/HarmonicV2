@@ -85,6 +85,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 1.0
   C:
     w1: 1.037649
   status: accepted
@@ -218,6 +219,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.625644
   status: returned
@@ -241,6 +243,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.499947
   status: returned
@@ -286,6 +289,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.574582
   status: returned
@@ -375,6 +379,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.36011
   status: returned
@@ -486,6 +491,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.502731
   status: returned
@@ -619,6 +625,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.342027
   status: returned
@@ -642,6 +649,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.460517
   status: returned
@@ -665,6 +673,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.480066
   status: returned
@@ -798,6 +807,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.529933
   status: returned
@@ -821,6 +831,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.529509
   status: returned
@@ -866,6 +877,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.291848
   status: returned
@@ -977,6 +989,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.450709
   status: returned
@@ -1000,6 +1013,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.444794
   status: returned
@@ -1023,6 +1037,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.426515
   status: returned
@@ -1046,6 +1061,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.503354
   status: returned
@@ -1091,6 +1107,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.375998
   status: returned
@@ -1114,6 +1131,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.375998
   status: returned
@@ -1137,6 +1155,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.365436
   status: returned
@@ -1160,6 +1179,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.391541
   status: returned
@@ -1205,6 +1225,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.328357
   status: returned
@@ -1228,6 +1249,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.425184
   status: returned
@@ -1383,6 +1405,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.317988
   status: returned
@@ -1428,6 +1451,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.335928
   status: returned
@@ -1451,6 +1475,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.36353
   status: returned
@@ -1474,6 +1499,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.316498
   status: returned
@@ -1519,6 +1545,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.206918
   status: returned
@@ -1608,6 +1635,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.317057
   status: returned
@@ -1631,6 +1659,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.299038
   status: returned
@@ -1654,6 +1683,7 @@ runs:
   cat:
     mode: mono
     N: 8
+    tw: 0.0
   C:
     w1: 0.184423
   status: returned
