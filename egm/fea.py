@@ -80,8 +80,11 @@ def _hash(form, params):
     return hashlib.sha1(raw.encode("ascii")).hexdigest()[:10]
 
 
-def ring_key(r, lim, mode=None):
-    """M_ov/1: ключ овализации венца .01 по записи (PtkResult или строка ptk_configs)."""
+def ring_key(r, lim, mode=None, tw=None):
+    """M_ov/1: ключ овализации венца .01 по записи (PtkResult или строка ptk_configs).
+
+    Д-261: у mono в cat входит tw — кручение оболочки эталона (1 — rows_w с T_m, Д-259; 0 — калькулятор
+    до решения З). Хэш (params) от tw не зависит."""
     ro = _g(r, "ring_ov")
     t, b, Rc = float(ro["t"]), float(ro["b"]), float(ro["Rc"])
     mode = str(mode or ro.get("mode") or lim.ring_ov_mode)
@@ -100,8 +103,11 @@ def ring_key(r, lim, mode=None):
               "depth_t": round(depth / t, 5) if t else 0.0}
     if mode == "mono":
         coords["L_Rc"] = round((lim.rows * params["pitch"] + (lim.rows + 1) * lim.row_gap) / Rc, 4)
+    cat = {"mode": mode, "N": params["N"]}
+    if mode == "mono":            # Д-261: C mono — относительно эталона с кручением tw; калькулятор — lim.ring_twist
+        cat["tw"] = float(getattr(lim, "ring_twist", 0.0) if tw is None else tw)
     return {"limiter": "M_ov", "form": "M_ov/1", "params": params, "coords": coords,
-            "cat": {"mode": mode, "N": params["N"]}, "hash": _hash("M_ov/1", params)}
+            "cat": cat, "hash": _hash("M_ov/1", params)}
 
 
 def check_run(d):
@@ -156,6 +162,9 @@ def build_registry(base=None):
         in_c = bool(c) and all(C_MIN <= v <= C_MAX for v in c.values())
         cat = d["key"].get("cat") or {}
         mode = cat.get("mode") or (d["key"].get("params") or {}).get("mode") or "free"
+        if mode == "mono" and "tw" not in cat:      # Д-261: прогоны до Д-261 — tw эталона по bc
+            cat = {**cat, "tw": float(d.get("rows_w_twist",
+                                             1.0 if d.get("bc") == "harm" else 0.0))}
         part = (d["kind"] == "C" and d["status"] == "accepted" and in_c and mode == "mono"
                 and bool(d.get("partial", False)))    # Д-255: без поля — полная сверка rows (не partial)
         why = ("" if in_c or d["kind"] != "C"
@@ -247,6 +256,10 @@ def status(key, reg):
             and x["cat"] == key["cat"] and x["hash"] == key["hash"]]
     if part:      # Д-254/255: старая mono-дека B32 — паритет кольца пройден, C не калибрует
         return {**out, "status": ST_PART, "run": part[-1]["run"]}
+    alt = [x for x in reg["runs"] if x["usable"] and x["form"] == key["form"]
+           and x["hash"] == key["hash"]]
+    if alt:       # Д-261: та же геометрия, другая категория (mono: tw эталона ≠ ring_twist) — C не переносится
+        return {**out, "status": ST_EXT, "run": alt[-1]["run"]}
     pts = [x["coords"] for x in use]
     if len({json.dumps(q, sort_keys=True) for q in pts}) >= 2 and _inside(key["coords"], pts):
         return {**out, "status": ST_CAL, "run": ", ".join(x["run"] for x in use),
@@ -357,6 +370,9 @@ def ring_load(r, lim, mode=None):
                              shell)
     u0 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm,
                              shell=shell)
+    tw_f = float(getattr(lim, "ring_twist_fea", 1.0))                      # Д-261
+    ut = (ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks0,
+                              shell, tw=tw_f, nu=0.0) if mode == "mono" else None)
     rows = [{"row": i + 1, "phase": float(p),
              "z_c": round(lim.row_gap * (i + 1) + pitch * (i + 0.5), 3)}
             for i, p in enumerate(lim.row_phases)]
@@ -388,7 +404,7 @@ def ring_load(r, lim, mode=None):
                 "harm": {kk: round(v, 6) for kk, v in h.items()}, "bodies": bodies}
         if mode == "mono":            # Д-249: эталон по рядам, ν = 0 (как дека), средний по полосе
             bw = float(ro["b"])
-            tw = float(getattr(lim, "ring_twist_fea", 1.0))                    # Д-259
+            tw = tw_f                                                          # Д-259/261
             case["rows_w"] = [
                 {"row": q["row"], "z0": round(rows[q["row"] - 1]["z_c"] - bw / 2, 3),
                  "z1": round(rows[q["row"] - 1]["z_c"] + bw / 2, 3), "m": q["m"],
@@ -401,14 +417,15 @@ def ring_load(r, lim, mode=None):
                                    "w = Σ a cos mθ + b sin mθ, мм на 1 Н·м; приёмка C по Д-185; "
                                    "Д-259: эталон с кручением оболочки (T_m)")
         cases.append(case)
-    return {"form": "M_ov/1", "config": _g(r, "id"), "key": ring_key(r, lim, mode),
+    return {"form": "M_ov/1", "config": _g(r, "id"),
+            "key": ring_key(r, lim, mode, tw=tw_f if mode == "mono" else None),
             "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,
             "ring": {k: ro[k] for k in ("Rc", "t", "b", "I")}, "rows": rows,
-            "formula": _ring_formula(ro, u1, n, mode, lim, uk, u0),
+            "formula": _ring_formula(ro, u1, n, mode, lim, uk, u0, ut),
             "cases": cases}
 
 
-def _ring_formula(ro, u1, n, mode, lim, uk=None, u0=None):
+def _ring_formula(ro, u1, n, mode, lim, uk=None, u0=None, ut=None):
     """Эталон K для mode экспорта (Д-160 ред. rev16.6), а не для mode записи ptk_configs.
 
     Формулы — `ptk.ring_ov`: w1 — прогиб (общий для рядов пакета), s1 — одно кольцо b × t
@@ -424,10 +441,14 @@ def _ring_formula(ro, u1, n, mode, lim, uk=None, u0=None):
     w1 = wf(u1)
     s1 = Rc * (u1["Mb"] + 2 * math.pi * u1["F"] / (12 * n)) / Ws + u1["N"] / A
     s1_h = Rc * u1["Mb"] / Ws + u1["N"] / A            # Д-257: гармоническая часть s1 (для МКЭ)
-    return {"w1": w1, "s1": s1, "s1_h": s1_h, "W": u1["W"], "Mb": u1["Mb"],
-            "M1": Rc * u1["Mb"] * k, "M1_ring": Rc * u1["Mb"], "beam_k": k,
-            "w1_k": wf(uk or u1), "w1_thin": wf(u0 or u1),
-            "kappa": float(getattr(lim, "ring_kappa", 0.0) or 0.0)}
+    res = {"w1": w1, "s1": s1, "s1_h": s1_h, "W": u1["W"], "Mb": u1["Mb"],
+           "M1": Rc * u1["Mb"] * k, "M1_ring": Rc * u1["Mb"], "beam_k": k,
+           "w1_k": wf(uk or u1), "w1_thin": wf(u0 or u1),
+           "kappa": float(getattr(lim, "ring_kappa", 0.0) or 0.0)}
+    if ut is not None:     # Д-261: эталон с кручением (как rows_w, ν = 0) — для s1_info K-mono
+        res["s1_h_tw"] = Rc * ut["Mb"] / Ws + ut["N"] / A
+        res["w1_tw"] = wf(ut)
+    return res
 
 
 def self_test():
@@ -488,6 +509,9 @@ def self_test():
         # Д-254: mono — частичная проверка (ST_PART), в калибровку не входит
         kmn = ring_key(r, lim, "mono")
         assert kmn["cat"]["mode"] == "mono"
+        assert kmn["cat"]["tw"] == 0.0 and "tw" not in k0["cat"]   # Д-261: tw только у mono
+        kmn1 = ring_key(r, lim, "mono", tw=1.0)
+        assert kmn1["hash"] == kmn["hash"] and kmn1["cat"]["tw"] == 1.0   # хэш от tw не зависит
         put("M1-a", kmn, {"w1": 0.99}, partial=True)      # Д-254: старая дека B32 — частичная проверка
         reg2 = build_registry(tmp)
         sp = status(kmn, reg2)
@@ -499,6 +523,15 @@ def self_test():
         reg3 = build_registry(tmp)
         s3 = status(kmn, reg3)
         assert s3["status"] == ST_OK and s3["C"]["w1"] == 0.97, s3
+        assert status(kmn1, reg3)["status"] == ST_EXT          # Д-261: tw эталона ≠ tw ключа — C не переносится
+        put("M4-harm", {**kmn, "cat": {"mode": "mono", "N": kmn["cat"]["N"]}}, {"w1": 0.99})  # до Д-261, без tw
+        p4 = Path(tmp) / r["id"] / "M4-harm" / "result.yaml"
+        d4 = yaml.safe_load(p4.read_text(encoding="utf-8")); d4["bc"] = "harm"
+        p4.write_text(yaml.safe_dump(d4, allow_unicode=True), encoding="utf-8")
+        reg4 = build_registry(tmp)
+        x4 = [x for x in reg4["runs"] if x["run"].endswith("M4-harm")][0]
+        assert x4["cat"]["tw"] == 1.0 and x4["usable"], x4     # Д-261: tw унаследован по bc = harm
+        assert status(kmn1, reg4)["status"] == ST_OK
         m2 = [x for x in reg3["runs"] if x["run"].endswith("M2-a")][0]
         assert m2["usable"] and not m2["partial"], m2
         bad = [x for x in reg["runs"] if x["run"] == "R9-bad"][0]

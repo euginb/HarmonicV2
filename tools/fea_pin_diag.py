@@ -83,6 +83,8 @@ def analyze(meta, xyz, U):
     teeth = [int(round(q * N / nt)) % N for q in range(nt)] if nt else []
     out = {"z_levels": n, "a2_z0": a2[0], "b2_z0": b2[0], "slope": k, "intercept": c,
            "zero_z": -c / k if k else None, "max_res": res,
+           "max_res_z25": max((abs(v - (k * z + c)) for z, v in zip(full, a2) if z < 25.0),
+                              default=None),          # Д-261: остаток линейного фита в краевом слое
            "uz_z0": {str(m): list(v) for m, v in dft(uz0, N, [0, 1, 2]).items()}}
     if teeth:
         out["w_z0_teeth"] = [w0[i] for i in teeth]
@@ -145,6 +147,7 @@ def self_test():
     assert abs(o["intercept"] - c0) < 1e-10, o["intercept"]
     assert abs(o["zero_z"] + c0 / k0) < 1e-3, o["zero_z"]
     assert abs(o["a2_z0"] - c0) < 1e-10
+    assert o["max_res_z25"] is not None and o["max_res_z25"] < 1e-12   # Д-261: синтетика линейна
     assert abs(o["uz_z0"]["2"][0] + 0.25 * k0 * Rc) < 1e-10 and abs(o["uz_z0"]["0"][0]) < 1e-12
     return True
 

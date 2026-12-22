@@ -99,6 +99,9 @@ def build(req_p, dry=False, st_force="", quiet=False):
         C = {"w1": round(w1 / wfu, 6)}
         st_force = st_force or ("returned" if bc_m != "harm" or not chk.get("ok") else "")  # Д-259
         s1i = chk.get("s1_info")
+        if s1i and (load.get("formula") or {}).get("s1_h_tw"):              # Д-261
+            s1h = float(load["formula"]["s1_h_tw"])
+            s1i = {**s1i, "formula_tw": s1h, "ratio_tw": round(float(s1i["fe"]) / s1h, 6)}
         note = (f"mono (Д-255/257/259): объёмная дека C3D20R (tools/fea_rows.py), bc {bc_m}"
                 + ("" if bc_m == "harm" else " ≠ эталон harm — справочно (Д-259)")
                 + "; сверка rows_w по рядам m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, "
@@ -134,6 +137,9 @@ def build(req_p, dry=False, st_force="", quiet=False):
         doc["s1_info"] = s1i
     if mode == "mono" and chk.get("basis") == "rows":
         doc["bc"] = bc_m                                    # Д-257: ГУ зубьев деки
+        twv = next((c.get("rows_w_twist") for c in (load.get("cases") or [])
+                    if c.get("rows_w_twist") is not None), 1.0)
+        doc["tw"] = float(twv)                              # Д-261: кручение эталона rows_w
     doc["note"], doc["date"] = note, str(date.today())
     if not quiet:
         print(f" {req.get('config')}/{d.name}: w1 МКЭ {w1:.6g} / эталон {wfu:.6g} "

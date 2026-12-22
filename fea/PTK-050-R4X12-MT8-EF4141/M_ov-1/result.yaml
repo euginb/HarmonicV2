@@ -34,22 +34,26 @@ key:
   cat:
     mode: mono
     N: 8
+    tw: 1.0
   hash: ef661e0398
 results:
-  w1: 2.017e-05
+  w1: 2.082e-05
 formula:
-  w1: 5.5484921e-05
+  w1: 1.9326297e-05
 C:
-  w1: 0.36353
-status: returned
+  w1: 1.077312
+status: accepted
 s1_info:
-  fe: 0.013768700308285862
+  fe: 0.014229498751716481
   formula: 0.04115928595868327
-  ratio: 0.3345223316582127
+  ratio: 0.3457178233364012
   basis: s1_h
   note: σ_θ гармоники 2…12, справочно — в C не входит (Д-255)
-bc: pin
-note: 'mono (Д-255/257): объёмная дека C3D20R (tools/fea_rows.py), bc pin; сверка
+  formula_tw: 0.023060252972415308
+  ratio_tw: 0.617057
+bc: harm
+tw: 1.0
+note: 'mono (Д-255/257/259): объёмная дека C3D20R (tools/fea_rows.py), bc harm; сверка
   rows_w по рядам m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1
   = max|w| эталон, C = got/ref; s1 — справочно (s1_info), в C не входит'
-date: '2026-12-19'
+date: '2026-12-20'

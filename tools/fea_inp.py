@@ -665,7 +665,7 @@ def build_mono(load, nr=2, hz=4.0, bc="harm", m_hold=11):
                         "bands": {str(k): list(v) for k, v in bands.items()}, "j": case["j"],
                         "E": E, "I": float(ring["I"]), "w1": load["formula"]["w1"],
                         "s1": load["formula"].get("s1"), "s1_h": load["formula"].get("s1_h"),
-                        "teeth": Nt, "bc": bc, "hold": hold, "frd": True, "el_s": True},
+                        "teeth": Nt, "bc": bc, "hold": hold, "frd": True, "el_s": True, "nsup": True},   # Д-261
              notes=[f"K-mono (Д-255): C3D20R {len(els)} эл., θ {n_el}, r {nr}, z {nz}; L = {L:g}",
                     f"зубья N = {Nt} на z = 0: u_θ = 0" + (
                         ", u_z = 0 (clamp)" if bc == "clamp" else
@@ -678,6 +678,9 @@ def build_mono(load, nr=2, hz=4.0, bc="harm", m_hold=11):
     for e in els:
         d.elem("C3D20R", e, "EALL")
     d.nset("NTOOTH", tooth)
+    # Д-261: все связанные узлы z = 0 (зубья + срединная окружность harm/осевых *EQUATION);
+    # Σ RF по NSUP = −Σ CLOAD = 0 — проверка равновесия для любого bc
+    d.nset("NSUP", sorted(set(tooth) | {idx[jm2, i, 0] for i in range(N) if (jm2, i, 0) in idx}))
     d.material("STEEL", E, 0.0)
     d.solid("EALL", "STEEL")
     for n_, terms in eqs:
@@ -686,7 +689,7 @@ def build_mono(load, nr=2, hz=4.0, bc="harm", m_hold=11):
     bnd = ([(n_, 3, 3, 0.0) for n_ in tooth] if bc == "clamp" else []) + sb
     d.step("load", bounds=bnd, cload=[(n_, dof, v) for (n_, dof), v in sorted(F.items())
                                       if abs(v) > 1e-15],
-           prints=[("NTOOTH", "RF", True)])
+           prints=[("NTOOTH", "RF", True), ("NSUP", "RF", True)])
     return d
 
 
@@ -944,6 +947,8 @@ def check(deck, text=None):
             err.append(f"K-mono: узлов {len(p['nodes'])} вместо {wn}")
         if p["elems"] and len(p["elems"][0]) != 21:
             err.append("K-mono: элементы не C3D20R (20 узлов)")
+        if m.get("nsup") and "NSUP" not in p["nsets"]:     # Д-261: деки до Д-261 (19EF1A) — без NSUP
+            err.append("K-mono: нет NSET NSUP (окружность z = 0, проверка ΣRF, Д-261)")
         if m.get("bc") == "harm":                      # Д-259: гармонический шарнир
             eqs = [e for e in (p.get("eqs") or []) if e]
             dep = [(e[0][0], e[0][1]) for e in eqs]
@@ -1190,8 +1195,12 @@ def report(deck, path):
                if bc == "pin" else
                "ГУ зубьев (Д-257): bc = clamp — заделка (u_θ = 0 и u_z = 0 на зубьях), справочно, "
                "≠ эталон pin (OQ-79)."),
-              "Первое, что проверить в job.dat: суммарная RF в NTOOTH по x, y ≈ 0 — ряды "
-              "уравновешены сами, через зубья идёт только остаток."]
+              ("Первое, что проверить в job.dat (Д-261): суммарная RF в NSUP по x, y ≈ 0 — "
+               "|ΣRF_NSUP| ≤ 1e−6·Σ|F|; RF в NTOOTH — справочно: доля реакции гармонического "
+               "шарнира на зубьях (до ~0.25 % Σ|F|)."
+               if bc == "harm" else
+               "Первое, что проверить в job.dat (Д-261): суммарная RF в NSUP по x, y ≈ 0 и "
+               "RF в NTOOTH по x, y ≈ 0 — ряды уравновешены сами, через зубья идёт только остаток.")]
     else:
         ex = m.get("expect") or {}
         he = m.get("harm_expect") or {}
@@ -1289,6 +1298,8 @@ def self_test():
         assert not check(dh), check(dh)
         tx = dh.text()
         assert "*EQUATION" in tx and "*EL FILE" in tx and "*NODE FILE" in tx, "K-mono: нет блоков"
+        assert all(n_ in dh.nsets["NSUP"] for n_ in dh.nsets["NTOOTH"]), "K-mono: NSUP без зубьев"
+        assert dh.steps[0]["prints"][-1][0] == "NSUP" and tx.count("NSET=NSUP") == 2
         hold = dh.meta["hold"]
         assert dh.meta["bc"] == "harm" and len(dh.eqs_m) == 3 + 2 * len(hold), \
             "K-mono harm: нет 3 осевых + 2·len(hold) гармонических *EQUATION"
