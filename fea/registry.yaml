@@ -86,6 +86,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.037649
   status: accepted
@@ -220,6 +221,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.039521
   status: returned
@@ -244,6 +246,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.04168
   status: returned
@@ -290,6 +293,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.031192
   status: returned
@@ -380,6 +384,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.071102
   status: accepted
@@ -492,6 +497,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.042391
   status: returned
@@ -626,6 +632,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.064109
   status: accepted
@@ -650,6 +657,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.043605
   status: returned
@@ -674,6 +682,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.041907
   status: returned
@@ -808,6 +817,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.036151
   status: returned
@@ -832,6 +842,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.036759
   status: returned
@@ -878,6 +889,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.076766
   status: accepted
@@ -990,6 +1002,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.044469
   status: returned
@@ -1014,6 +1027,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.047284
   status: returned
@@ -1038,6 +1052,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.049677
   status: returned
@@ -1062,6 +1077,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.038281
   status: returned
@@ -1108,6 +1124,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.06047
   status: accepted
@@ -1132,6 +1149,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.06047
   status: accepted
@@ -1156,6 +1174,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.064679
   status: accepted
@@ -1180,6 +1199,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.063335
   status: accepted
@@ -1226,6 +1246,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.076936
   status: accepted
@@ -1250,6 +1271,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.047502
   status: returned
@@ -1406,6 +1428,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.07878
   status: accepted
@@ -1452,6 +1475,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.072175
   status: accepted
@@ -1476,6 +1500,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.077312
   status: accepted
@@ -1500,6 +1525,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.077168
   status: accepted
@@ -1546,6 +1572,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.125032
   status: accepted
@@ -1636,6 +1663,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.080516
   status: accepted
@@ -1660,6 +1688,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.098597
   status: accepted
@@ -1684,6 +1713,7 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.0
   C:
     w1: 1.141966
   status: accepted

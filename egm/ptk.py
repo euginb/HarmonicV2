@@ -115,6 +115,9 @@ class PtkLimits:
     ring_twist: float = 0.0       # CP-139 (Д-259): кручение оболочки в mono_infl калькулятора (0 —
                                   #   Власов, как до приёмки K-mono; 1 — после приёмки, решение З); не в ID
     ring_twist_fea: float = 1.0   # CP-139 (Д-259): то же для эталона rows_w (K-mono, эталон с кручением); не в ID
+    ring_tw_edge: float = 0.0     # CP-139 (Д-263): поправка Сен-Венана к T_m калькулятора (0.63) — вводится вместе
+                                  #   с ring_twist = 1 (решение З); не в ID
+    ring_tw_edge_fea: float = 0.63  # CP-139 (Д-263): то же для эталона rows_w (K-mono); не в ID
     ring_joint: str = "bolts"     # CP-136b (Д-178): bolts — венцы на крепеже (стопка, шайбы .05);
                                   #   mono — монолит (Д-151), момент через торцевые зубья (Д-152)
     ring_t_min: float = 9.55      # CP-136b (Д-151): наименьшая стенка монолита (D - D_В)/2, мм
@@ -1226,7 +1229,8 @@ def ring_ov(n, z, a, R, d_root, d_out, b, lim, sig_allow, pitch=None):
     shell = ((round(t, 6), round(Rc, 6), b, pz, lim.row_gap, int(lim.ring_teeth))
              if mode == "mono" else None)
     u1 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm,
-                             al, ks, shell, tw=lim.ring_twist, nu=lim.nu)      # Д-259
+                             al, ks, shell, tw=lim.ring_twist, nu=lim.nu,
+                             te=(lim.ring_tw_edge if lim.ring_twist else 0.0))   # Д-259/263
     I, A, Ws = b * t ** 3 / 12, b * t, b * t ** 2 / 6
     ok = t > 0 and b > 0
     w1 = Rc ** 3 * u1["W"] / (lim.E_mod * I) if ok else math.inf
@@ -1702,6 +1706,10 @@ def _lim_digest(lim):
         raw.pop("ring_twist", None)          # Д-259: дефолт не меняет digest (l-ключи прежние)
     if float(raw.get("ring_twist_fea") or 1.0) == 1.0:
         raw.pop("ring_twist_fea", None)      # Д-259
+    if float(raw.get("ring_tw_edge") or 0.0) == 0.0:
+        raw.pop("ring_tw_edge", None)        # Д-263: дефолт не меняет digest
+    if abs(float(raw.get("ring_tw_edge_fea") or 0.63) - 0.63) < 1e-12:
+        raw.pop("ring_tw_edge_fea", None)    # Д-263
     return hashlib.sha1(json.dumps(raw, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 

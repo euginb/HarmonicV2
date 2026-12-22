@@ -166,7 +166,7 @@ def _band_solve(A, rhs, hb=3):
     return X
 
 
-def mono_infl(m, shell, rows, km=1.0, memb=1.0, h_max=2.0, tw=0.0, nu=0.0):
+def mono_infl(m, shell, rows, km=1.0, memb=1.0, h_max=2.0, tw=0.0, nu=0.0, te=0.0):
     """CP-136 (Д-176): венец-монолит — оболочка длиной B, гармоника m >= 2 (Власов):
     EI_m*w'''' + k*w = q, EI_m = t*Rc**2/m**4 (мембрана вдоль оси),
     k = t**3*(m**2-1)**2/(12*Rc**4*km); E = 1 — сокращается. shell = (t, Rc, l, шаг ряда,
@@ -180,7 +180,7 @@ def mono_infl(m, shell, rows, km=1.0, memb=1.0, h_max=2.0, tw=0.0, nu=0.0):
     осевой изгиб D = t**3/12 в EI_m. tw = 0 — прежняя модель (калькулятор до приёмки K-mono)."""
     t, Rc, l, pitch, gap, nt = shell
     key = ("mono", m, tuple(round(float(x), 6) for x in shell), rows, round(km, 8), memb, h_max,
-           round(float(tw), 6), round(float(nu), 6))
+           round(float(tw), 6), round(float(nu), 6), round(float(te), 6))
     if key in _RING:
         return _RING[key]
     L = rows * pitch + (rows + 1) * gap
@@ -194,7 +194,9 @@ def mono_infl(m, shell, rows, km=1.0, memb=1.0, h_max=2.0, tw=0.0, nu=0.0):
     nd = 2 * len(nodes)
     kf = t ** 3 / 12.0 * (m * m - 1) ** 2 / (Rc ** 4 * km)
     EIm = memb * t * Rc ** 2 / m ** 4 + tw * t ** 3 / 12.0                     # Д-259
-    Tm = tw * t ** 3 / (6.0 * (1.0 + nu)) * ((m * m - 1) / (m * Rc)) ** 2     # Д-259: кручение
+    # Д-263: полоса длины L со свободными торцами — Сен-Венан (Roark): J = L·t³/3·(1 − 0.63·t/L)
+    Tm = (tw * t ** 3 / (6.0 * (1.0 + nu)) * ((m * m - 1) / (m * Rc)) ** 2
+          * max(0.0, 1.0 - te * t / L))                                          # Д-259/263
     A = [[0.0] * nd for _ in range(nd)]
     for e in range(len(nodes) - 1):
         h = nodes[e + 1] - nodes[e]
@@ -282,7 +284,7 @@ def _mono_wm(loads, k, phr, infl, km, tab, n_harm):
 
 
 def ring_rows(n, z, a, R, rows, phases, j, n_harm=12, alpha=0.0, ks=0.0, shell=None,
-              memb=1.0, m_max=6, tw=0.0, nu=0.0):
+              memb=1.0, m_max=6, tw=0.0, nu=0.0, te=0.0):
     """Д-249 (CP-136c): прогиб ряда i mono в положении генератора j — средний по полосе
     [z_c − l/2, z_c + l/2]: w_i(θ) = Rc³/(E·I)·Σ_m (C_m cos mθ + S_m sin mθ), I = l·t³/12.
     -> [{row, m, C, S}] — C, S безразмерные (k_m и 1/(π(m²−1)²) уже внутри), m = 2…m_max."""
@@ -290,7 +292,7 @@ def ring_rows(n, z, a, R, rows, phases, j, n_harm=12, alpha=0.0, ks=0.0, shell=N
         raise ValueError("ring_rows: нужен shell (mono)")
     km = [k_thick(m, alpha, ks) for m in range(n_harm + 1)]
     phr = [math.radians(float(p)) for p in phases]
-    infl = {m: mono_infl(m, shell, len(phr), km[m], memb, tw=tw, nu=nu) for m in range(2, n_harm + 1)}
+    infl = {m: mono_infl(m, shell, len(phr), km[m], memb, tw=tw, nu=nu, te=te) for m in range(2, n_harm + 1)}
     k, loads = ring_loads(n, z, a, R, rows, j)
     if not loads:
         return []
@@ -303,12 +305,12 @@ def ring_rows(n, z, a, R, rows, phases, j, n_harm=12, alpha=0.0, ks=0.0, shell=N
     return out
 
 
-def ring_rows_check(n, z, a, R, rows, phases, n_harm, alpha, ks, shell, tw=0.0, nu=0.0):
+def ring_rows_check(n, z, a, R, rows, phases, n_harm, alpha, ks, shell, tw=0.0, nu=0.0, te=0.0):
     """Д-249: max по рядам и окружности восстановленного ring_rows (m до n_harm) == ring_unit W
     в положении j_W -> относительное расхождение. Сетка — та же _ring_tab."""
-    u = ring_unit(n, z, a, R, rows, phases, "mono", n_harm, alpha, ks, shell, tw=tw, nu=nu)
+    u = ring_unit(n, z, a, R, rows, phases, "mono", n_harm, alpha, ks, shell, tw=tw, nu=nu, te=te)
     rr = ring_rows(n, z, a, R, rows, phases, u["j_W"], n_harm, alpha, ks, shell, m_max=n_harm,
-                   tw=tw, nu=nu)
+                   tw=tw, nu=nu, te=te)
     tab, W = _ring_tab(n_harm), 0.0
     for r_ in rr:
         for row in tab:
@@ -318,7 +320,7 @@ def ring_rows_check(n, z, a, R, rows, phases, n_harm, alpha, ks, shell, tw=0.0, 
 
 
 def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0, ks=0.0,
-              shell=None, memb=1.0, tw=0.0, nu=0.0):
+              shell=None, memb=1.0, tw=0.0, nu=0.0, te=0.0):
     """CP-130 (Д-140): отклик венца .01 на 1 Н·м выходного момента пакета (без сечения).
 
     Силы тел как в torque(): R_i = R_max·sin φ_i при 0 < φ_i < π, R_max = 1000/(rows·mom),
@@ -339,7 +341,7 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0
     key = (n, z, round(a, 6), round(R, 6), rows, tuple(float(p) for p in phases), mode, n_harm,
            round(alpha, 10), round(ks, 6),
            tuple(round(float(x), 6) for x in shell) if shell else None, memb,
-           round(float(tw), 6), round(float(nu), 6))
+           round(float(tw), 6), round(float(nu), 6), round(float(te), 6))
     if key in _RING:
         return _RING[key]
     tab = _ring_tab(n_harm)
@@ -350,7 +352,7 @@ def ring_unit(n, z, a, R, rows, phases=(0.0,), mode="free", n_harm=12, alpha=0.0
         if not shell:
             raise ValueError("ring_unit: mode = mono требует shell = (t, Rc, l, шаг, зазор, N) "
                              "(CP-136); экспорт K-mono — CP-136c")
-        infl = {m: mono_infl(m, shell, len(phr), km[m], memb, tw=tw, nu=nu) for m in range(2, n_harm + 1)}
+        infl = {m: mono_infl(m, shell, len(phr), km[m], memb, tw=tw, nu=nu, te=te) for m in range(2, n_harm + 1)}
         rho = {m: max(abs(sum(infl[m][i][kk] * complex(math.cos(m * phr[kk]), math.sin(m * phr[kk]))
                               for kk in range(len(phr)))) for i in range(len(phr)))
                for m in range(2, n_harm + 1)}
@@ -761,4 +763,20 @@ def self_test():
     al, ks = ring_thick(15.05, 93.975, SimpleNamespace(ring_kappa=1.0, nu=0.3))
     assert abs(al - 2.1373e-3) < 1e-7 and abs(ks - 2.6) < 1e-12, (al, ks)
     assert ring_thick(15.05, 93.975, SimpleNamespace(ring_kappa=1.0, nu=0.3), nu=0.0)[1] == 2.0
+    # Д-263: поправка Сен-Венана te к T_m: te = 0 — бит в бит; m = 2 податливее, m = 4 — ≤ 0.5 %
+    sh3 = (10.0, 90.0, 60.0, 20.0, 1.0, 8)
+    w2a = mono_infl(2, sh3, 4, 1.0, 1.0, 2.0, 1.0, 0.0)
+    w2b = mono_infl(2, sh3, 4, 1.0, 1.0, 2.0, 1.0, 0.0, 0.63)
+    w4a = mono_infl(4, sh3, 4, 1.0, 1.0, 2.0, 1.0, 0.0)
+    w4b = mono_infl(4, sh3, 4, 1.0, 1.0, 2.0, 1.0, 0.0, 0.63)
+    r2 = max(abs(x - y) for r0, r1 in zip(w2a, w2b) for x, y in zip(r0, r1))
+    r2r = max(abs(y - x) / max(abs(x), 1e-12) for r0, r1 in zip(w2a, w2b) for x, y in zip(r0, r1))
+    r4 = max(abs(y - x) / max(abs(x), 1e-12) for r0, r1 in zip(w4a, w4b) for x, y in zip(r0, r1))
+    assert r2 > 1e-6 and r2r > 0.005, (r2, r2r)
+    assert r4 <= 0.05, (r2r, r4)      # на реальных деках m = 4 меняется ≤ 0.5 % (Д-263)
+    rc0 = ring_rows_check(32, 33, 1.4, 82.55, 4, (0.0, 90.0, 180.0, 270.0), 12, 0.0, 0.0, sh3,
+                          tw=1.0, nu=0.0)
+    rc1 = ring_rows_check(32, 33, 1.4, 82.55, 4, (0.0, 90.0, 180.0, 270.0), 12, 0.0, 0.0, sh3,
+                          tw=1.0, nu=0.0, te=0.63)
+    assert rc0 < 1e-9 and rc1 < 1e-9, (rc0, rc1)
     return True

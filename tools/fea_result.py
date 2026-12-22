@@ -140,6 +140,9 @@ def build(req_p, dry=False, st_force="", quiet=False):
         twv = next((c.get("rows_w_twist") for c in (load.get("cases") or [])
                     if c.get("rows_w_twist") is not None), 1.0)
         doc["tw"] = float(twv)                              # Д-261: кручение эталона rows_w
+        tev = next((c.get("rows_w_edge") for c in (load.get("cases") or [])
+                    if c.get("rows_w_edge") is not None), 0.0)
+        doc["te"] = float(tev)                              # Д-263: Сен-Венан эталона rows_w
     doc["note"], doc["date"] = note, str(date.today())
     if not quiet:
         print(f" {req.get('config')}/{d.name}: w1 МКЭ {w1:.6g} / эталон {wfu:.6g} "

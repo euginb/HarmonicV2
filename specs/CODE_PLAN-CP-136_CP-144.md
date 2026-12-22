@@ -582,5 +582,14 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 
 - [x] З: прогон 29 дек harm (395b662): 30/30 harm, RUNS-QUEUE ok; реестр 74 / calib_rev afff23ab / usable 61 (44 free + 30 mono harm, из них 17 ok); egm.fea --check ok.
 - [x] SA: таблица 30/30: m = 2 0.864…1.165 (вне слоя 0.985…1.163), m = 4 1.005…1.011, m = 3 ряды 2–4 0.749…1.202; C_w1 1.0312…1.1420 (med 1.0605); s1 ratio_tw 0.511…0.948 (med 0.673) → C.s1 не вводим; Д-262; mkctx §0/§11 rev22.2; CTX-cp144m-rev22.2-fea.md + response_rev222.md.
-- [ ] М: критерий для (ряд 1, m = 3) — окно ряда для доминирующих гармоник (≥ 5 % max), мелкие по |got − ref| ≤ 0.05·max|ref|; короткие шаги C_w1 1.10…1.14 и C79CD0 ряд 4 = 1.163; закрытие C.s1; перепрогон 30 дек после ring_twist = 1 (ring_fit меняет D) или перенос C_w1.
-- [ ] З → SA: решение по критерию; ring_twist = 1 (ring_fit: D, хэши, ID) → карта ID tw 0→1 (Д-172) → fea_apply C.w1 (med 1.06 → M_w −3…12 %); OQ-79 открыт.
+- [x] М (Д-263): главная пара (|ref| ≥ 5 % общего max) — окно C; малая — |got − ref| ≤ 2 % общего max; короткие шаги — поправка Сен-Венана к T_m (te = 0.63) в эталоне; C.s1 закрыт консервативно; перепрогон 30 не обязателен — новые деки только для изменившихся хэшей (sweep).
+- [ ] З → SA: пересчёт check/result по .frd (Д-263) → карта ID при ring_twist = 1, ring_tw_edge = 0.63 (Д-172) → sweep → fea_apply; OQ-79 открыт, s1 закрыт консервативно.
+
+### rev22.3 — Д-263: Сен-Венан в T_m эталона (te = 0.63), главная/малая пара check; C.s1 закрыт
+
+- [x] SA: шаг (0) — корреляция прогноза ΔC = f_T·0.63·t/L/(1 − f_T·0.63·t/L) с C_w1 − 1: r = 0.997; C/(1+ΔC) 1.0069…1.0174 (mean 1.0093, sd 0.0020) — гипотеза подтверждена (порог ±2.5 %).
+- [x] SA: патч Д-263 — `egm/ptk_force.py` (mono_infl te: ключ кэша, T_m·(1 − te·t/L); ring_rows / ring_rows_check / ring_unit — проброс te; self_test), `egm/fea.py` (ring_key te → cat.te; build_registry te; ring_load te_f = 0.63, rows_w_edge, ut / rows_w с te; self_test), `egm/ptk.py` (PtkLimits ring_tw_edge 0.0, ring_tw_edge_fea 0.63; te в ring_unit только при ring_twist; digest — дефолты pop), `specs/ptk_input.yaml`, `tools/fea_rows.py` (AMP_MAJOR 0.05, RES_MINOR 0.02, res_max_minor, self_test), `tools/fea_result.py` (doc.te).
+- [x] SA: self_test 5/5; хэши 30 mono не изменились; calc бит в бит (ring_twist 0, ring_tw_edge 0); 30 load.yaml переэкспортированы (rows_w_edge 0.63; 19EF1A s1_h_tw 0.069379 → 0.070185, w1_tw 5.848e−05 → 5.991e−05); реестр 74 / calib_rev afff23ab / usable 61.
+- [ ] З: пересчёт check.yaml + result.yaml по имеющимся .frd (30 mono) — `tools/fea_rows.py` + `tools/fea_result.py`: 30/30 ok, res_max_minor ≤ 0.02, C_w1 0.97…1.06, m = 4 1.00…1.015; реестр (usable 74 = 44 + 30, calib_rev новый).
+- [ ] SA: карта ID при ring_twist = 1, ring_tw_edge = 0.63 (Д-172) — D, M_w, M, ID; sweep и новые деки для изменившихся хэшей; пометка «s1 консервативно» в метке M_s-строк; fea_apply (fea_c_dead 0.02).
+- [ ] З: решение о ring_twist = 1 / ring_tw_edge = 0.63; fea_apply отдельной картой.

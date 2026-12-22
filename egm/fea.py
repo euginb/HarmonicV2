@@ -80,7 +80,7 @@ def _hash(form, params):
     return hashlib.sha1(raw.encode("ascii")).hexdigest()[:10]
 
 
-def ring_key(r, lim, mode=None, tw=None):
+def ring_key(r, lim, mode=None, tw=None, te=None):
     """M_ov/1: ключ овализации венца .01 по записи (PtkResult или строка ptk_configs).
 
     Д-261: у mono в cat входит tw — кручение оболочки эталона (1 — rows_w с T_m, Д-259; 0 — калькулятор
@@ -106,6 +106,7 @@ def ring_key(r, lim, mode=None, tw=None):
     cat = {"mode": mode, "N": params["N"]}
     if mode == "mono":            # Д-261: C mono — относительно эталона с кручением tw; калькулятор — lim.ring_twist
         cat["tw"] = float(getattr(lim, "ring_twist", 0.0) if tw is None else tw)
+        cat["te"] = float(getattr(lim, "ring_tw_edge", 0.0) if te is None else te)   # Д-263: Сен-Венан в T_m
     return {"limiter": "M_ov", "form": "M_ov/1", "params": params, "coords": coords,
             "cat": cat, "hash": _hash("M_ov/1", params)}
 
@@ -165,6 +166,8 @@ def build_registry(base=None):
         if mode == "mono" and "tw" not in cat:      # Д-261: прогоны до Д-261 — tw эталона по bc
             cat = {**cat, "tw": float(d.get("rows_w_twist",
                                              1.0 if d.get("bc") == "harm" else 0.0))}
+        if mode == "mono" and "te" not in cat:   # Д-263: прогоны до Д-263 — эталон без поправки Сен-Венана
+            cat = {**cat, "te": float(d.get("te", d.get("rows_w_edge", 0.0)))}
         part = (d["kind"] == "C" and d["status"] == "accepted" and in_c and mode == "mono"
                 and bool(d.get("partial", False)))    # Д-255: без поля — полная сверка rows (не partial)
         why = ("" if in_c or d["kind"] != "C"
@@ -371,8 +374,9 @@ def ring_load(r, lim, mode=None):
     u0 = ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm,
                              shell=shell)
     tw_f = float(getattr(lim, "ring_twist_fea", 1.0))                      # Д-261
+    te_f = float(getattr(lim, "ring_tw_edge_fea", 0.63))                     # Д-263
     ut = (ptk_force.ring_unit(n, z, a, R, lim.rows, lim.row_phases, mode, lim.ring_harm, al, ks0,
-                              shell, tw=tw_f, nu=0.0) if mode == "mono" else None)
+                              shell, tw=tw_f, nu=0.0, te=te_f) if mode == "mono" else None)
     rows = [{"row": i + 1, "phase": float(p),
              "z_c": round(lim.row_gap * (i + 1) + pitch * (i + 0.5), 3)}
             for i, p in enumerate(lim.row_phases)]
@@ -411,14 +415,16 @@ def ring_load(r, lim, mode=None):
                  "a": [float(f"{wk * c:.6e}") for c in q["C"]],
                  "b": [float(f"{wk * s:.6e}") for s in q["S"]]}
                 for q in ptk_force.ring_rows(n, z, a, R, lim.rows, lim.row_phases, j,
-                                             lim.ring_harm, al, ks0, shell, tw=tw, nu=0.0)]
+                                             lim.ring_harm, al, ks0, shell, tw=tw, nu=0.0, te=te_f)]
             case["rows_w_twist"] = tw                                          # Д-259
+            case["rows_w_edge"] = te_f                                         # Д-263
             case["rows_w_note"] = ("u_r МКЭ усреднять по z в [z0, z1] каждого ряда; "
                                    "w = Σ a cos mθ + b sin mθ, мм на 1 Н·м; приёмка C по Д-185; "
                                    "Д-259: эталон с кручением оболочки (T_m)")
         cases.append(case)
     return {"form": "M_ov/1", "config": _g(r, "id"),
-            "key": ring_key(r, lim, mode, tw=tw_f if mode == "mono" else None),
+            "key": ring_key(r, lim, mode, tw=tw_f if mode == "mono" else None,
+                            te=te_f if mode == "mono" else None),
             "unit": "Н на 1 Н·м; мм; МПа", "E": lim.E_mod, "mode": mode,
             "ring": {k: ro[k] for k in ("Rc", "t", "b", "I")}, "rows": rows,
             "formula": _ring_formula(ro, u1, n, mode, lim, uk, u0, ut),
@@ -592,6 +598,18 @@ def self_test():
         assert abs(c["F_x"] - math.pi * (h["A_r1"] - h["B_t1"])) < 1e-4 * max(1.0, abs(c["F_x"]))
         assert abs(c["sum_F_t"] - 2 * math.pi * h["A_t0"]) < 1e-4 * max(1.0, c["sum_F_t"])
         assert 0 < len(c["bodies"]) < 32
+    lkt = NS(**{**vars(lk), "ring_teeth": 8})
+    # Д-263: Сен-Венан в T_m эталона: te_f = 0.63 — m = 2 податливее; te = 0 — как до Д-263; хэш не зависит
+    Lm0 = ring_load(r, NS(**{**vars(lkt), "ring_tw_edge_fea": 0.0}), "mono")
+    Lm1 = ring_load(r, lkt, "mono")
+    assert Lm1["cases"][0]["rows_w_edge"] == 0.63 and Lm0["cases"][0]["rows_w_edge"] == 0.0
+    assert Lm1["key"]["cat"]["te"] == 0.63 and Lm0["key"]["cat"]["te"] == 0.0
+    assert Lm1["key"]["hash"] == Lm0["key"]["hash"] == ring_key(r, lkt, "mono")["hash"]
+    assert ring_key(r, lkt, "mono")["cat"]["te"] == 0.0          # калькулятор: ring_tw_edge = 0
+    assert Lm1["formula"]["w1_tw"] > Lm0["formula"]["w1_tw"] * 1.005, (Lm0["formula"]["w1_tw"], Lm1["formula"]["w1_tw"])
+    assert Lm1["formula"]["s1_h_tw"] > Lm0["formula"]["s1_h_tw"]
+    Lm0t = ring_load(r, NS(**{**vars(lkt), "ring_twist_fea": 1.0, "ring_tw_edge_fea": 0.0}), "mono")
+    assert "s1_h_tw" in Lm0t["formula"] and "w1_tw" in Lm0t["formula"]
     return True
 
 
