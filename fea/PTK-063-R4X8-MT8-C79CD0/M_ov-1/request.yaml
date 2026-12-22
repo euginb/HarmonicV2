@@ -34,7 +34,7 @@ key:
     mode: mono
     N: 8
   hash: 545a91a2e8
-status: pending
+status: done
 created: '2026-12-19'
 exec:
   id: PTK-063-R4X8-MT8-C79CD0
@@ -56,3 +56,13 @@ run_prev:
   why: ''
 note: 'Д-260: дека пересобрана — K-mono bc harm (гармонический шарнир u_r; эталон
   rows_w с кручением); нужен прогон'
+run:
+  date: 2026-12-20 00:47
+  case: PTK-063-R4X8-MT8-C79CD0
+  steps: 1
+  deck_sha: 04d845409990df985904aba3743fb0f2483674e25014f3b49ea1298dc2d2a867
+  dat_sha: a60e308deec1de63f914ffd1407b9d9351a571b3177edbd4cd2e17c8799f848c
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''

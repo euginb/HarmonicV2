@@ -1,7 +1,7 @@
 # fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
 # python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
 rev: 1
-calib_rev: c052c732
+calib_rev: afff23ab
 runs:
 - run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
   path: PTK-010-R6X8-10M5P2-F95440/M_ov-1
@@ -219,14 +219,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.625644
+    w1: 1.039521
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-020-R7X21-MT8-EEC489/M_ov-1
   path: PTK-020-R7X21-MT8-EEC489/M_ov-1
   kind: C
@@ -243,14 +243,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.499947
+    w1: 1.04168
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   path: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
   kind: C
@@ -289,14 +289,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.574582
+    w1: 1.031192
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   path: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
   kind: C
@@ -379,14 +379,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.36011
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.071102
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R5X5-22M6P2-014972/M_ov-1
   path: PTK-032-R5X5-22M6P2-014972/M_ov-1
   kind: C
@@ -491,14 +491,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.502731
+    w1: 1.042391
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   path: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
   kind: C
@@ -625,14 +625,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.342027
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.064109
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R7X16-MT8-462BCF/M_ov-1
   path: PTK-032-R7X16-MT8-462BCF/M_ov-1
   kind: C
@@ -649,14 +649,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.460517
+    w1: 1.043605
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R7X18-MT8-4E5345/M_ov-1
   path: PTK-032-R7X18-MT8-4E5345/M_ov-1
   kind: C
@@ -673,14 +673,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.480066
+    w1: 1.041907
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   path: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
   kind: C
@@ -807,14 +807,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.529933
+    w1: 1.036151
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R7X21-MT8-01859D/M_ov-1
   path: PTK-032-R7X21-MT8-01859D/M_ov-1
   kind: C
@@ -831,14 +831,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.529509
+    w1: 1.036759
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   path: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
   kind: C
@@ -877,14 +877,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.291848
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.076766
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   path: PTK-032-R8X16-22M6P2-02C321/M_ov-1
   kind: C
@@ -989,14 +989,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.450709
+    w1: 1.044469
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R8X16-MT8-3D594A/M_ov-1
   path: PTK-032-R8X16-MT8-3D594A/M_ov-1
   kind: C
@@ -1013,14 +1013,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.444794
+    w1: 1.047284
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   path: PTK-032-R8X17-MT8-8EEE22/M_ov-1
   kind: C
@@ -1037,14 +1037,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.426515
+    w1: 1.049677
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R8X19-MT8-7335E9/M_ov-1
   path: PTK-032-R8X19-MT8-7335E9/M_ov-1
   kind: C
@@ -1061,14 +1061,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.503354
+    w1: 1.038281
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   path: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
   kind: C
@@ -1107,14 +1107,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.375998
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.06047
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-040-R4X12-MT8-A64C79/M_ov-1
   path: PTK-040-R4X12-MT8-A64C79/M_ov-1
   kind: C
@@ -1131,14 +1131,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.375998
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.06047
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-040-R5X14-MT8-55A192/M_ov-1
   path: PTK-040-R5X14-MT8-55A192/M_ov-1
   kind: C
@@ -1155,14 +1155,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.365436
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.064679
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-040-R5X15-MT8-8ED449/M_ov-1
   path: PTK-040-R5X15-MT8-8ED449/M_ov-1
   kind: C
@@ -1179,14 +1179,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.391541
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.063335
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   path: PTK-040-R5X5-22M6P2-EB78F5/M_ov-1
   kind: C
@@ -1225,14 +1225,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.328357
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.076936
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-040-R6X17-MT8-018401/M_ov-1
   path: PTK-040-R6X17-MT8-018401/M_ov-1
   kind: C
@@ -1249,14 +1249,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.425184
+    w1: 1.047502
   status: returned
-  bc: pin
+  bc: harm
   usable: false
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   path: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
   kind: C
@@ -1405,14 +1405,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.317988
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.07878
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   path: PTK-050-R4X12-10M5P2-565A3F/M_ov-1
   kind: C
@@ -1451,14 +1451,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.335928
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.072175
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-050-R4X12-MT8-EF4141/M_ov-1
   path: PTK-050-R4X12-MT8-EF4141/M_ov-1
   kind: C
@@ -1475,14 +1475,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.36353
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.077312
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-050-R5X13-MT8-9094F0/M_ov-1
   path: PTK-050-R5X13-MT8-9094F0/M_ov-1
   kind: C
@@ -1499,14 +1499,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.316498
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.077168
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   path: PTK-050-R5X5-22M6P2-FE2A32/M_ov-1
   kind: C
@@ -1545,14 +1545,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.206918
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.125032
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   path: PTK-050-R6X6-22M6P2-7EF678/M_ov-1
   kind: C
@@ -1635,14 +1635,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.317057
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.080516
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-063-R3X9-MT8-D5277B/M_ov-1
   path: PTK-063-R3X9-MT8-D5277B/M_ov-1
   kind: C
@@ -1659,14 +1659,14 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.299038
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.098597
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''
 - run: PTK-063-R4X8-MT8-C79CD0/M_ov-1
   path: PTK-063-R4X8-MT8-C79CD0/M_ov-1
   kind: C
@@ -1683,11 +1683,11 @@ runs:
   cat:
     mode: mono
     N: 8
-    tw: 0.0
+    tw: 1.0
   C:
-    w1: 0.184423
-  status: returned
-  bc: pin
-  usable: false
+    w1: 1.141966
+  status: accepted
+  bc: harm
+  usable: true
   partial: false
-  why: 'mono: pin точечный (податливость узловых связей зубьев) — справочно (Д-259)'
+  why: ''

@@ -14,9 +14,9 @@ You are using an executable made on Mon Aug  5 19:15:25 CEST 2024
  Determining the structure of the matrix:
  Using up to 1 cpu(s) for setting up the structure of the matrix.
  number of equations
- 130517
+ 130501
  number of nonzero lower triangular matrix elements
- 9072736
+ 10440450
 
  Using up to 1 cpu(s) for the stress calculation.
 
@@ -44,14 +44,14 @@ You are using an executable made on Mon Aug  5 19:15:25 CEST 2024
    distributed volumetric loads:            0
    concentrated loads:        12760
    single point constraints:           20
-   multiple point constraints:           24
-   terms in all multiple point constraints:          995
+   multiple point constraints:           40
+   terms in all multiple point constraints:        10627
    tie constraints:            0
    dependent nodes tied by cyclic constraints:            0
    dependent nodes in pre-tension constraints:            0
 
-   sets:            3
-   terms in all sets:        94760
+   sets:            4
+   terms in all sets:        95112
 
    materials:            1
    constants per material and temperature:            2
@@ -61,7 +61,7 @@ You are using an executable made on Mon Aug  5 19:15:25 CEST 2024
    orientations:            0
    amplitudes:            2
    data points in all amplitudes:            2
-   print requests:            1
+   print requests:            2
    transformations:            0
    property cards:            0
 
