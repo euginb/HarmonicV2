@@ -573,6 +573,14 @@ n_ref 7035 / n_lim 7875. Запись `NU212ECP-KMR` → `src: cat`. OQ-77 за�
 
 - [x] SA: PR #117 (rev22.0 → main) слит (6cd848b); ветка rev22.1; патч Д-261 — `egm/fea.py` (`ring_key(..., tw)`: cat mono += tw, по умолчанию lim.ring_twist; build_registry — tw из bc у прогонов до Д-261; status — та же геометрия/хэш, другая категория → ST_EXT; ring_load — ut = ring_unit(tw = ring_twist_fea, nu = 0); `_ring_formula` → s1_h_tw, w1_tw; self_test); `tools/fea_inp.py` (NSET NSUP = зубья ∪ окружность z = 0, *NODE PRINT NSUP RF TOTALS=YES, meta nsup, check/report/self_test); `tools/fea_rows.py` (s1_info.formula_tw, ratio_tw); `tools/fea_result.py` (ratio_tw, tw: 1.0); `tools/fea_pin_diag.py` (max_res_z25).
 - [x] SA: приёмка патча — хэши 30 mono те же (5d541dabc8), calc бит в бит, cat.tw 1.0 у 19EF1A usable, калькулятор tw = 0 → [⚠]; 30 load.yaml переэкспортированы (s1_h_tw 0.069379 у 19EF1A), 29 дек пересобраны (run 3, NSUP), 19EF1A не тронут; check/result 19EF1A пересчитаны: ratio_tw 0.9475, tw 1.0; реестр 74 / calib_rev c052c732 / usable 45; CTX-cp144m-rev22.1-fea.md + response_rev221.md.
-- [ ] З: прогон 29 дек harm (NSUP): приёмка |ΣRF_NSUP| ≤ 1e−6·Σ|F|; Д-185; ряды с z0 > 1.5/λ — m = 2 0.9…1.15; m = 4 1.00…1.02; C_w1 1.0…1.1; внутри краевого слоя (1/λ ≈ 20.6 мм) — только ≥ 0.7.
-- [ ] SA: таблица 30/30, реестр (usable mono harm), карта ID tw 0→1 (D, M_w, M, ID — Д-172), оценка C.s1 по ratio_tw (вводить только если 30/30 ratio_tw ∈ [0.7; 1.4], разброс ≤ ±10 %).
+- [x] З: прогон 29 дек harm (NSUP) — 395b662: 30/30 harm; check ok 17, fail 13 (все — ряд 1 m = 3, ratio 0.125…0.656); m = 2 0.864…1.165, m = 4 1.005…1.011, C_w1 1.031…1.142; s1 ratio_tw 0.511…0.948.
+- [x] SA: таблица 30/30, реестр (74, calib_rev afff23ab, usable 61 = 44 free + 17 mono harm); оценка C.s1: ratio_tw 0.511…0.948, ≥ 0.7 только 7/30 → C.s1 не вводим; карта ID tw 0→1 — после ответа М (вопрос 4 §11 rev22.2).
 - [ ] З: решение о ring_twist = 1 (ring_fit: D, хэши, ID; ring_twist в _lim_digest); fea_apply отдельной картой (fea_c_dead 0.02); OQ-79 открыт, OQ-51 закрыт для M_ov mono после 30/30.
+
+
+### rev22.2 — Д-262: прогон K-mono harm 30/30 — 17 ok, 13 отказов (только ряд 1 m = 3); C.s1 не вводим
+
+- [x] З: прогон 29 дек harm (395b662): 30/30 harm, RUNS-QUEUE ok; реестр 74 / calib_rev afff23ab / usable 61 (44 free + 30 mono harm, из них 17 ok); egm.fea --check ok.
+- [x] SA: таблица 30/30: m = 2 0.864…1.165 (вне слоя 0.985…1.163), m = 4 1.005…1.011, m = 3 ряды 2–4 0.749…1.202; C_w1 1.0312…1.1420 (med 1.0605); s1 ratio_tw 0.511…0.948 (med 0.673) → C.s1 не вводим; Д-262; mkctx §0/§11 rev22.2; CTX-cp144m-rev22.2-fea.md + response_rev222.md.
+- [ ] М: критерий для (ряд 1, m = 3) — окно ряда для доминирующих гармоник (≥ 5 % max), мелкие по |got − ref| ≤ 0.05·max|ref|; короткие шаги C_w1 1.10…1.14 и C79CD0 ряд 4 = 1.163; закрытие C.s1; перепрогон 30 дек после ring_twist = 1 (ring_fit меняет D) или перенос C_w1.
+- [ ] З → SA: решение по критерию; ring_twist = 1 (ring_fit: D, хэши, ID) → карта ID tw 0→1 (Д-172) → fea_apply C.w1 (med 1.06 → M_w −3…12 %); OQ-79 открыт.
