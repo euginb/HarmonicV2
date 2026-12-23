@@ -1,7 +1,7 @@
 # fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
 # python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
 rev: 1
-calib_rev: 88c56908
+calib_rev: 51c22968
 runs:
 - run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
   path: PTK-010-R6X8-10M5P2-F95440/M_ov-1
@@ -1157,6 +1157,31 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-040-R4X12-MT8-C4E2BB/M_ov-1
+  path: PTK-040-R4X12-MT8-C4E2BB/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R4X12-MT8-C4E2BB
+  mode: mono
+  hash: 524a518535
+  coords:
+    t_Rc: 0.10145
+    b_Rc: 0.12422
+    n: 40
+    depth_t: 0.16327
+    L_Rc: 0.7143
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.011104
+  status: accepted
+  bc: harm
+  usable: true
+  partial: false
+  why: ''
 - run: PTK-040-R5X14-MT8-55A192/M_ov-1
   path: PTK-040-R5X14-MT8-55A192/M_ov-1
   kind: C
@@ -1202,6 +1227,31 @@ runs:
     te: 0.63
   C:
     w1: 1.012636
+  status: accepted
+  bc: harm
+  usable: true
+  partial: false
+  why: ''
+- run: PTK-040-R5X15-MT8-B9CC31/M_ov-1
+  path: PTK-040-R5X15-MT8-B9CC31/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-040-R5X15-MT8-B9CC31
+  mode: mono
+  hash: dfd3ceb077
+  coords:
+    t_Rc: 0.10636
+    b_Rc: 0.15564
+    n: 40
+    depth_t: 0.19512
+    L_Rc: 0.9235
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.010611
   status: accepted
   bc: harm
   usable: true
@@ -1411,6 +1461,31 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-050-R3X9-MT8-3160CF/M_ov-1
+  path: PTK-050-R3X9-MT8-3160CF/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R3X9-MT8-3160CF
+  mode: mono
+  hash: 2126db27bd
+  coords:
+    t_Rc: 0.11074
+    b_Rc: 0.09358
+    n: 50
+    depth_t: 0.11268
+    L_Rc: 0.5095
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.018661
+  status: accepted
+  bc: harm
+  usable: true
+  partial: false
+  why: ''
 - run: PTK-050-R3X9-MT8-BF1F1E/M_ov-1
   path: PTK-050-R3X9-MT8-BF1F1E/M_ov-1
   kind: C
@@ -1455,6 +1530,31 @@ runs:
     w1: 0.998577
   status: accepted
   bc: null
+  usable: true
+  partial: false
+  why: ''
+- run: PTK-050-R4X12-MT8-130699/M_ov-1
+  path: PTK-050-R4X12-MT8-130699/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R4X12-MT8-130699
+  mode: mono
+  hash: 746d0413d4
+  coords:
+    t_Rc: 0.10363
+    b_Rc: 0.12435
+    n: 50
+    depth_t: 0.16
+    L_Rc: 0.715
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.012259
+  status: accepted
+  bc: harm
   usable: true
   partial: false
   why: ''
@@ -1503,6 +1603,31 @@ runs:
     te: 0.63
   C:
     w1: 1.015697
+  status: accepted
+  bc: harm
+  usable: true
+  partial: false
+  why: ''
+- run: PTK-050-R5X12-MT8-819DC8/M_ov-1
+  path: PTK-050-R5X12-MT8-819DC8/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-050-R5X12-MT8-819DC8
+  mode: mono
+  hash: 5ba6c26395
+  coords:
+    t_Rc: 0.1069
+    b_Rc: 0.12455
+    n: 50
+    depth_t: 0.19417
+    L_Rc: 0.7161
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.013801
   status: accepted
   bc: harm
   usable: true
@@ -1671,6 +1796,31 @@ runs:
   usable: true
   partial: false
   why: ''
+- run: PTK-063-R3X9-MT8-B9AC22/M_ov-1
+  path: PTK-063-R3X9-MT8-B9AC22/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R3X9-MT8-B9AC22
+  mode: mono
+  hash: f54716a97e
+  coords:
+    t_Rc: 0.10139
+    b_Rc: 0.09456
+    n: 63
+    depth_t: 0.12435
+    L_Rc: 0.5148
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.017729
+  status: accepted
+  bc: harm
+  usable: true
+  partial: false
+  why: ''
 - run: PTK-063-R3X9-MT8-D5277B/M_ov-1
   path: PTK-063-R3X9-MT8-D5277B/M_ov-1
   kind: C
@@ -1716,6 +1866,56 @@ runs:
     te: 0.63
   C:
     w1: 1.023358
+  status: accepted
+  bc: harm
+  usable: true
+  partial: false
+  why: ''
+- run: PTK-063-R4X9-MT8-97956F/M_ov-1
+  path: PTK-063-R4X9-MT8-97956F/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R4X9-MT8-97956F
+  mode: mono
+  hash: 98587be76a
+  coords:
+    t_Rc: 0.11058
+    b_Rc: 0.10104
+    n: 63
+    depth_t: 0.16244
+    L_Rc: 0.5501
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.021334
+  status: accepted
+  bc: harm
+  usable: true
+  partial: false
+  why: ''
+- run: PTK-063-R4X9-MT8-C8E2F8/M_ov-1
+  path: PTK-063-R4X9-MT8-C8E2F8/M_ov-1
+  kind: C
+  form: M_ov/1
+  config: PTK-063-R4X9-MT8-C8E2F8
+  mode: mono
+  hash: 98587be76a
+  coords:
+    t_Rc: 0.11058
+    b_Rc: 0.10104
+    n: 63
+    depth_t: 0.16244
+    L_Rc: 0.5501
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  C:
+    w1: 1.021334
   status: accepted
   bc: harm
   usable: true

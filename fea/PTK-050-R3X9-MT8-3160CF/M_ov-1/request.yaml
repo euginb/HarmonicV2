@@ -1,4 +1,13 @@
-run: PTK-050-R3X9-MT8-3160CF__M_ov_1
+run:
+  date: 2026-12-23 10:06
+  case: PTK-050-R3X9-MT8-3160CF
+  steps: 1
+  deck_sha: efba3967418b75d8ab9f7bee0c26e793b2aae39937ebc5a1ef306eb449fb2097
+  dat_sha: d4b8cadb4cbb301b3f1b076f84d4ebab9c12b1b04cf656840010bda85a2ed573
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-050-R3X9-MT8-3160CF
@@ -37,7 +46,7 @@ key:
     tw: 1.0
     te: 0.63
   hash: 2126db27bd
-status: pending
+status: done
 created: '2026-12-23'
 exec:
   id: PTK-050-R3X9-MT8-3160CF

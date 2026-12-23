@@ -1,4 +1,13 @@
-run: PTK-040-R5X15-MT8-B9CC31__M_ov_1
+run:
+  date: 2026-12-23 10:05
+  case: PTK-040-R5X15-MT8-B9CC31
+  steps: 1
+  deck_sha: bad612ce1cbce758b0b6181bb35727823cd86aa20d4bf14118b8a1880c7871d2
+  dat_sha: e2c01e25d14a3b208ff8386c7c4ca75d058831d192224cc4b476c53d8aecd5ce
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-040-R5X15-MT8-B9CC31
@@ -37,7 +46,7 @@ key:
     tw: 1.0
     te: 0.63
   hash: dfd3ceb077
-status: pending
+status: done
 created: '2026-12-23'
 exec:
   id: PTK-040-R5X15-MT8-B9CC31

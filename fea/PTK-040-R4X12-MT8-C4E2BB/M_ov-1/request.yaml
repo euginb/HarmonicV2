@@ -1,4 +1,13 @@
-run: PTK-040-R4X12-MT8-C4E2BB__M_ov_1
+run:
+  date: 2026-12-23 10:04
+  case: PTK-040-R4X12-MT8-C4E2BB
+  steps: 1
+  deck_sha: 444cfc48d8c738d0cf490b646602724076c43873dafdc1a3a8cfee4ca0129412
+  dat_sha: 8ed61f9f994195db2e73c95008ae04667480b8968d82790eed0178a8fa5d8d9b
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
 kind: C
 form: M_ov/1
 config: PTK-040-R4X12-MT8-C4E2BB
@@ -37,7 +46,7 @@ key:
     tw: 1.0
     te: 0.63
   hash: 524a518535
-status: pending
+status: done
 created: '2026-12-23'
 exec:
   id: PTK-040-R4X12-MT8-C4E2BB
