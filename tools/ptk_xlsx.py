@@ -35,7 +35,7 @@ except ModuleNotFoundError as e:                       # Д-232: без openpyxl
     raise SystemExit(2)
 
 KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k", "L_ratio", "m_total",
-       "m01", "m18", "m_brg", "ok", "fea_M", "fea_M_ov", "fea_ring", "calib_rev", "mount", "gen"]
+       "m01", "m18", "m_brg", "ok", "fea_M", "fea_M_ov", "fea_ring", "tooth", "calib_rev", "mount", "gen"]
 SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
        "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_mat_ref", "sep_why"]
 SKIP = {"hb", "sep_mat"}                               # «Всё» — без служебных; hb — на «Сепараторе»
@@ -50,9 +50,10 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
        "sep_length": "Длина, мм", "sep_band_t": "Пояс, мм", "sep_mat_ref": "Материал .02",
        "sep_why": "Чем ограничен", "M_ov": "M_ov, Н·м", "M_B": "M_B, Н·м", "M_H": "M_H, Н·м",
        "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл",
-       "fea_M": "МКЭ M", "fea_M_ov": "МКЭ M_ov", "fea_ring": "Проверка по венцу", "calib_rev": "calib_rev"}
+       "fea_M": "МКЭ M", "fea_M_ov": "МКЭ M_ov", "fea_ring": "Проверка по венцу", "tooth": "Зуб: запас (предел)",
+       "calib_rev": "calib_rev"}
 WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6, "u": 6,
-         "sep_why": 46, "sep_mat_ref": 12, "fea_M": 10, "fea_M_ov": 34, "fea_ring": 18, "calib_rev": 12}
+         "sep_why": 46, "sep_mat_ref": 12, "fea_M": 10, "fea_M_ov": 34, "fea_ring": 18, "tooth": 22, "calib_rev": 12}
 FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
        "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
@@ -104,6 +105,9 @@ def view(r):
     fm = (r.get("fea") or {}).get("M_ov") or {}                    # Д-254: метки МКЭ
     v["fea_M"] = _fea.mark(r).strip()
     v["fea_ring"] = _fea.ring_pos(r)
+    jt = r.get("joint") or {}                                      # Д-267: запас зуба венца
+    v["tooth"] = (f"{jt['tooth_use']:.2f} {jt['tooth_by']}"
+                  if jt.get("tooth_use") is not None and jt.get("tooth_ok") is not None else None)
     v["fea_M_ov"] = " ".join(x for x in (_fea.mark_code(r, "M_ov").strip(), str(fm.get("status") or ""),
                                          str(fm.get("run") or "")) if x)
     return v

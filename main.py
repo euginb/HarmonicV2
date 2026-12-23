@@ -169,6 +169,9 @@ def run_ptk(prices):
             except (ValueError, KeyError, TypeError, ZeroDivisionError):
                 b_m = 0.0
             m18 = f"{a_m:g} / {b_m:g}" if b_m else f"{a_m:g} / —"
+        jt = r.get("joint") or {}                                     # Д-267: запас зуба в таблице
+        tooth = (f"{jt['tooth_use']:.2f} {jt['tooth_by']}" if jt.get("tooth_use") is not None
+                 and jt.get("tooth_ok") is not None else "—")
         table.append(f"| {r['id']} | {r['u']} | {r['roller']} | {r['Drol']} | "
                      f"{r['Drol_max'] or '—'} | "
                      f"{r['n']} | {r['z']} | {r['a_w']} | {gen} | "
@@ -179,7 +182,7 @@ def run_ptk(prices):
                      f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m} | "
                      f"{fea.cells(r)[0]} | {fea.cells(r)[1]} | {fea.ring_pos(r)} | {sep} | "
                      f"{r['M_req'] or '—'} | {l10h} | {t_eq} | {ratio} | {m18} | {r['t_hold']} | "
-                     f"{(r['sep_mat'] or {}).get('ref') or '—'} | {st} |")
+                     f"{(r['sep_mat'] or {}).get('ref') or '—'} | {tooth} | {st} |")
         tag = f"- u={r['u']}, {r['roller']}, {r['gen']}: "
         errs += [tag + e for e in r["errors"]]
         warns += [tag + w for w in r["warnings"]]
