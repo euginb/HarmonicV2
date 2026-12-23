@@ -136,7 +136,8 @@ class PtkLimits:
     ring_S: float = 2.5           # CP-130: запас многоцикловой усталости венца
     fea_apply: bool = False       # CP-139 (Д-155): применять поправки C из fea/; не в ID
     fea_dir: str = "fea"          # CP-139: каталог прогонов МКЭ от корня репозитория
-    fea_c_dead: float = 0.02      # CP-139 (Д-254): мёртвая зона C: |C − 1| ≤ fea_c_dead не применяется
+    fea_c_dead: float = 0.005     # Д-266: C > 1 (МКЭ податливее) — поправка при C − 1 > fea_c_dead
+    fea_c_dead_lo: float = 0.02   # Д-266: C < 1 (поправка поднимает M) — только при 1 − C > fea_c_dead_lo
     groove_f: float = 0.52        # жёлоб под шарик на эксцентрике: r = groove_f·D_ш, > 0.5 (Д-45)
     sep_gap: float = 0.05         # зазор тела в окне сепаратора, мм (Д-46)
     rho: float = 7850.0           # плотность стали эксцентрика, тел, колец, кг/м³
@@ -1421,9 +1422,13 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.warnings.append("венец .01: схема pack — венцы связаны на радиальный сдвиг; верно "
                               "только при торцевых зубьях (Д-144, CP-134), оценка до МКЭ (OQ-51)")
         if lim.ring_ov_mode == "mono":
-            r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
-                              f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
-                              f"(CP-136c, OQ-51)")
+            if fea.status(fea.ring_key(r, lim), fea.registry(lim))["status"] == fea.ST_OK:
+                r.warnings.append("венец .01: mono — оболочка (Власов + кручение, Сен-Венан 0.63), "
+                                  "сверено K-mono (Д-264)")
+            else:
+                r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
+                                  f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
+                                  f"(CP-136c, OQ-51)")
             if mono and lim.d_out_max and d1 < lim.d_out_max - 1e-9:
                 r.warnings.append(f"венец .01: D {d1:g} < {lim.d_out_max:g} — наружный Ø точится, "
                                   f"стенка {(d1 - d_root) / 2:.2f} мм; тонкая стенка — после Р-2, "
