@@ -136,7 +136,8 @@ class PtkLimits:
     ring_S: float = 2.5           # CP-130: запас многоцикловой усталости венца
     fea_apply: bool = False       # CP-139 (Д-155): применять поправки C из fea/; не в ID
     fea_dir: str = "fea"          # CP-139: каталог прогонов МКЭ от корня репозитория
-    fea_c_dead: float = 0.02      # CP-139 (Д-254): мёртвая зона C: |C − 1| ≤ fea_c_dead не применяется
+    fea_c_dead: float = 0.005     # Д-266: C > 1 (МКЭ податливее) — поправка при C − 1 > fea_c_dead
+    fea_c_dead_lo: float = 0.02   # Д-266: C < 1 (поправка поднимает M) — только при 1 − C > fea_c_dead_lo
     groove_f: float = 0.52        # жёлоб под шарик на эксцентрике: r = groove_f·D_ш, > 0.5 (Д-45)
     sep_gap: float = 0.05         # зазор тела в окне сепаратора, мм (Д-46)
     rho: float = 7850.0           # плотность стали эксцентрика, тел, колец, кг/м³
@@ -1485,6 +1486,11 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.ring_ov, r.fea["M_ov"] = fea.ring_status(r, lim)   # CP-139 (Д-155): метка, C
             r.M_ov = r.ring_ov["M_ov"]
             cand.append((r.M_ov, "венец (овализация)"))
+            if r.fea["M_ov"].get("status") == fea.ST_OK:        # Д-266: K-mono сверено — статусный текст
+                r.warnings = [("венец .01: mono — оболочка (Власов + кручение, Сен-Венан 0.63), "
+                               "сверено K-mono (Д-264)")
+                              if (w.startswith("венец .01: схема mono —") and "оценка до K-mono" in w)
+                              else w for w in r.warnings]
         sep_in = (r.sep, t["k_sep"], D, rol["l"], rol.get("type", "roller"), lim.rows, R, a, lim,
                   mat)
         ref = {}

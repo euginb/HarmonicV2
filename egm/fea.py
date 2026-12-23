@@ -67,7 +67,8 @@ for _lbl, (_code, _form) in LIMITERS.items():
     GLOSS[f"fea.{_code}.applied"] = "C применена (limits.fea_apply и статус проверено|калибровано)"
 GLOSS["fea.M_ov.C.w1"] = "C прогиба венца на 1 Н·м"
 GLOSS["fea.M_ov.C.s1"] = "C напряжения венца на 1 Н·м"
-GLOSS["fea_c_dead"] = "CP-139 (Д-254): мёртвая зона C — поправка применяется, только если |C − 1| > fea_c_dead"
+GLOSS["fea_c_dead"] = "CP-139 (Д-254), Д-266: мёртвая зона C > 1 (МКЭ податливее формулы) — поправка при C − 1 > fea_c_dead"
+GLOSS["fea_c_dead_lo"] = "Д-266: мёртвая зона C < 1 (поправка поднимает M) — применять только при 1 − C > fea_c_dead_lo"
 
 
 def _g(r, k):
@@ -144,9 +145,21 @@ def check_run(d):
     return err
 
 
+def _uniq_key(x):
+    return (x["form"], x["hash"], json.dumps(x.get("cat") or {}, sort_keys=True))
+
+
+def _uniq(use):
+    """Д-266: один прогон на (форма, hash, категория) — дубль геометрии у двух ID не удваивает вклад."""
+    d = {}
+    for x in sorted(use, key=lambda z: z["run"]):
+        d.setdefault(_uniq_key(x), x)
+    return list(d.values())
+
+
 def calib_rev(runs):
     use = sorted([x["form"], x["hash"], json.dumps(x["C"], sort_keys=True)]
-                 for x in runs if x["usable"])
+                 for x in _uniq([x for x in runs if x["usable"]]))
     return hashlib.sha1(json.dumps(use).encode("ascii")).hexdigest()[:8] if use else "0"
 
 
@@ -189,6 +202,14 @@ def build_registry(base=None):
                      "usable": (d["kind"] == "C" and d["status"] == "accepted" and in_c and not part
                                 and not (mode == "mono" and d.get("bc") in ("pin", "clamp"))),
                      "partial": part, "why": why})
+    canon = {}
+    for x in runs:                       # Д-266: дубль геометрии (один hash у двух ID) — same_as
+        if x["usable"]:
+            k = _uniq_key(x)
+            if k in canon:
+                x["same_as"] = canon[k]
+            else:
+                canon[k] = x["run"]
     return {"rev": FEA_REV, "calib_rev": calib_rev(runs), "runs": runs}
 
 
@@ -252,6 +273,7 @@ def status(key, reg):
         return out
     use = [x for x in reg["runs"] if x["usable"] and x["form"] == key["form"]
            and x["cat"] == key["cat"]]
+    use = _uniq(use)                     # Д-266: дубль геометрии — одна точка на hash (IDW)
     hit = [x for x in use if x["hash"] == key["hash"]]
     if hit:
         return {**out, "status": ST_OK, "run": hit[-1]["run"], "C": dict(hit[-1]["C"])}
@@ -288,8 +310,10 @@ def ring_status(r, lim, reg=None):
     reg = registry(lim) if reg is None else reg
     st = status(ring_key(r, lim), reg)
     ro = _g(r, "ring_ov")
-    dead = float(getattr(lim, "fea_c_dead", 0.02) or 0.0)      # Д-254: мёртвая зона C
-    C = {q: v for q, v in (st["C"] or {}).items() if abs(v - 1.0) > dead}
+    dead = float(getattr(lim, "fea_c_dead", 0.005) or 0.0)        # Д-266: C > 1 — поправка снижает M
+    dead_lo = float(getattr(lim, "fea_c_dead_lo", 0.02) or 0.0)   # Д-266: C < 1 — поправка поднимает M
+    C = {q: v for q, v in (st["C"] or {}).items()
+         if v - 1.0 > dead or 1.0 - v > dead_lo}
     if getattr(lim, "fea_apply", False) and st["status"] in (ST_OK, ST_CAL) and C:
         ro, st["applied"] = apply_ring(ro, C), True
     return ro, st
@@ -316,14 +340,18 @@ def mark_code(r, code):
 
 
 def ring_pos(r):
-    """Пометка позиции о проверке по венцу (Д-265): метка постановки M_ov у каждой позиции
+    """Пометка позиции о проверке по венцу (Д-265, Д-266): метка постановки M_ov у каждой позиции
     (проверено [✓w], калибровано [≈], экстраполяция [⚠], не проверено [н/п]); «◄ ограничивает» —
-    если венец задаёт M (M_by = «венец (овализация)») и проверка пройдена."""
+    если венец задаёт M (M_by = «венец (овализация)»), независимо от статуса (Д-266: «[н/п] ◄» —
+    сигнал З); у M_s-строк (ring_ov.by = прочность, проверено) — «(s1 консерв.)»: МКЭ проверил w,
+    M_ov задан M_s (Д-263)."""
     d = (_g(r, "fea") or {}).get("M_ov") or {}
     st = d.get("status")
     m = MARK.get(st, MARK[ST_NO]).strip()
-    if st == ST_OK and str(_g(r, "M_by") or "") == "венец (овализация)":
-        return m + " ◄ ограничивает"
+    if st == ST_OK and str((_g(r, "ring_ov") or {}).get("by")) == "прочность":
+        m += " (s1 консерв.)"
+    if str(_g(r, "M_by") or "") == "венец (овализация)":
+        m += " ◄ ограничивает"
     return m
 
 
@@ -578,6 +606,23 @@ def self_test():
         lim.fea_apply = False
         o, st = ring_status(r, lim, reg)
         assert not st["applied"] and o["M_ov"] == 892.9
+    # Д-266: несимметричная мёртвая зона C: C > 1 — при C − 1 > 0.005, C < 1 — только при 1 − C > 0.02
+    _ks = ring_key(r, lim)
+    _mk = lambda c: {"runs": [{"run": "T-d", "form": _ks["form"], "cat": _ks["cat"],
+                               "hash": _ks["hash"], "C": {"w1": c}, "usable": True,
+                               "status": "accepted"}]}
+    lim.fea_apply = True
+    for _c, _exp in ((1.01, True), (0.99, False), (0.97, True)):
+        _o2, _st2 = ring_status(r, lim, _mk(_c))
+        assert _st2["applied"] is _exp and (_o2["M_w"] != ro["M_w"]) is _exp, (_c, _st2)
+    lim.fea_apply = False
+    # Д-266: ring_pos — метка у всех, «◄ ограничивает» независимо от статуса, «(s1 консерв.)» у M_s
+    _rp = lambda stt, by, mb="сепаратор": {"fea": {"M_ov": {"status": stt}},
+                                           "ring_ov": {"by": by}, "M_by": mb}
+    assert ring_pos(_rp(ST_OK, "жёсткость")) == "[✓w]"
+    assert ring_pos(_rp(ST_OK, "прочность")) == "[✓w] (s1 консерв.)"
+    assert ring_pos(_rp(ST_NO, "жёсткость", "венец (овализация)")) == "[н/п] ◄ ограничивает"
+    assert ring_pos(_rp(ST_OK, "жёсткость", "венец (овализация)")) == "[✓w] ◄ ограничивает"
     m = marks([(735.1, "сепаратор"), (892.9, "венец (овализация)")], {"M_ov": s0})
     assert list(m) == ["M_sep", "M_ov"] and m["M_sep"]["status"] == ST_NO and m["M_ov"] is s0
     L = ring_load(r, lim)
@@ -620,11 +665,37 @@ def self_test():
     assert Lm1["cases"][0]["rows_w_edge"] == 0.63 and Lm0["cases"][0]["rows_w_edge"] == 0.0
     assert Lm1["key"]["cat"]["te"] == 0.63 and Lm0["key"]["cat"]["te"] == 0.0
     assert Lm1["key"]["hash"] == Lm0["key"]["hash"] == ring_key(r, lkt, "mono")["hash"]
-    assert ring_key(r, lkt, "mono")["cat"]["te"] == 0.0          # калькулятор: ring_tw_edge = 0
+    assert ring_key(r, lkt, "mono")["cat"]["te"] == 0.0          # дефолт PtkLimits: ring_tw_edge = 0 (Д-266)
     assert Lm1["formula"]["w1_tw"] > Lm0["formula"]["w1_tw"] * 1.005, (Lm0["formula"]["w1_tw"], Lm1["formula"]["w1_tw"])
     assert Lm1["formula"]["s1_h_tw"] > Lm0["formula"]["s1_h_tw"]
     Lm0t = ring_load(r, NS(**{**vars(lkt), "ring_twist_fea": 1.0, "ring_tw_edge_fea": 0.0}), "mono")
     assert "s1_h_tw" in Lm0t["formula"] and "w1_tw" in Lm0t["formula"]
+    # Д-266: калькулятор с limits из specs/ptk_input.yaml — та же категория, что у прогонов mono
+    # (tw = 1.0, te = 0.63), и hash калькулятора равен hash прогона (приёмка М, rev22.4)
+    import dataclasses as _dc
+    from egm import ptk as _ptk, ptk_doc as _pdoc
+    _kw = yaml.safe_load((ROOT / "specs/ptk_input.yaml").read_text(encoding="utf-8"))["limits"]
+    _nm = {f.name for f in _dc.fields(_ptk.PtkLimits)}
+    _ly = _ptk.PtkLimits(**{k: v for k, v in _kw.items() if k in _nm})
+    assert (_ly.ring_twist, _ly.ring_tw_edge_fea) == (1.0, 0.63)
+    _ky = ring_key(r, _ly, "mono")
+    assert _ky["cat"]["tw"] == 1.0 and _ky["cat"]["te"] == 0.63, _ky["cat"]
+    _byh = {}
+    for _x in build_registry()["runs"]:
+        if _x["usable"] and _x["mode"] == "mono":
+            _byh.setdefault(_x["hash"], _x)
+    _n = 0
+    for _row in _pdoc.load_specs():
+        if _row.get("excluded"):
+            continue
+        try:
+            _k = ring_key(_row, _ly)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if _k["hash"] in _byh:
+            assert _k["cat"] == _byh[_k["hash"]]["cat"], _row.get("id")
+            _n += 1
+    assert _n >= 30, _n
     return True
 
 

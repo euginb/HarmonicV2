@@ -67,19 +67,28 @@ def ensure_registry(dry=False):
     return f"реестр: есть, прогонов {n}"
 
 
-def sweep(rows, lim, dry=False):
-    """Д-254: статусы существующих заявок по текущим ptk_configs (stale / skip / pending)."""
+def sweep(rows, lim, dry=False, reg=None):
+    """Д-254: статусы существующих заявок по текущим ptk_configs (stale / skip / pending).
+    Д-266: дубль геометрии — hash уже у принятого прогона (другой ID) или у другой
+    pending-заявки: status same_as, поле same_as: <run> (деку не собирать и не запускать)."""
+    reg = fea.build_registry(QUEUE) if reg is None else reg
+    acc = {}
+    for x in sorted(reg["runs"], key=lambda z: z["run"]):
+        if x["kind"] == "C" and x["status"] == "accepted" and x["form"] == FORM:
+            acc.setdefault(x["hash"], []).append((x["run"], str(x.get("config") or "")))
     by_id = {str(r.get("id")): r for r in rows if r.get("id")}
-    res = {"stale": [], "skip": [], "revived": [], "ok": 0}
+    res = {"stale": [], "skip": [], "revived": [], "same_as": [], "ok": 0}
+    pend = {}
     for p in sorted(QUEUE.glob("*/*/request.yaml")):
         req = _req(p)
         st = req.get("status")
         if st in ("done", "failed"):
             continue
         cid = str(req.get("config") or p.parent.parent.name)
+        name = f"{p.parent.parent.name}/{p.parent.name}"
         r = by_id.get(cid)
         old = (req.get("key") or {}).get("hash")
-        new, why, kh = st, "", None
+        new, why, kh, same = st, "", None, req.get("same_as")
         if r is None:
             new, why = "stale", "ID нет в specs/ptk_configs.yaml"
         elif r.get("excluded"):
@@ -93,9 +102,17 @@ def sweep(rows, lim, dry=False):
                 new, why = "stale", f"ключ устарел: hash {old} → {kh}"
             elif kh and fea._mono_block(r):
                 new, why = "skip", f"нереализуемые ошибки (Д-250): {fea._mono_block(r)[0]}"
+            elif kh and kh in pend:
+                same = pend[kh]
+                new, why = "same_as", f"дубль геометрии: same_as {same} (Д-266)"
+            elif kh and any(c != cid for _, c in acc.get(kh, [])):
+                same = [rn for rn, c in acc[kh] if c != cid][0]
+                new, why = "same_as", f"дубль геометрии: same_as {same} (Д-266)"
             elif kh and st == "stale":
                 new, why = "pending", ""
-        if new == st and (req.get("reason") or "") == why:
+            if kh and new in ("pending", "same_as"):
+                pend.setdefault(kh, name)
+        if new == st and (req.get("reason") or "") == why and same == req.get("same_as"):
             res["ok"] += 1
             continue
         if new == "pending":
@@ -104,6 +121,10 @@ def sweep(rows, lim, dry=False):
             res[new].append((cid, why))
         if not dry:
             req["status"], req["reason"] = new, why
+            if same:
+                req["same_as"] = same
+            else:
+                req.pop("same_as", None)
             p.write_text(yaml.safe_dump(req, allow_unicode=True, sort_keys=False),
                          encoding="utf-8")
     return res
@@ -128,9 +149,16 @@ def purge_stale(dry=False):
 
 
 def planned(rows, lim, reg, dry=False):
-    """Заявки под строки ptk_configs, которых нет ни в прогонах C, ни в очереди."""
+    """Заявки под строки ptk_configs, которых нет ни в прогонах C, ни в очереди.
+    Д-266: дубль геометрии — одна заявка на hash (вторая строка не планируется)."""
     done = {r["hash"] for r in reg["runs"] if r["form"] == FORM and r["status"] == "accepted"}
-    out, skip_done, skip_queue, errs, seen = [], 0, 0, [], set()
+    qhash = set()
+    for p in sorted(QUEUE.glob("*/*/request.yaml")):
+        q = _req(p)
+        h = (q.get("key") or {}).get("hash")
+        if h and q.get("status") not in ("done", "failed"):
+            qhash.add(h)
+    out, skip_done, skip_queue, skip_same, errs, seen = [], 0, 0, 0, [], set()
     for r in rows:
         if r.get("excluded"):
             continue
@@ -149,14 +177,18 @@ def planned(rows, lim, reg, dry=False):
         if p.exists() or p in seen:
             skip_queue += 1
             continue
+        if key["hash"] in qhash:          # Д-266: дубль геометрии — одна заявка на hash
+            skip_same += 1
+            continue
         seen.add(p)
+        qhash.add(key["hash"])
         out.append({"run": f"{rid}__{FORM.replace('/', '_')}", "kind": "C", "form": FORM,
                     "config": rid, "geom_sha": str(r.get("geom_sha") or r.get("hash") or ""),
                     "key": {k: key[k] for k in ("limiter", "form", "params", "coords", "cat", "hash")},
                     "status": "pending", "created": date.today().isoformat(),
                     "exec": {k: r.get(k) for k in ("id", "u", "roller", "D", "B", "M", "M_by")},
                     "path": p})
-    return out, skip_done, skip_queue, errs
+    return out, skip_done, skip_queue, skip_same, errs
 
 
 RUNNER = '''"""Запуск очереди МКЭ (сгенерировано tools/fea_queue.py, Д-184; Д-254).
@@ -229,7 +261,7 @@ def main(argv):
         mv = purge(a.dry_run)
         print(f"в fea/_stale/: {len(mv)}" + (" (dry-run)" if a.dry_run else " заявок перенесено"))
     items = sorted(QUEUE.glob("*/*/request.yaml"))
-    cnt = {"pending": 0, "stale": 0, "skip": 0, "done": 0, "failed": 0}
+    cnt = {"pending": 0, "stale": 0, "skip": 0, "same_as": 0, "done": 0, "failed": 0}
     todo = []
     for p in items:
         st = status_of(p)
@@ -242,7 +274,7 @@ def main(argv):
         for p in todo:
             print(p.relative_to(ROOT).as_posix())
         print(f"в очереди pending: {len(todo)}; stale: {cnt['stale']}, skip: {cnt['skip']}, "
-              f"done: {cnt['done']}, failed: {cnt['failed']}")
+              f"same_as: {cnt['same_as']}, done: {cnt['done']}, failed: {cnt['failed']}")
         print("запуск: python fea/run_queue.py   (--dry-run — план, --limit N — первые N, "
               "--purge-stale — stale в fea/_stale/)")
         return 0
@@ -326,14 +358,14 @@ def self_test():
     lim = _lim(ROOT / "specs/ptk_input.yaml")
     rows = _rows(ROOT / "specs/ptk_configs.yaml")
     reg = fea.build_registry(QUEUE)
-    items, sd, sq, errs = planned(rows, lim, reg, dry=True)
+    items, sd, sq, sm, errs = planned(rows, lim, reg, dry=True)
     assert not errs, errs[:3]
     assert len({i["path"] for i in items}) == len(items), "дубли путей"
     for i in items[:3]:
         assert i["key"]["hash"] == fea._hash(i["form"], i["key"]["params"])
-    sw = sweep(rows, lim, dry=True)
-    print(f"self-test OK: строк {len(rows)}, в очередь {len(items)}, уже посчитано {sd}, уже в очереди {sq}; "
-          f"stale {len(sw['stale'])}, skip {len(sw['skip'])}")
+    sw = sweep(rows, lim, dry=True, reg=reg)
+    print(f"self-test OK: строк {len(rows)}, в очередь {len(items)}, уже посчитано {sd}, уже в очереди {sq}, "
+          f"дублей {sm}; stale {len(sw['stale'])}, skip {len(sw['skip'])}, same_as {len(sw['same_as'])}")
     return 0
 
 
@@ -350,19 +382,20 @@ def main(argv):
     lim = _lim(ROOT / "specs/ptk_input.yaml")
     rows = _rows(ROOT / a.configs)
     reg = fea.build_registry(QUEUE)
-    sw = sweep(rows, lim, a.dry_run)
+    sw = sweep(rows, lim, a.dry_run, reg)
     if a.purge_stale:
         mv = purge_stale(a.dry_run)
         print(f"в fea/_stale/: {len(mv)} заявок")
-    items, sd, sq, errs = planned(rows, lim, reg, a.dry_run)
+    items, sd, sq, sm, errs = planned(rows, lim, reg, a.dry_run)
     made = write_all(items, a.dry_run)
     if not a.dry_run:
         import subprocess
         subprocess.call([sys.executable, str(ROOT / "tools/fea_decks.py"), "--all"])
     print(msg)
-    print(f"заявки: stale {len(sw['stale'])}, skip {len(sw['skip'])}, снова pending {len(sw['revived'])}, "
-          f"без изменений {sw['ok']}")
-    print(f"строк {len(rows)}: в очередь {made}, уже посчитано {sd}, уже в очереди {sq}, ошибок {len(errs)}")
+    print(f"заявки: stale {len(sw['stale'])}, skip {len(sw['skip'])}, same_as {len(sw['same_as'])}, "
+          f"снова pending {len(sw['revived'])}, без изменений {sw['ok']}")
+    print(f"строк {len(rows)}: в очередь {made}, уже посчитано {sd}, уже в очереди {sq}, "
+          f"дублей геометрии {sm}, ошибок {len(errs)}")
     for e in errs[:5]:
         print(" !", e)
     if not a.dry_run:

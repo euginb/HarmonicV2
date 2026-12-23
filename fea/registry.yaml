@@ -1,7 +1,7 @@
 # fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
 # python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
 rev: 1
-calib_rev: 51c22968
+calib_rev: 937213e1
 runs:
 - run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
   path: PTK-010-R6X8-10M5P2-F95440/M_ov-1
@@ -480,6 +480,7 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-032-R5X5-22M6P2-9DFBF2/M_ov-1
 - run: PTK-032-R6X18-MT8-41FA20/M_ov-1
   path: PTK-032-R6X18-MT8-41FA20/M_ov-1
   kind: C
@@ -615,6 +616,7 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-032-R6X8-22M6P2-2B11E9/M_ov-1
 - run: PTK-032-R7X14-MT8-C0E806/M_ov-1
   path: PTK-032-R7X14-MT8-C0E806/M_ov-1
   kind: C
@@ -756,6 +758,7 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-032-R7X20-22M5P2-178443/M_ov-1
 - run: PTK-032-R7X20-22M5P2-63DB2F/M_ov-1
   path: PTK-032-R7X20-22M5P2-63DB2F/M_ov-1
   kind: C
@@ -941,6 +944,7 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-032-R8X16-22M6P2-02C321/M_ov-1
 - run: PTK-032-R8X16-22M6P2-BE178B/M_ov-1
   path: PTK-032-R8X16-22M6P2-BE178B/M_ov-1
   kind: C
@@ -963,6 +967,7 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-032-R8X16-22M6P2-02C321/M_ov-1
 - run: PTK-032-R8X16-22M6P2-BE2CBC/M_ov-1
   path: PTK-032-R8X16-22M6P2-BE2CBC/M_ov-1
   kind: C
@@ -985,6 +990,7 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-032-R8X16-22M6P2-02C321/M_ov-1
 - run: PTK-032-R8X16-MT8-0BD6F9/M_ov-1
   path: PTK-032-R8X16-MT8-0BD6F9/M_ov-1
   kind: C
@@ -1157,6 +1163,7 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-040-R4X12-MT8-9EA990/M_ov-1
 - run: PTK-040-R4X12-MT8-C4E2BB/M_ov-1
   path: PTK-040-R4X12-MT8-C4E2BB/M_ov-1
   kind: C
@@ -1921,3 +1928,4 @@ runs:
   usable: true
   partial: false
   why: ''
+  same_as: PTK-063-R4X9-MT8-97956F/M_ov-1
