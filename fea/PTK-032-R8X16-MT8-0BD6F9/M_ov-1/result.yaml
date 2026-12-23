@@ -35,25 +35,27 @@ key:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   hash: f0b570dceb
 results:
   w1: 2.6976e-05
 formula:
-  w1: 2.582741e-05
+  w1: 2.6697143e-05
 C:
-  w1: 1.044469
-status: returned
+  w1: 1.010442
+status: accepted
 s1_info:
   fe: 0.011791793185291994
   formula: 0.028186043417929307
   ratio: 0.41835574473681414
   basis: s1_h
   note: σ_θ гармоники 2…12, справочно — в C не входит (Д-255)
-  formula_tw: 0.01719944752518069
-  ratio_tw: 0.685591
+  formula_tw: 0.017492497847379766
+  ratio_tw: 0.674106
 bc: harm
 tw: 1.0
+te: 0.63
 note: 'mono (Д-255/257/259): объёмная дека C3D20R (tools/fea_rows.py), bc harm; сверка
   rows_w по рядам m = 2…6; results.w1 = max|w| МКЭ по рядам и окружности, formula.w1
   = max|w| эталон, C = got/ref; s1 — справочно (s1_info), в C не входит'
-date: '2026-12-20'
+date: '2026-12-23'
