@@ -315,10 +315,25 @@ def mark_code(r, code):
     return " " + MARK.get(d.get("status"), MARK[ST_NO])
 
 
+def ring_pos(r):
+    """Пометка позиции о проверке по венцу (Д-265): метка постановки M_ov у каждой позиции
+    (проверено [✓w], калибровано [≈], экстраполяция [⚠], не проверено [н/п]); «◄ ограничивает» —
+    если венец задаёт M (M_by = «венец (овализация)») и проверка пройдена."""
+    d = (_g(r, "fea") or {}).get("M_ov") or {}
+    st = d.get("status")
+    m = MARK.get(st, MARK[ST_NO]).strip()
+    if st == ST_OK and str(_g(r, "M_by") or "") == "венец (овализация)":
+        return m + " ◄ ограничивает"
+    return m
+
+
 def ov_cell(r):
-    """Ячейка «ограничение M по венцу»: M_ov, Н·м + метка МКЭ."""
-    v = (_g(r, "ring_ov") or {}).get("M_ov")
-    return (f"{float(v):g}" if v else "—") + mark_code(r, "M_ov")
+    """Ячейка «ограничение M по венцу»: M_ov, Н·м + метка МКЭ; у M_s-строк (ring_ov.by —
+    прочность) пометка Д-263: C.s1 не вводили, s1_h_tw консервативен (МКЭ ≤ эталон, 30/30)."""
+    ro = _g(r, "ring_ov") or {}
+    v = ro.get("M_ov")
+    s = (f"{float(v):g}" if v else "—") + mark_code(r, "M_ov")
+    return s + (" (s1 консервативно)" if str(ro.get("by")) == "прочность" else "")
 
 
 def cells(r):

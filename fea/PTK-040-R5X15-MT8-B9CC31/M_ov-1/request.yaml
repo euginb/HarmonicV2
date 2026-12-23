@@ -1,0 +1,58 @@
+run:
+  date: 2026-12-23 10:05
+  case: PTK-040-R5X15-MT8-B9CC31
+  steps: 1
+  deck_sha: bad612ce1cbce758b0b6181bb35727823cd86aa20d4bf14118b8a1880c7871d2
+  dat_sha: e2c01e25d14a3b208ff8386c7c4ca75d058831d192224cc4b476c53d8aecd5ce
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-040-R5X15-MT8-B9CC31
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 40
+    z: 41
+    a_w: 1.0
+    R_sum: 87.75
+    d_root: 182.5
+    t: 10.25
+    b: 15.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 21.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10636
+    b_Rc: 0.15564
+    n: 40
+    depth_t: 0.19512
+    L_Rc: 0.9235
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  hash: dfd3ceb077
+status: done
+created: '2026-12-23'
+exec:
+  id: PTK-040-R5X15-MT8-B9CC31
+  u: 40
+  roller: R_D5x16
+  D: null
+  B: null
+  M: 707.8
+  M_by: сепаратор

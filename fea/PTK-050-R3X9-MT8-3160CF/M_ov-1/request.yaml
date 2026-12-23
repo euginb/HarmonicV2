@@ -1,0 +1,58 @@
+run:
+  date: 2026-12-23 10:06
+  case: PTK-050-R3X9-MT8-3160CF
+  steps: 1
+  deck_sha: efba3967418b75d8ab9f7bee0c26e793b2aae39937ebc5a1ef306eb449fb2097
+  dat_sha: d4b8cadb4cbb301b3f1b076f84d4ebab9c12b1b04cf656840010bda85a2ed573
+  ccx_rc: 0
+  parse_rc: 0
+  result_rc: 0
+  why: ''
+kind: C
+form: M_ov/1
+config: PTK-050-R3X9-MT8-3160CF
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 50
+    z: 51
+    a_w: 0.6
+    R_sum: 88.75
+    d_root: 181.7
+    t: 10.65
+    b: 9.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 11.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.11074
+    b_Rc: 0.09358
+    n: 50
+    depth_t: 0.11268
+    L_Rc: 0.5095
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  hash: 2126db27bd
+status: done
+created: '2026-12-23'
+exec:
+  id: PTK-050-R3X9-MT8-3160CF
+  u: 50
+  roller: R_D3x8
+  D: null
+  B: null
+  M: 322.1
+  M_by: сепаратор

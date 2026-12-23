@@ -177,7 +177,7 @@ def run_ptk(prices):
                      f"{(r['holes'] + ' (' + r['mount'] + ')') if r['holes'] else '—'} | "
                      f"{r['ring_variants'] or '—'} | {r['d_bc']} | {r['d_out']} | "
                      f"{r['width']} | {r['sep_t'] or '—'} | {web or '—'} | {m} | "
-                     f"{fea.cells(r)[0]} | {fea.cells(r)[1]} | {sep} | "
+                     f"{fea.cells(r)[0]} | {fea.cells(r)[1]} | {fea.ring_pos(r)} | {sep} | "
                      f"{r['M_req'] or '—'} | {l10h} | {t_eq} | {ratio} | {m18} | {r['t_hold']} | "
                      f"{(r['sep_mat'] or {}).get('ref') or '—'} | {st} |")
         tag = f"- u={r['u']}, {r['roller']}, {r['gen']}: "
