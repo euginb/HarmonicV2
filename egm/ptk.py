@@ -1422,13 +1422,9 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.warnings.append("венец .01: схема pack — венцы связаны на радиальный сдвиг; верно "
                               "только при торцевых зубьях (Д-144, CP-134), оценка до МКЭ (OQ-51)")
         if lim.ring_ov_mode == "mono":
-            if fea.status(fea.ring_key(r, lim), fea.registry(lim))["status"] == fea.ST_OK:
-                r.warnings.append("венец .01: mono — оболочка (Власов + кручение, Сен-Венан 0.63), "
-                                  "сверено K-mono (Д-264)")
-            else:
-                r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
-                                  f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
-                                  f"(CP-136c, OQ-51)")
+            r.warnings.append(f"венец .01: схема mono — монолит-оболочка (Власов), опора — "
+                              f"{lim.ring_teeth} торцевых зубьев у ряда 1; оценка до K-mono "
+                              f"(CP-136c, OQ-51)")
             if mono and lim.d_out_max and d1 < lim.d_out_max - 1e-9:
                 r.warnings.append(f"венец .01: D {d1:g} < {lim.d_out_max:g} — наружный Ø точится, "
                                   f"стенка {(d1 - d_root) / 2:.2f} мм; тонкая стенка — после Р-2, "
@@ -1490,6 +1486,11 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.ring_ov, r.fea["M_ov"] = fea.ring_status(r, lim)   # CP-139 (Д-155): метка, C
             r.M_ov = r.ring_ov["M_ov"]
             cand.append((r.M_ov, "венец (овализация)"))
+            if r.fea["M_ov"].get("status") == fea.ST_OK:        # Д-266: K-mono сверено — статусный текст
+                r.warnings = [("венец .01: mono — оболочка (Власов + кручение, Сен-Венан 0.63), "
+                               "сверено K-mono (Д-264)")
+                              if (w.startswith("венец .01: схема mono —") and "оценка до K-mono" in w)
+                              else w for w in r.warnings]
         sep_in = (r.sep, t["k_sep"], D, rol["l"], rol.get("type", "roller"), lim.rows, R, a, lim,
                   mat)
         ref = {}
