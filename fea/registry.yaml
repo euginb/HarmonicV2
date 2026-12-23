@@ -1,7 +1,7 @@
 # fea/registry.yaml — производный индекс (CP-139, Д-155). НЕ ПРАВИТЬ:
 # python -m egm.fea --build; источник — fea/<ID>/<Р>/result.yaml
 rev: 1
-calib_rev: afff23ab
+calib_rev: 88c56908
 runs:
 - run: PTK-010-R6X8-10M5P2-F95440/M_ov-1
   path: PTK-010-R6X8-10M5P2-F95440/M_ov-1
@@ -86,8 +86,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.037649
+    w1: 1.012633
   status: accepted
   bc: harm
   usable: true
@@ -220,11 +221,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.039521
-  status: returned
+    w1: 1.018154
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-020-R7X21-MT8-EEC489/M_ov-1
@@ -244,11 +246,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.04168
-  status: returned
+    w1: 1.010675
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-020-R8X16-22M6P2-E959D8/M_ov-1
@@ -290,11 +293,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.031192
-  status: returned
+    w1: 1.011235
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-020-R8X8-10M5P2-7F8C53/M_ov-1
@@ -380,8 +384,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.071102
+    w1: 1.012699
   status: accepted
   bc: harm
   usable: true
@@ -492,11 +497,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.042391
-  status: returned
+    w1: 1.011741
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R6X6-22M6P2-8CAD32/M_ov-1
@@ -626,8 +632,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.064109
+    w1: 1.010725
   status: accepted
   bc: harm
   usable: true
@@ -650,11 +657,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.043605
-  status: returned
+    w1: 1.010416
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R7X18-MT8-4E5345/M_ov-1
@@ -674,11 +682,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.041907
-  status: returned
+    w1: 1.01072
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R7X20-10M5P2-BCC6E4/M_ov-1
@@ -808,11 +817,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.036151
-  status: returned
+    w1: 1.011244
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R7X21-MT8-01859D/M_ov-1
@@ -832,11 +842,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.036759
-  status: returned
+    w1: 1.011378
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R7X8-22M6P2-3AAB23/M_ov-1
@@ -878,8 +889,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.076766
+    w1: 1.012128
   status: accepted
   bc: harm
   usable: true
@@ -990,11 +1002,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.044469
-  status: returned
+    w1: 1.010442
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R8X16-MT8-3D594A/M_ov-1
@@ -1014,11 +1027,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.047284
-  status: returned
+    w1: 1.011011
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R8X17-MT8-8EEE22/M_ov-1
@@ -1038,11 +1052,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.049677
-  status: returned
+    w1: 1.010656
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R8X19-MT8-7335E9/M_ov-1
@@ -1062,11 +1077,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.038281
-  status: returned
+    w1: 1.01085
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-032-R8X8-22M6P2-3A5D4B/M_ov-1
@@ -1108,8 +1124,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.06047
+    w1: 1.01104
   status: accepted
   bc: harm
   usable: true
@@ -1132,8 +1149,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.06047
+    w1: 1.01104
   status: accepted
   bc: harm
   usable: true
@@ -1156,8 +1174,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.064679
+    w1: 1.011852
   status: accepted
   bc: harm
   usable: true
@@ -1180,8 +1199,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.063335
+    w1: 1.012636
   status: accepted
   bc: harm
   usable: true
@@ -1226,8 +1246,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.076936
+    w1: 1.013931
   status: accepted
   bc: harm
   usable: true
@@ -1250,11 +1271,12 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.047502
-  status: returned
+    w1: 1.009878
+  status: accepted
   bc: harm
-  usable: false
+  usable: true
   partial: false
   why: ''
 - run: PTK-040-R6X6-22M6P2-6A2755/M_ov-1
@@ -1406,8 +1428,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.07878
+    w1: 1.01325
   status: accepted
   bc: harm
   usable: true
@@ -1452,8 +1475,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.072175
+    w1: 1.012546
   status: accepted
   bc: harm
   usable: true
@@ -1476,8 +1500,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.077312
+    w1: 1.015697
   status: accepted
   bc: harm
   usable: true
@@ -1500,8 +1525,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.077168
+    w1: 1.013384
   status: accepted
   bc: harm
   usable: true
@@ -1546,8 +1572,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.125032
+    w1: 1.019551
   status: accepted
   bc: harm
   usable: true
@@ -1636,8 +1663,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.080516
+    w1: 1.014828
   status: accepted
   bc: harm
   usable: true
@@ -1660,8 +1688,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.098597
+    w1: 1.018864
   status: accepted
   bc: harm
   usable: true
@@ -1684,8 +1713,9 @@ runs:
     mode: mono
     N: 8
     tw: 1.0
+    te: 0.63
   C:
-    w1: 1.141966
+    w1: 1.023358
   status: accepted
   bc: harm
   usable: true

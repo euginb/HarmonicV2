@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from egm import fea                                   # noqa: E402
 
+AMP_MAJOR = 0.05     # Д-263: главная пара — |ref| ≥ 5 % общего max → окно C (Д-185)
+RES_MINOR = 0.02     # Д-263: малая пара — |got − ref| ≤ 2 % общего max (векторно)
+
 FL = re.compile(r"[-+]?\d\.\d+E[-+]\d+", re.I)
 
 
@@ -135,15 +138,23 @@ def main(argv):
                 s_fe = max(s_fe, wmax(dft(st, N, range(2, 13))))
     amax = max(math.hypot(*v) for r in ref_all.values() for v in r.values())
     mmax = {mm: max(math.hypot(*r.get(mm, (0.0, 0.0))) for r in ref_all.values()) for mm in ms}   # Д-257
+    res_max = 0.0
     ok = True
     for row, ref in ref_all.items():
         hh = {}
         for mm, (ra, rb) in ref.items():
             ga, gb = got_all[row][mm]
             e = {"ref_a": ra, "ref_b": rb, "got_a": ga, "got_b": gb}
-            if mmax[mm] >= 0.01 * amax and math.hypot(ra, rb) >= 0.05 * mmax[mm]:   # Д-257
+            ar = math.hypot(ra, rb)
+            if mmax[mm] >= 0.01 * amax and ar >= 0.05 * mmax[mm]:   # Д-257: отбор пары
                 c = (ga * ra + gb * rb) / (ra * ra + rb * rb)
-                e.update(ratio=round(c, 6), ok=fea.C_MIN <= c <= fea.C_MAX)
+                e["ratio"] = round(c, 6)
+                if ar >= AMP_MAJOR * amax:                          # Д-263: главная — окно C
+                    e.update(cls="major", ok=fea.C_MIN <= c <= fea.C_MAX)
+                else:                                               # Д-263: малая — невязка
+                    res = math.hypot(ga - ra, gb - rb) / amax
+                    e.update(cls="minor", res=round(res, 6), ok=res <= RES_MINOR)
+                    res_max = max(res_max, res)
                 ok &= e["ok"]
             hh[mm] = e
         rows.append({"row": row, "harm": hh})
@@ -151,7 +162,10 @@ def main(argv):
     wref = max(wmax(h) for h in ref_all.values())
     out = {"basis": "rows", "bc": m.get("bc", "clamp"), "steps": [{"name": "load"}], "rows": rows,
            "amp_min": 0.05 * amax,
-           "amp_rule": "|ref| ≥ 5 % max по гармонике; гармоника ≥ 1 % общего max (Д-257)",
+           "amp_rule": ("отбор: |ref| ≥ 5 % max гармоники, гармоника ≥ 1 % общего max (Д-257); "
+                        "главная |ref| ≥ 5 % общего max — C ∈ [0.7; 1.4]; малая — "
+                        "|got − ref| ≤ 2 % общего max (Д-263)"),
+           "res_max_minor": res_max,
            "w_max_fe": wfe, "w_max_ref": wref, "C_w1": wfe / wref, "ok": bool(ok)}
     if S and (m.get("s1_h") or m.get("s1")):
         sf = m.get("s1_h") or m["s1"]
@@ -210,6 +224,34 @@ def self_test():
     assert "s1_info" not in out                        # STRESS нет — s1 не считается
     assert out["bc"] == "clamp" and "amp_rule" in out  # Д-257: нет bc в шапке — старая дека (clamp)
     assert "ratio" not in out["rows"][0]["harm"][2]    # Д-257: m = 2 нулевой — вне приёмки
+    # Д-263: малая пара (|ref| < 5 % общего max) — по невязке: got повёрнут на 90° → ratio ≈ 0, ok по res
+    A2, a4 = 1e-3, 1.2e-5
+    xyz2, disp2, nd2 = {}, {}, 0
+    for j in (0, 2, 4):
+        r = Rc - t / 2 + t * j / (2 * nr)
+        for i in range(N):
+            th = 2 * math.pi * i / N
+            for z in ze:
+                nd2 += 1
+                xyz2[nd2] = (r * math.cos(th), r * math.sin(th), z)
+                u = A2 * math.cos(2 * th) + a4 * math.sin(4 * th)
+                disp2[nd2] = (u * math.cos(th), u * math.sin(th), 0.0)
+    l2 = ["    2C"] + [" -1%10d" % n + "".join("%12.5E" % v for v in xyz2[n]) for n in xyz2]
+    l2 += [" -3", " -4  DISP        4    1"] + [" -1%10d" % n + "".join("%12.5E" % v for v in disp2[n]) for n in disp2] + [" -3"]
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        (d / "job.frd").write_text("\n".join(l2) + "\n", encoding="latin-1")
+        (d / "job.inp").write_text("** fea_inp " + json.dumps(
+            {"case": "K-mono", "N": N, "Rc": Rc, "t": t, "ze": ze, "j": 0, "bands": {"1": [0.0, 8.0]}}), encoding="utf-8")
+        (d / "load.yaml").write_text(yaml.safe_dump(
+            {"mode": "mono", "cases": [{"j": 0, "bodies": [], "rows_w": [
+                {"row": 1, "z0": 0.0, "z1": 8.0, "m": [2, 4], "a": [A2, a4], "b": [0.0, 0.0]}]}]}), encoding="utf-8")
+        main(["--inp", str(d / "job.inp"), "--frd", str(d / "job.frd"), "-o", str(d / "check.yaml")])
+        o2 = yaml.safe_load((d / "check.yaml").read_text(encoding="utf-8"))
+    h2, h4 = o2["rows"][0]["harm"][2], o2["rows"][0]["harm"][4]
+    assert h2.get("cls") == "major" and h2["ok"] is True and abs(h2["ratio"] - 1.0) < 1e-4, h2
+    assert h4.get("cls") == "minor" and abs(h4["ratio"]) < 1e-3 and h4["ok"] is True, h4
+    assert abs(o2["res_max_minor"] - math.hypot(a4, a4) / A2) < 1e-5 and o2["ok"] is True, o2["res_max_minor"]
     return True
 
 

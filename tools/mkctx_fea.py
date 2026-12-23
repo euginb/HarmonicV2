@@ -80,8 +80,8 @@ def main():
     ap = argparse.ArgumentParser(description="CTX-профиль «fea» (Д-254)")
     ap.add_argument("--base", required=True, help="база диффа (main после мерджа rev21.6)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--date", default="2026-12-19")
-    ap.add_argument("--label", default="rev21.7")
+    ap.add_argument("--date", default="2026-12-22")
+    ap.add_argument("--label", default="rev22.3")
     ap.add_argument("--print-profile", action="store_true")
     a = ap.parse_args()
     if a.print_profile:
@@ -91,9 +91,9 @@ def main():
     out = []
     add = out.append
     name = Path(a.out).stem
-    add(f"""# {name} — профиль «fea»: код МКЭ-сверки (CP-144, Д-254…Д-261)
+    add(f"""# {name} — профиль «fea»: код МКЭ-сверки (CP-144, Д-254…Д-263)
 
-Дата: {a.date}. База диффа: **{a.base}** (main после PR rev22.0, 6cd848b), голова: **{head}** (ветка {git("branch", "--show-current").strip()}).
+Дата: {a.date}. База диффа: **{a.base}** (main после PR rev22.1, 087057e; rev22.2 — 4409a5e), голова: **{head}** (ветка {git("branch", "--show-current").strip()}).
 Профиль: {", ".join(PROFILE["full"])};
 выдержки `egm/ptk_force.py` ({", ".join(PROFILE["funcs"]["egm/ptk_force.py"])});
 прогон {PROFILE["run"]}; `fea/registry.yaml`; Д-249…; шаг 7 CP-139; строки конфигов {", ".join(PROFILE["cfg_ids"])}.
@@ -102,42 +102,35 @@ def main():
 Не входит: {"; ".join(PROFILE["exclude"])}.
 """)
     add("""
-## 0. 19EF1A harm принят (Д-260); Д-261 — C mono относительно tw эталона, NSUP, s1_h_tw
+## 0. Д-263: Сен-Венан в T_m эталона (te = 0.63), главная/малая пара check; C.s1 закрыт консервативно
 
-Ответ М rev22.1 (Д-261) на вопросы rev22.0. Код Д-261 — коммит rev22.1 (см. §1.2), PR #117 (rev22.0 → main) слит (6cd848b).
-- **Ответы М:** (1) RF NTOOTH ≠ 0 ожидаемо: 0.48 Н = 0.24 % Σ|F| (195.9 Н); проверка — NSET `NSUP` =
-  зубья ∪ все узлы срединной окружности z = 0 (нагрузка туда не попадает, z0 > 0); приёмка
-  |ΣRF_NSUP| ≤ 1e−6·Σ|F|; RF NTOOTH — справочно. (2) Ряд 1 = 0.909 — краевой эффект моментной
-  теории: 1/λ = √(Rc·t)/3^¼ ≈ 20.6 мм (19EF1A: Rc·t = 77.225·9.55); полоса ряда 1 (3…24 мм) в слое,
-  ряд 2 (29…50) уже вне; w(0) на зубьях = m = 4, 8, 12 и m = 0 (полуразность 3.9e−6 ≈ a4 = 3.83e−6);
-  C_w1 определяется рядом 4 → на калькулятор не влияет. Критерий: Д-185 [0.7; 1.4]; диагностически
-  ряды с z0 > 1.5/λ — 0.9…1.15; внутри слоя — ≥ 0.7. (3) C.s1 не вводить: сравнивать fe с
-  `s1_h_tw` (ring_unit tw = 1, nu = 0) — без ccx; C.s1 только если 30/30 ratio_tw ∈ [0.7; 1.4] и
-  разброс ≤ ±10 %. (4) ring_twist = 1 — проверенная модель (tw = 0 консервативен в 1.3…1.8 раза по
-  m = 2); порядок: патч → 29 дек → 30/30 → реестр → карта ID tw 0→1 → решение З → fea_apply.
-  (5) после 30/30 паритет mono закрыт; OQ-51 закрыт для M_ov mono; OQ-79 открыт; s1 открыт.
-- **Ошибка смысла C (найдена М):** C.w1 = 1.0376 — относительно эталона с кручением (tw = 1), а
-  калькулятор считает tw = 0 (податливее ~1.7×; относительно tw = 0 C ≈ 0.59). ring_key разницы не
-  видел → у 19EF1A стояло [✓w] при tw = 0. Д-261: `tw` входит в cat mono-ключа (хэш не меняется);
-  `s1_h` тоже при tw = 0 → в formula добавлен `s1_h_tw` (19EF1A: 0.103292 → 0.069379, w1_tw 5.848e−05).
-- **Патч Д-261:** `egm/fea.py` — `ring_key(..., tw)`, `build_registry` (tw из bc у старых mono),
-  `status` (та же геометрия/хэш, другая категория → ST_EXT), `ring_load` (ut = ring_unit tw_f, nu 0),
-  `_ring_formula` → s1_h_tw, w1_tw; `tools/fea_inp.py` — NSET NSUP (зубья + окружность z = 0),
-  *NODE PRINT NSUP RF TOTALS=YES, meta nsup, check/report/self_test; `tools/fea_rows.py` — s1_info
-  formula_tw, ratio_tw; `tools/fea_result.py` — ratio_tw, tw: 1.0; `tools/fea_pin_diag.py` — max_res_z25.
-- **Приёмка патча:** хэши 30 mono те же (19EF1A 5d541dabc8), formula w1/s1/s1_h те же (calc бит в бит);
-  19EF1A в реестре cat {mode mono, N 8, tw 1.0}, usable; ключ калькулятора tw 0.0 → «экстраполяция»
-  [⚠]; реестр 74, calib_rev c052c732 (usable 45); egm.fea --check ok; fea_inp --check — только 5
-  предсуществующих K-free ΣMz.
-- **19EF1A после Д-261:** load.yaml переэкспортирован; check.yaml пересчитан по прежнему job.frd
-  (C_w1 1.0376, ok True); result.yaml: C 1.037649, tw 1.0, s1_info ratio 0.6364, ratio_tw 0.9475;
-  дека не тронута (deck_sha 8ad8d053). pin_diag harm: maxres 1.32e−6, max_res_z25 = 1.32e−06.
-- **29 дек** пересобраны (run 3): NSET NSUP (D17A6B: 192 узла) + *NODE PRINT NSUP; 19EF1A — без изменений.
-
-Читать по порядку: §11 (вопросы) → §1.2 (дифф Д-261) → §7.4 check.yaml 19EF1A → §2 build_mono / fea_rows.py.
+Ответ М rev22.3 (Д-263) на вопросы rev22.2. Патч Д-263 — HEAD ветки rev22.2 (см. §1.2), прямой коммит без PR.
+- **Главное:** 13 отказов — шум у шарнира (19EF1A без отсечки дал бы 0.14 / 0.73 / 1.01 / 1.07; невязка m = 3 ряда 1 =
+  0.086 % max, фаза 76°). Рост C_w1 на коротких шагах — систематическая ошибка эталона: поправка Сен-Венана к
+  кручению полосы J = L·t³/3·(1 − 0.63·t/L); ring_twist = 1 без неё включать нельзя.
+- **Шаг (0) до патча:** ΔC = f_T·0.63·t/L/(1 − f_T·0.63·t/L), f_T = x/(1+x), x = 6Rc²/(m²L²), L = b, m = 2:
+  corr(C_w1 − 1, ΔC) = 0.997; C/(1+ΔC) 1.0069…1.0174, mean 1.0093, sd 0.0020 (порог ±2.5 %) → подтверждено.
+- **Ответы М:** 1) отбор пар Д-257 не меняется; главная пара (|ref| ≥ 5 % общего max) — окно C [0.7; 1.4];
+  окна по слоям — только диагностика; малая пара — |got − ref| ≤ 0.02·max|ref| векторно. 2) короткие шаги —
+  поправка к эталону; C_w1 1.0…1.1 — прогноз; после поправки окно 0.97…1.06, остаток ~1 % (сдвиг t/Rc 0.124).
+  3) C.s1 закрыт консервативно (ratio_tw 0.511…0.948, все < 1); пометка в метке M_s-строк. 4) ring_twist = 1
+  с ring_tw_edge = 0.63; перепрогон 30 не обязателен — новые деки только для изменившихся хэшей (sweep).
+  5) OQ-51 закрыт для M_ov mono после 30/30; OQ-79 открыт; s1 закрыт.
+- **Патч Д-263:** `egm/ptk_force.py` (mono_infl te: ключ кэша + T_m·max(0, 1 − te·t/L); ring_rows / ring_rows_check /
+  ring_unit — проброс te; self_test), `egm/fea.py` (ring_key te → cat.te; build_registry te; ring_load
+  te_f = ring_tw_edge_fea 0.63, rows_w_edge, ut / rows_w с te; self_test), `egm/ptk.py` (PtkLimits ring_tw_edge 0.0,
+  ring_tw_edge_fea 0.63; te в ring_unit только при ring_twist; digest — дефолты pop), `specs/ptk_input.yaml`,
+  `tools/fea_rows.py` (AMP_MAJOR 0.05, RES_MINOR 0.02; major — окно C, minor — невязка; res_max_minor; self_test),
+  `tools/fea_result.py` (doc.te).
+- **Приёмка патча:** self_test 5/5; хэши 30 mono не изменились; calc бит в бит (ring_twist = 0, ring_tw_edge = 0);
+  30 load.yaml переэкспортированы (rows_w_edge 0.63, cat.te 0.63: 19EF1A s1_h_tw 0.069379 → 0.070185, w1_tw
+  5.848e−05 → 5.991e−05; C79CD0 0.022991 → 0.023711, 1.61868e−05 → 1.80463e−05); реестр 74 / calib_rev afff23ab /
+  usable 61 (44 free + 17 mono harm), cat mono старых result {mode, N, tw 1.0, te 0.0}; `egm.fea --check` ok;
+  `fea_inp --check` — те же 5 K-free ΣMz.
+- **Дальше:** З — пересчёт check/result по .frd (30 mono): 30/30 ok, res_max_minor ≤ 0.02, C_w1 0.97…1.06,
+  m = 4 1.00…1.015 → реестр; SA — карта ID при ring_twist = 1, ring_tw_edge = 0.63 (Д-172), sweep, пометка
+  «s1 консервативно»; З — решение; fea_apply.
 """)
-
-
     add("\n## 1. Состояние git\n\n```\n" + git("log", "--oneline", "-10") + "```\n")
     add("\n## 1.1 Диффстат " + a.base + "..HEAD\n\n```\n" + git("diff", "--stat", f"{a.base}..HEAD") + "```\n")
     add("\n## 1.2 Дифф кода " + a.base + "..HEAD (egm, tools, fea/run_queue.py)\n\n```diff\n"
@@ -215,24 +208,22 @@ def main():
     add("\n## 10. План: CP-139, шаг 7 (контекст ±12 строк)\n\n```\n"
         + "\n".join(plan[max(0, j - 12):j + 12]) + "\n```\n")
     add("""
-## 11. Вопросы к М — rev22.1 (после Д-261: 29 дек run 3 с NSET NSUP готовы к прогону)
+## 11. Вопросы к М — rev22.3 (Д-263 применён: te = 0.63 в эталоне, малая пара — невязка; пересчёт check по .frd — у З)
 
-1. **Окно приёмки по краевому слою.** 1/λ = √(Rc·t)/3^¼ (ν = 0) — верно для моментной теории при
-   линейном по z W? Для коротких шагов (u = 50/63, R3X9) ряд 2 попадает в 1.5/λ: применяем правило
-   z0 > 1.5/λ → окно 0.9…1.15, иначе ≥ 0.7 (Д-185)? z0 берём из load.yaml rows_w (z0 = z_c − b/2)?
-2. **Карта ID tw 0→1.** Порядок SA: пересчёт `calc` с ring_twist = 1 по 30 mono-строкам (ring_ov →
-   mono_infl с T_m; ring_fit подбирает D заново) → сравнение D, M_w, M, ID; строки с изменившимся ID —
-   новая запись по Д-172, старый ID → маппинг «было → стало». Подтвердить, что это правильный порядок
-   и что fea_apply остаётся false до решения З; оценка, у скольких из 30 mono-строк D уменьшится
-   (ожидаемо — у большинства, M_w ×1.3…1.8 по m = 2 → ring_fit подберёт меньший D)?
-3. **C.s1 после 30/30.** Если ratio_tw всех 30 в [0.7; 1.4] и разброс ≤ ±10 % — вводить C.s1 =
-   {w1, s1} в result.yaml? check_run/QTY допускает s1 для M_ov/1? apply_ring уже берёт C.s1 для
-   M_s/s_k — включать его в ту же карту fea_apply или отдельной?
-4. **fea_apply после 30/30.** Применять C.w1 ко всем mono-строкам (C ≈ 1.0…1.1, fea_c_dead 0.02 →
-   M_w −3…10 %)? M_s пока без C.s1 (C_s = 1)? Подтвердить, что free/pack-строки не затрагиваются
-   (их C — прежние 44 free).
+1. **Остаток после поправки.** C/(1+ΔC) = 1.0069…1.0174 (mean 1.0093, sd 0.0020): оставить в C_w1 (per-run,
+   как есть) или вычесть как систематическую поправку эталона (тогда C ≈ 1.000 ± 0.5 %)? Сдвиг — поперечный
+   (t/Rc), с шагом не связан.
+2. **Порядок после пересчёта.** После fea_rows / fea_result на .frd (cat.te 0.63, tw 1.0): реестр usable 74 =
+   44 + 30; ключ калькулятора (ring_twist 0.0 → cat.te 0.0) → ST_EXT. Подтвердить: карта ID при ring_twist = 1,
+   ring_tw_edge = 0.63 (Д-172) → D, M_w, M, ID; у кого хэш/ID изменился — sweep и новые деки; у кого нет —
+   прогон переносится (ST_OK по хэшу, cat te 0.63 = калькулятор)?
+3. **Малая пара — невязка.** После пересчёта у 13 (ряд 1, m = 3) ожидаем res 1.1…2.0 % ≤ 2 %. Если у строки
+   res > 0.02 — разбирать строку? Порог отбора 1 % (Д-257) не меняем — m = 3 у 19EF1A (0.83 %) по-прежнему не
+   считается?
+4. **Метка «s1 консервативно».** Строки, где M ограничен по прочности (M_s): добавить в метку «s1 консервативно
+   (МКЭ ≤ эталон, 30/30)» — достаточно текста в mark/why или отдельное поле fea-метки? fea_apply — C.w1 всем
+   mono-строкам (fea_c_dead 0.02; часть C ≈ 1.00…1.04 → мёртвая зона), s1 не трогаем?
 """)
-
     text = "".join(out)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(text, encoding="utf-8")
