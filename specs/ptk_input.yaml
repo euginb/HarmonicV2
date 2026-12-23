@@ -373,11 +373,11 @@ limits:
   # CP-139 (Д-259): кручение оболочки в mono_infl калькулятора: 0 — Власов (как до приёмки
   #   K-mono), 1 — с кручением (после приёмки, решение З); не в ID. ring_twist_fea — то же
   #   для эталона rows_w (K-mono): 1 — эталон с кручением.
-  ring_twist: 0.0
+  ring_twist: 1.0
   ring_twist_fea: 1.0
   # Д-263: поправка Сен-Венана к T_m полосы со свободными торцами: J = L·t³/3·(1 − 0.63·t/L);
   #   калькулятор — 0.63 вводится вместе с ring_twist = 1 (решение З); не в ID; ring_tw_edge_fea — эталон rows_w.
-  ring_tw_edge: 0.0
+  ring_tw_edge: 0.63
   ring_tw_edge_fea: 0.63
   ring_teeth: 8                 # CP-136 (Д-152): зубьев венец–крышка у ряда 1, опора mono; в ID — MT<N>
   ring_grade: ""

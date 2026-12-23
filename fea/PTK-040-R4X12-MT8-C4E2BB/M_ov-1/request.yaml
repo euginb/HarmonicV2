@@ -1,0 +1,49 @@
+run: PTK-040-R4X12-MT8-C4E2BB__M_ov_1
+kind: C
+form: M_ov/1
+config: PTK-040-R4X12-MT8-C4E2BB
+geom_sha: ''
+key:
+  limiter: M_ov
+  form: M_ov/1
+  params:
+    n: 40
+    z: 41
+    a_w: 0.8
+    R_sum: 88.9
+    d_root: 183.4
+    t: 9.8
+    b: 12.0
+    mode: mono
+    rows: 4
+    phases:
+    - 0.0
+    - 90.0
+    - 180.0
+    - 270.0
+    N: 8
+    pitch: 16.0
+    row_gap: 1.0
+    z_h: 6.0
+  coords:
+    t_Rc: 0.10145
+    b_Rc: 0.12422
+    n: 40
+    depth_t: 0.16327
+    L_Rc: 0.7143
+  cat:
+    mode: mono
+    N: 8
+    tw: 1.0
+    te: 0.63
+  hash: 524a518535
+status: pending
+created: '2026-12-23'
+exec:
+  id: PTK-040-R4X12-MT8-C4E2BB
+  u: 40
+  roller: R_D4x12
+  D: null
+  B: null
+  M: 458.9
+  M_by: сепаратор
