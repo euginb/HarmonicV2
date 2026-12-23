@@ -106,6 +106,7 @@ def main(argv):
         bad += rc != 0
     print(f"готово: {len(todo) - bad}, с ошибкой: {bad}")
     print("дальше: check.yaml и result.yaml рядом с заявкой, fea/registry.yaml пересобран (Д-185)")
+    print("        тот же .frd, но новый эталон/критерий (без ccx) — python tools/fea_recheck.py (Д-263)")
     return 1 if bad else 0
 
 

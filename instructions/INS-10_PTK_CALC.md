@@ -183,6 +183,32 @@ python fea/run_queue.py --ccx /путь/к/ccx       # прогон ccx по в�
 Итог каждого расчёта — `check.yaml` и `result.yaml` (C = МКЭ/формула, Д-185) рядом с заявкой,
 строка в `fea/RUNS-QUEUE.md` и пересобранный `fea/registry.yaml`.
 
+### 3.5.1 Пересчёт по готовым `.frd` без ccx (Д-263)
+
+Если деки, ГУ и сетка не менялись, а поменялся эталон `rows_w` или критерий приёмки
+(Д-263: поправка Сен-Венана `ring_tw_edge_fea = 0.63` в `rows_w` и `cat.te`; малая пара
+проверяется по невязке |got − ref| ≤ 2 % общего max, `RES_MINOR`), решать МКЭ заново не нужно —
+`check.yaml` и `result.yaml` пересобираются из того же `job.frd`. Только K-mono (монолит,
+объёмная дека C3D20R, 30 mono-заявок); `.frd` лежат там, где шли прогоны (в репо их нет —
+`fea/**/job.frd` в `.gitignore`), поэтому запускать на машине с прогонами:
+
+```
+python tools/fea_recheck.py --dry-run             # план: у кого .frd есть, у кого нет
+python tools/fea_recheck.py --id PTK-010-R8X21-MT8-19EF1A   # одна заявка (или префикс ID)
+python tools/fea_recheck.py                       # все K-mono-заявки с job.frd
+```
+
+По каждому `fea/<ID>/M_ov-1`: сверка пары «дека ↔ прогон» — `sha256(job.inp)` (как есть, LF и
+CRLF: дека могла ходить через Windows) против `request.yaml → run.deck_sha`; `tools/fea_rows.py`
+→ `check.new.yaml`, сверка `w_max_fe` с прежним `check.yaml` (тот же `.frd`; иначе отказ,
+`check.yaml` не тронут) и `→ check.yaml`; `tools/fea_result.py --request` → `result.yaml`;
+в конце один раз пересобирается `fea/registry.yaml` и печатается сводка приёмки (ok, C_w1,
+`res_max_minor`, m = 4; ожидание Д-263: 30/30 ok, `res_max_minor` ≤ 0.02, C_w1 0.97…1.06,
+m = 4 1.00…1.015). Код возврата 0 — все пересчитанные ok и нет отказов/пропусков.
+`--force` — без проверки пары «дека ↔ прогон», `--no-registry` — не пересобирать реестр,
+`--base` — другая папка прогонов. Сборный венец на болтах (K-free / K-pack, кольцо B32) —
+не этот инструмент: там СТАРЫЙ `tools/fea_parse.py`, пересчёт `--frd` вручную.
+
 ## 4. Шаг 2 — «Проработка» (`python main.py design`)
 
 ### Вход
