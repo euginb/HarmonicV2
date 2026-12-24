@@ -10,6 +10,7 @@ import re
 
 from egm import materials as MAT
 from egm import ptk_join
+from egm import bearings as _bg
 
 SUP = {"tau_allow": 25.0, "hub_wall": 2.0, "seat_wall": 2.0, "ring_w": 2.0,
        "lip": 1.0, "cup_t": 2.0, "ax_gap": 0.5, "nut_h": 4.0, "out_ext": 2.0, "pin_wall": 1.0,
@@ -145,7 +146,7 @@ def out_flange(M, oo, bears, b10, o, D_max):
         return None, "нет таблицы screws в vendor_prices.yaml (Д-104)"
     D10 = (b10 or {}).get("D", 0.0)
     n_min = int(o.get("fl_n_min", 3))
-    for _, d9, k9 in _brgs(bears):
+    for _, d9, k9 in _brgs(bears, "hub"):
         b = bears[k9]
         if b["D"] > D_max + 1e-9 or d9 < D10 + 2 * o["hub_wall"] - 1e-9:
             continue
@@ -205,13 +206,17 @@ def bolt_clear(cid):
     return 1.1 * float(m.group(1)) + 0.1 if m else 0.0
 
 
-def _brgs(bears):
-    return sorted(((v["D"], v["d"], k) for k, v in bears.items() if isinstance(v, dict)))
+def _brgs(bears, place=None):
+    """place: 'hub' (.09) | 'in' (.10) — Д-273: tapered|angular не выбираются автоматически."""
+    if place is not None:
+        assert place in _bg.PLACES, place
+    return sorted(((v["D"], v["d"], k) for k, v in bears.items() if isinstance(v, dict)
+                   and (place is None or _bg.allowed(v, place))))
 
 
 def pick_brg(bears, d_min):
     """Наименьший подшипник с d ≥ d_min -> {'id', d, D, B, ...} | None."""
-    for _, d, k in _brgs(bears):
+    for _, d, k in _brgs(bears, "in"):
         if d >= d_min - 1e-9:
             return {"id": k, **bears[k]}
     return None
@@ -221,7 +226,7 @@ def hub_brgs(bears, M, D10, o, D_max):
     """Все .09 на полой ступице по возрастанию D: d ≥ D.10 + 2·hub_wall, D ≤ D_max, τ ≤ [τ]
     -> [(подшипник, τ)]; выбор среди них — по креплению дна-листа .13 (CP-83, _one)."""
     out = []
-    for _, d, k in _brgs(bears):
+    for _, d, k in _brgs(bears, "hub"):
         if d < D10 + 2 * o["hub_wall"] - 1e-9 or bears[k]["D"] > D_max + 1e-9:
             continue
         tau = 16 * M * 1e3 / (math.pi * d ** 3 * (1 - (D10 / d) ** 4))
@@ -262,7 +267,7 @@ def out_shaft(M, oo, keys, bears, b10, o, D_max):
     l_key = float(math.ceil(2 * T / (dd * (kk["h"] - t1) * sa) + kk["b"])) if kk else 0.0
     D10, B10 = (b10 or {}).get("D", 0.0), (b10 or {}).get("B", 0.0)
     c09 = []
-    for _, d9, k9 in _brgs(bears):
+    for _, d9, k9 in _brgs(bears, "hub"):
         b = bears[k9]
         if (b["D"] > D_max + 1e-9 or (d9 - dd) / 2 - t2 < o["hub_wall"] - 1e-9
                 or d9 < D10 + 2 * o["hub_wall"] - 1e-9):

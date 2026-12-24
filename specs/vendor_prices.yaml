@@ -524,6 +524,7 @@ bearings:
     src: cat
     series: '46'
     design: angular
+    alpha: 26
     suffix: Л
     seal: open
     clearance: CN
@@ -545,6 +546,7 @@ bearings:
     - m
     series: '302'
     design: tapered
+    alpha: 15
     suffix: 'J2/Q'
     seal: open
     clearance: CN
@@ -554,6 +556,9 @@ bearings:
     C: 81.6
     C0: 76.5
     Cu: 8.65
+    e: 0.4
+    Y: 1.5
+    Y0: 0.8
     m: 0.475
     n_ref: 6300
     n_lim: 8000
