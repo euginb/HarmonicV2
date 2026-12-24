@@ -20,7 +20,8 @@ TOL = ("P0", "P6", "P5", "P4")
 SRC = ("cat", "gost", "eq", "est", "mem")
 REQ = ("type", "d", "D", "B", "C", "C0", "m", "src")
 OPT = ("series", "design", "suffix", "seal", "clearance", "cl_min", "cl_max", "tol", "n_ref", "n_lim",
-       "Cu", "da", "price", "price_date", "supplier", "est", "m_est", "fit_k", "Lwe", "note")
+       "Cu", "da", "price", "price_date", "supplier", "est", "m_est", "fit_k", "Lwe",
+       "alpha", "e", "Y", "Y0", "note")
 MASS_K = {"ball": 0.66, "roller": 0.87}      # m / сплошное кольцо D×d×B (оценка OQ-73)
 CC0 = {"ball": (0.85, 2.2), "roller": (0.6, 1.4)}
 RHO = 7.85e-6                                # кг/мм³
@@ -28,6 +29,8 @@ SEL = {"rim_brg_b_k": 0.6, "brg_thin_k": 0.12, "brg_cl_k": 0.5,   # Д-200: в I
        "lwe_k": 0.65,        # Д-211: Lwe ролика по умолчанию = lwe_k·B (оценка)
        "ball_sup_k": 0.5}    # Д-211: шарик — обод должен перекрывать ≥ ball_sup_k·B кольца
 CODES = ("STAT", "LIFE", "SPEED", "WIDTH", "THIN", "FIT")   # Д-209: коды причин отказа
+PLACES = ("rim", "gen", "hub", "in")   # Д-273: .18 / gen=bearing / .09 / .10
+AXIAL_OK = frozenset()                 # Д-273: где допускаются tapered|angular (только парой, CP-145) — пока нигде
 # ISO 5753-1, радиальный зазор шариковых радиальных однорядных, мкм: (d свыше, d до), класс -> (min, max).
 # ПО ПАМЯТИ (таблица SKF) — сверить с каталогом поставщика; выведенный зазор всегда с предупреждением.
 ISO_CL_BALL = (
@@ -101,6 +104,12 @@ def axial_hint(b):
     return s.startswith(("36", "46", "66", "70", "72", "73"))
 
 
+def allowed(b, place, ok=AXIAL_OK):
+    """Д-273: tapered|angular — только в местах ok (парная установка с расчётом X/Y)."""
+    assert place in PLACES, place
+    return not axial_induced(b) or place in ok
+
+
 def validate(bears, used=()):
     """-> (errors, warnings). Ошибки валят прогон; предупреждения идут в отчёт."""
     err, warn = [], []
@@ -159,7 +168,11 @@ def validate(bears, used=()):
         if b["type"] == "roller" and b.get("Lwe") is None:
             warn.append(f"{w}: нет Lwe — берётся {SEL['lwe_k']:g}·B (оценка, Д-211)")
         if axial_induced(b):
-            warn.append(f"{w}: конический/радиально-упорный — в gen = rim не допускается (Д-238)")
+            warn.append(f"{w}: конический/радиально-упорный — справочно, автоматический выбор "
+                        f"запрещён в {list(PLACES)} (Д-238, Д-273; пара — CP-145)")
+            no_xy = [f for f in ("e", "Y", "Y0") if b.get(f) is None]
+            if no_xy:
+                warn.append(f"{w}: нет {no_xy} — нужны для расчёта пары (OQ-78)")
         elif axial_hint(b):
             warn.append(f"{w}: серия {b.get('series')} похожа на коническую/радиально-упорную — "
                         f"задайте design (radial | tapered | angular), Д-249")
@@ -168,6 +181,9 @@ def validate(bears, used=()):
     for k in used:
         if k not in bears:
             err.append(f"используемый подшипник {k} отсутствует в каталоге")
+        elif axial_induced(bears[k]):
+            err.append(f"bearings.{k}: конический/радиально-упорный в ptk_configs — "
+                       f"не допускается без парной установки (Д-273)")
         elif bears[k].get("price") in (None, ""):
             warn.append(f"bearings.{k}: используется в ptk_configs, нет price — tie-break по цене "
                         f"не работает (Д-202; OQ-76)")
@@ -276,6 +292,12 @@ def self_test():
     assert axial_hint({"type": "roller", "series": "32"}) and axial_hint({"type": "ball", "series": "46"})
     assert not axial_hint({"type": "ball", "series": "160"}) and not axial_hint(nu)
     assert not axial_hint({"type": "roller", "series": "32", "design": "radial"})
+    tp = {"type": "roller", "design": "tapered"}
+    assert not allowed(tp, "hub") and not allowed(tp, "rim") and allowed({"design": "radial"}, "in")
+    assert allowed(tp, "hub", ok={"hub"})                                       # Д-273
+    tw = {"X": {**nu, "design": "tapered"}}
+    assert any("Д-273" in x for x in validate(tw)[1]), validate(tw)[1]
+    assert any("Д-273" in x for x in validate(tw, used=("X",))[0]), validate(tw, used=("X",))[0]
     e, w = validate({"NU": nu, "B619": b619, "_x": {}}, used=("NU",))
     assert not e and any("C/C0 не проверены" in x for x in w), (e, w)
     for bad, txt in (({**nu, "m": 1255}, "единицы"), ({**nu, "d": 130}, "d < D"),

@@ -1125,8 +1125,9 @@ def bearing(D, R_min, a, bears, lim):
     2(a_ω + ecc_wall_min); при равных D — больший C0. -> (ключ | None, D треб., d треб.)."""
     need_D = 2 * R_min - D
     need_d = lim.shaft_d_min + 2 * (a + lim.ecc_wall_min)
-    fit = sorted((b["D"], -b["C0"], b["d"], b["B"], b.get("price", 1e9), k) for k, b in bears.items()
-                 if not k.startswith("_") and b["D"] >= need_D - 1e-9 and b["d"] >= need_d - 1e-9)
+    fit = sorted((b["D"], -b["C0"], b["d"], b["B"], b.get("price") or 1e9, k) for k, b in bears.items()
+                 if not k.startswith("_") and b["D"] >= need_D - 1e-9 and b["d"] >= need_d - 1e-9
+                 and bearings.allowed(b, "gen"))            # Д-273
     return (fit[0][-1] if fit else None), need_D, need_d
 
 
@@ -1174,7 +1175,7 @@ def rim_pick(Dg, l, a, MB1, need_d, bears, lim, M_tgt=None, hb=0.0):
             continue
         if b["B"] > b_lim + 1e-9 and lim.rim_brg_b_mode == "strict":   # Д-203
             continue
-        if bearings.axial_induced(b):              # Д-238: осевую силу .18 не держит
+        if not bearings.allowed(b, "rim"):         # Д-238/Д-273: осевую силу .18 не держит
             continue
         b_seat = max(l, b["B"])                   # Д-226: бурт обода под кольцо, если B > l
         kind = b.get("type") or "ball"
