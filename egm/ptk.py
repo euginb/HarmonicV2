@@ -132,7 +132,7 @@ class PtkLimits:
     ring_z_gap: float = 0.0       #   CP-135 (Д-267): окружной зазор кармана .07A на сторону, мм; L_so = 2πr_m/N − b − 2·gap
     ring_z_sig_st: float = 400.0  #   статика при k_em·M: [σ_см] грани, МПа (40Х 28…32 HRC, оценка OQ-64)
     ring_z_tau_st: float = 220.0  #   статика: [τ], МПа (оценка OQ-64)
-    ring_z_rf: float = 0.5        #   радиус галтели основания зуба, мм — требование чертежа .01A (концентрация в ring_K)
+    ring_z_rf: float = 0.5        #   радиус галтели основания зуба, мм — технологическое требование (Д-271: чертёж не задаёт; < 0.5 — K не покрывает, Д-268)
     ring_z_seq_st: float = 400.0  # Д-268: статика k_em·M_b: [σ_eq] основания зуба венца, МПа (оценка OQ-64)
     ring_z_th_warn: float = 0.3   # Д-268: предупреждение σ_θ > ring_z_th_warn·[σ] венца
     ring_z_use_fea: float = 0.8   # Д-268: tooth_use выше — нужен МКЭ сектора 45° (C3D10)
@@ -820,6 +820,7 @@ def teeth(d_root, d_out, u, lim):
 
 
 TOOTH_BH = 1.8          # CP-135 (Д-181): конструктивно b_осн ≥ 1.8·h
+RING_Z_CH_CALC = 0.5            # Д-269: фаска, для которой посчитан CP-135 (TECH-10 §5а); > 0.5 — расчёт не проводился
 TOOTH_AX = 0.2          # как ptk_layout.tooth_ax: зазор зуба по торцу кармана .07A, мм
 TOOTH_FLOOR = 3.0       # как ptk_layout.tooth_floor: донышко кармана .07A, мм
 
@@ -898,6 +899,8 @@ def tooth_check(joint, M, u, lim, tA=None, sig_al=None, T_eq=None, f_d=None, k_e
         warn.append(f"зубья .01: галтель r_f {lim.ring_z_rf:g} < 0.5 мм — K не покрывает концентрацию, МКЭ сектора (Д-268)")
     if not sig_al:
         warn.append("зубья .01: [σ] основания по ring_z_sig — нет ring_ov (Д-268)")
+    if float(lim.ring_z_ch) > RING_Z_CH_CALC + 1e-12:
+        warn.append(f"зубья .01: фаска ring_z_ch {lim.ring_z_ch:g} > {RING_Z_CH_CALC:g} мм — расчёт для фасок > {RING_Z_CH_CALC:g} не проводился (TECH-10 §5а, Д-269)")
     return {**out, "tooth_warn": warn, "M_f": round(Mf, 1), "M_R": round(Mf * (u + 1) / u, 1), "sig": round(sig, 1),
             "tau": round(tau, 1), "tau_so": round(tso, 1), "sig_b": round(sig_b, 1),
             "sig_eq": round(seq, 1), "tooth_use": round(use, 3), "tooth_by": by,
@@ -957,8 +960,6 @@ def joint_self_test():
     assert ptk_rim18.self_test()                            # CP-144 работа 4 (Д-198)
     from egm.cad import ptk_rim as _cad_rim                 # объём по модели; STEP — при cadquery
     assert _cad_rim.self_test()
-    return True
-
 
     jt = teeth(174.9, 203.0, 32, lim)                      # CP-135 (Д-181, Д-267): tooth_check
     tz = tooth_check(jt, jt["M_z"], 32, lim)
@@ -973,6 +974,16 @@ def joint_self_test():
     assert "M_pk" in tooth_check(jt, 0.5 * jt["M_z"], 32, lim, k_em=2.0, M_b=jt["M_z"])
     t5 = tooth_check(jt, 0.5 * jt["M_z"], 32, lim, sig_al=None)                    # Д-268: fallback [σ] — предупреждение
     assert t5["sal_src"] == "ring_z_sig" and any("ring_z_sig" in w for w in t5["tooth_warn"]), t5.get("tooth_warn")
+
+    jt1 = teeth(174.9, 203.0, 32, replace(lim, ring_z_ch=1.0))              # Д-269: фаска 1.0 — предупреждение
+    lim1 = replace(lim, ring_z_ch=1.0)
+    t6 = tooth_check(jt1, 0.5 * jt1["M_z"], 32, lim1)
+    assert any("> 0.5" in w for w in t6["tooth_warn"]), t6["tooth_warn"]
+    assert abs(jt1["M_z"] - round(jt["M_z"] * 5.0 / 5.5, 1)) < 0.05, (jt["M_z"], jt1["M_z"])   # Д-269: h_c 5.5 → 5.0
+    assert not any("> 0.5" in w for w in tooth_check(jt, 0.5 * jt["M_z"], 32, lim)["tooth_warn"])
+    return True
+
+
 
 
 
