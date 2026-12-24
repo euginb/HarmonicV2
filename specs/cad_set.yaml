@@ -40,15 +40,15 @@ items:
     design: K20F                # проработка шага 2 (SPEC-11)
     assy: true                 # + сборка одним STEP: <ID>-K10.step
     layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
-  - id: PTK-040-R6X12-MT8-614E5F   # rev18.9: id проработки K20F (было PTK-032-R7X20-MT8)
+  - id: PTK-050-R5X12-MT8-819DC8   # rev18.9: id проработки K20F (было PTK-032-R7X20-MT8)
     design: K20                # проработка шага 2 (SPEC-11)
     assy: true                 # + сборка одним STEP: <ID>-K10.step
     layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
-  - id: PTK-032-R8X8-MT8-3CCF65   # rev18.9: id проработки K20F (было PTK-032-R7X20-MT8)
+  - id: PTK-032-R8X12-MT8-0DD01F   # rev18.9: id проработки K20F (было PTK-032-R7X20-MT8)
     design: K20                # проработка шага 2 (SPEC-11)
     assy: true                 # + сборка одним STEP: <ID>-K10.step
     layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step
-  - id: PTK-032-R4X11-MT8-156FED   # rev18.9: id проработки K20F (было PTK-032-R7X20-MT8)
-    design: K10                # проработка шага 2 (SPEC-11)
+  - id: PTK-032-R4X12-MT8-AFFB5F   # rev18.9: id проработки K20F (было PTK-032-R7X20-MT8)
+    design: K20                # проработка шага 2 (SPEC-11)
     assy: true                 # + сборка одним STEP: <ID>-K10.step
     layout: [L1, L2, L3, L4]          # .02B+.12A и .02C+.12B — два комплекта, сборки <ID>-L2/-L3.step

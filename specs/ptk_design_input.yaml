@@ -120,8 +120,8 @@ designs:
     output: {link: flange, d: 0.0, tau_allow: 25.0, sigma_crush: 130.0}
     layout: L1
     parts: {"07": flange}   # исполнение .07C/.07D (Д-197)
-  - id: PTK-040-R6X12-MT8-614E5F
-    bearing: "61819"
+  - id: PTK-050-R5X12-MT8-819DC8
+    bearing: "NU206ET"
     name: K20
     eta: 0.8        # КПД в T_вх = M/(u·eta); меньше — больше T_вх (OQ-08, OQ-15)
     ecc_share: 0.5  # доля T_вх на один эксцентрик — смятие шпонки (OQ-15)
@@ -142,8 +142,8 @@ designs:
       tau_allow: 25.0     # [τ] кручения; изгиб от потребителя не считается (OQ-17)
       sigma_crush: 130.0  # [σсм] шпонки в стальной ступице 40Х, спокойная нагрузка (130…200)
     layout: [L4, L3, L2]
-  - id: PTK-032-R8X8-MT8-3CCF65 #4.2
-    bearing: "61814"
+  - id: PTK-032-R8X12-MT8-0DD01F
+    bearing: "NU206ET"
     name: K20
     eta: 0.8        # КПД в T_вх = M/(u·eta); меньше — больше T_вх (OQ-08, OQ-15)
     ecc_share: 0.5  # доля T_вх на один эксцентрик — смятие шпонки (OQ-15)
@@ -164,8 +164,8 @@ designs:
       tau_allow: 25.0     # [τ] кручения; изгиб от потребителя не считается (OQ-17)
       sigma_crush: 130.0  # [σсм] шпонки в стальной ступице 40Х, спокойная нагрузка (130…200)
     layout: [L4, L3, L2]
-  - id: PTK-032-R4X11-MT8-156FED #1.8
-    bearing: "61819"
+  - id: PTK-032-R4X12-MT8-AFFB5F
+    bearing: "NU206ET"
     name: K20
     eta: 0.8        # КПД в T_вх = M/(u·eta); меньше — больше T_вх (OQ-08, OQ-15)
     ecc_share: 0.5  # доля T_вх на один эксцентрик — смятие шпонки (OQ-15)
