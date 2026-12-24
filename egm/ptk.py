@@ -128,6 +128,11 @@ class PtkLimits:
     ring_z_sig: float = 100.0     #   [σ_см] грани, МПа (крышка 40Х 28…32 HRC, реверс; OQ-64)
     ring_z_tau: float = 60.0      #   [τ] зуба, МПа (OQ-64)
     ring_z_K: float = 2.0         #   неравномерность по зубьям (посадка 0…5 мкм, шаг ≤ 5 мкм)
+    ring_z_ch: float = 0.5        #   CP-135 (Д-267): потеря рабочей высоты грани (фаска зуба + кромка кармана), мм; h_c = z_h − ch
+    ring_z_gap: float = 0.0       #   CP-135 (Д-267): окружной зазор кармана .07A на сторону, мм; L_so = 2πr_m/N − b − 2·gap
+    ring_z_sig_st: float = 400.0  #   статика при k_em·M: [σ_см] грани, МПа (40Х 28…32 HRC, оценка OQ-64)
+    ring_z_tau_st: float = 220.0  #   статика: [τ], МПа (оценка OQ-64)
+    ring_z_rf: float = 0.5        #   радиус галтели основания зуба, мм — требование чертежа .01A (концентрация в ring_K)
     ring_d_keep: float = 2.0      # CP-136d (Д-180): не точить наружный Ø, если d_out_max − D ≤ этого,
                                   #   мм (черновой 1 мм на сторону) — бесплатный запас; не в ID
     ring_grade: str = ""          # CP-130: марка венца (σ₋₁ ядра из materials.yaml); "" — ниже
@@ -793,12 +798,19 @@ def teeth(d_root, d_out, u, lim):
     if N < 1 or dr <= 0:
         return {**out, "A": 0.0, "M_c": 0.0, "M_t": 0.0, "M_z": 0.0, "by": "нет пояса"}
     rm, k = (r_in + r_out) / 2, u / (u + 1)
-    Mc = N * rm * lim.ring_z_h * dr * lim.ring_z_sig / lim.ring_z_K * k / 1000
-    Mt = N * rm * lim.ring_z_b * dr * lim.ring_z_tau / lim.ring_z_K * k / 1000
-    M, by = min((Mc, "смятие"), (Mt, "срез"))
+    hc = lim.ring_z_h - lim.ring_z_ch                       # Д-267: рабочая высота грани
+    lso = 2 * math.pi * rm / N - lim.ring_z_b - 2 * lim.ring_z_gap   # дуга перемычки .07A по дну кармана
+    if hc <= 0 or lso <= 0:
+        return {**out, "A": 0.0, "M_c": 0.0, "M_t": 0.0, "M_so": 0.0, "M_z": 0.0, "M_z_st": 0.0,
+                "by": "нет грани/перемычки"}
+    c = N * rm * dr / lim.ring_z_K * k / 1000
+    Mc, Mt, Ms = c * hc * lim.ring_z_sig, c * lim.ring_z_b * lim.ring_z_tau, c * lso * lim.ring_z_tau
+    M, by = min((Mc, "смятие"), (Mt, "срез зуба"), (Ms, "срез перемычки .07A"))
+    Mst = c * min(hc * lim.ring_z_sig_st, min(lim.ring_z_b, lso) * lim.ring_z_tau_st)  # предел пика (сравнивать с k_em·M)
     fl = lambda x: math.floor(10 * x) / 10
-    return {**out, "rm": round(rm, 3), "A": round(lim.ring_z_h * dr, 2), "M_c": fl(Mc),
-            "M_t": fl(Mt), "M_z": fl(M), "by": by}
+    return {**out, "rm": round(rm, 3), "hc": round(hc, 2), "lso": round(lso, 2),
+            "A": round(hc * dr, 2), "M_c": fl(Mc), "M_t": fl(Mt), "M_so": fl(Ms),
+            "M_z": fl(M), "M_z_st": fl(Mst), "by": by}
 
 
 TOOTH_BH = 1.8          # CP-135 (Д-181): конструктивно b_осн ≥ 1.8·h
@@ -806,47 +818,56 @@ TOOTH_AX = 0.2          # как ptk_layout.tooth_ax: зазор зуба по �
 TOOTH_FLOOR = 3.0       # как ptk_layout.tooth_floor: донышко кармана .07A, мм
 
 
-def tooth_check(joint, M, u, lim, tA=None):
-    """CP-135 (Д-181): проверка торцевых зубьев венца и перемычки крышки .07A при моменте M.
+def tooth_check(joint, M, u, lim, tA=None, sig_al=None, T_eq=None, f_d=None, k_em=None):
+    """CP-135 (Д-181, Д-267): проверка торцевых зубьев венца и перемычки крышки .07A при моменте M.
 
-    Нагрузка M_R = M·(u+1)/u (Д-152: M_in + M_out + M_R = 0), K = ring_z_K = 2.
-    Пояс зуба r_in…r_out, Δr = dr, высота h = ring_z_h, основание b = ring_z_b:
-      смятие σ = K·M_R/(N·r_m·h·Δr) ≤ ring_z_sig (100 МПа, фреттинг без покрытия);
-      срез   τ = K·M_R/(N·r_m·b·Δr) ≤ ring_z_tau (60 МПа);
-      изгиб  σ_b = 3·F_t·h/(Δr·b²), F_t = M_R/(N·r_m) ≤ ring_z_sig; конструктивно b ≥ 1.8·h.
-    Перемычка .07A: смятие — та же формула (грань зуба в пазу), срез по толщине tA
-    (mono: tA = z_h + tooth_ax + tooth_floor, как ptk_layout; для MT8: 9.2 мм):
-      τ_A = K·M_R/(N·r_m·tA·Δr) ≤ ring_z_tau.
-    M — момент строки, Н·м; поля для joint: M_R, sig, tau, sig_b, tauA, tA, b_over_h,
-    tooth_use (наибольшее σ/[σ]), tooth_by (что ограничивает), tooth_ok.
-    Предел M_z в teeth() — по смятию/срезу зуба; перемычка .07A в M_z не входит
-    (отдельная проверка: при tA 9.2 её предел ≈ 0.92·M_z — вопрос М)."""
+    Уровень 1 (усталость/фреттинг): M_f = max(M, f_d·T_eq), пределы ring_z_sig (100 МПа) / ring_z_tau (60 МПа).
+    Уровень 2 (статика): пик k_em·M при k_em > 1, пределы ring_z_sig_st (400) / ring_z_tau_st (220).
+    Нагрузка M_R = M·(u+1)/u (Д-152), K = ring_z_K = 2; KF = K·F на зуб, Н.
+      смятие грани σ = KF/(h_c·Δr), h_c = z_h − ring_z_ch (рабочая высота: фаска зуба + кромка кармана);
+      срез зуба τ = KF/(b·Δr);
+      срез перемычки .07A по дну кармана τ_so = KF/(L_so·Δr), L_so = 2π·r_m/N − b − 2·ring_z_gap;
+      основание зуба σ_eq = √(σ_b² + 3τ²), σ_b = 3·KF·h/(Δr·b²) (с K) ≤ [σ] венца (sig_al = ring_ov.sig_allow);
+      конструктивно b ≥ 1.8·h (TOOTH_BH).
+    σ_A = KF/(tA·Δr) — среднее сжатие сечения крышки по tA, справочно (не срез; ≤ σ, не ограничивает);
+    σ_θ = KF/2 / (t_w·π·r_m/N), t_w = Δr + c_in + c_out — пила окружной силы в стенке у торца, справочно
+    (предупреждение, если σ_θ > 0.3·[σ]; концентрация — в ring_K при r_f ≥ ring_z_rf).
+    Поля в joint: M_f, M_R, hc, lso, A, tA, b_over_h, sig, tau, tau_so, sig_b, sig_eq, sigA, sig_th,
+    tooth_use (наибольшее σ/[σ]), tooth_by, tooth_ok."""
     N = int(joint.get("N") or 0)
     rm, dr = float(joint.get("rm") or 0.0), float(joint.get("dr") or 0.0)
     h, b, K = float(lim.ring_z_h), float(lim.ring_z_b), float(lim.ring_z_K)
+    hc = h - float(lim.ring_z_ch)
+    lso = (2 * math.pi * rm / N - b - 2 * float(lim.ring_z_gap)) if N else 0.0
     if tA is None and getattr(lim, "ring_joint", "bolts") == "mono" and h > 0:
         tA = round(h + TOOTH_AX + TOOTH_FLOOR, 2)
-    out = {"tA": tA, "b_over_h": round(b / h, 2) if h > 0 else 0.0}
-    if N < 1 or rm <= 0 or dr <= 0 or h <= 0 or b <= 0 or u <= 1 or M <= 0:
+    out = {"tA": tA, "hc": round(hc, 2), "lso": round(lso, 2), "b_over_h": round(b / h, 2) if h > 0 else 0.0}
+    if N < 1 or rm <= 0 or dr <= 0 or hc <= 0 or lso <= 0 or b <= 0 or u <= 1 or M <= 0:
         return {**out, "tooth_ok": False, "tooth_by": "нет пояса зуба", "tooth_use": 0.0}
-    MR = M * (u + 1) / u
-    F = MR * 1000 / (N * rm)
-    sig = K * MR * 1000 / (N * rm * h * dr)
-    tau = K * MR * 1000 / (N * rm * b * dr)
-    sig_b = 3 * F * h / (dr * b * b)
-    chk = [("смятие", sig, lim.ring_z_sig), ("срез", tau, lim.ring_z_tau),
-           ("изгиб", sig_b, lim.ring_z_sig)]
+    Mf = max(M, float(f_d) * float(T_eq)) if (f_d and T_eq) else M
+    def st(Mx):
+        KF = K * Mx * (u + 1) / u * 1000 / (N * rm)            # K·F на зуб, Н
+        sb, ta = 3 * KF * h / (dr * b * b), KF / (b * dr)
+        return KF, KF / (hc * dr), ta, KF / (lso * dr), sb, math.hypot(sb, math.sqrt(3) * ta)
+    KF, sig, tau, tso, sig_b, seq = st(Mf)
+    sal = float(sig_al or lim.ring_z_sig)
+    chk = [("смятие", sig, lim.ring_z_sig), ("срез зуба", tau, lim.ring_z_tau),
+           ("срез перемычки .07A", tso, lim.ring_z_tau), ("основание зуба", seq, sal)]
+    if k_em and float(k_em) > 1:
+        _, s2, t2, ts2, _, _ = st(float(k_em) * M)
+        chk += [("смятие (пик)", s2, lim.ring_z_sig_st), ("срез зуба (пик)", t2, lim.ring_z_tau_st),
+                ("срез перемычки (пик)", ts2, lim.ring_z_tau_st)]
+    t_w = dr + lim.ring_z_c_in + lim.ring_z_c_out
+    out["sig_th"] = round(KF / 2 / (t_w * math.pi * rm / N), 1)
     if tA:
-        tauA = K * MR * 1000 / (N * rm * float(tA) * dr)
-        out["tauA"] = round(tauA, 1)
-        chk.append(("срез .07A", tauA, lim.ring_z_tau))
+        out["sigA"] = round(KF / (float(tA) * dr), 1)          # справочно
     by, use = max(((nm, s / a) for nm, s, a in chk if a > 0), key=lambda x: x[1])
     if b < TOOTH_BH * h - 1e-9:
         by, use = "b < 1.8·h", max(use, TOOTH_BH * h / b)
-    return {**out, "M_R": round(MR, 1), "sig": round(sig, 1), "tau": round(tau, 1),
-            "sig_b": round(sig_b, 1), "tooth_use": round(use, 3), "tooth_by": by,
+    return {**out, "M_f": round(Mf, 1), "M_R": round(Mf * (u + 1) / u, 1), "sig": round(sig, 1),
+            "tau": round(tau, 1), "tau_so": round(tso, 1), "sig_b": round(sig_b, 1),
+            "sig_eq": round(seq, 1), "tooth_use": round(use, 3), "tooth_by": by,
             "tooth_ok": bool(use <= 1.0 + 1e-9)}
-
 
 def _keep(d, lim):
     """CP-136d (Д-180): труба d_out_max — заготовка всегда; если подобранный D отличается
@@ -873,10 +894,10 @@ def joint_self_test():
     """CP-136b (Д-178): зубья, код ID, хэш bolts без ring_joint, фазировка s = 0."""
     lim = replace(PtkLimits(), ring_joint="mono", ring_ov_mode="mono")
     tz = teeth(174.9, 203.0, 32, lim)
-    assert abs(tz["dr"] - 12.05) < 1e-9 and abs(tz["M_z"] - 2649.4) < 0.2 and tz["by"] == "смятие", tz
-    assert abs(teeth(174.9, 194.0, 32, lim)["M_z"] - 1620.4) < 0.2
+    assert abs(tz["dr"] - 12.05) < 1e-9 and abs(tz["M_z"] - 2428.6) < 0.2 and tz["by"] == "смятие", tz
+    assert abs(teeth(174.9, 194.0, 32, lim)["M_z"] - 1485.4) < 0.2
     t0 = teeth(176.9, 203.0, 32, lim)                                    # 0BD052 (Д-189)
-    assert abs(t0["M_z"] - 2442.4) < 0.2 and abs(t0["rm"] - 94.975) < 1e-9, t0
+    assert abs(t0["M_z"] - 2238.8) < 0.2 and abs(t0["rm"] - 94.975) < 1e-9, t0
     assert teeth(174.9, 178.0, 32, lim)["M_z"] == 0.0
     assert abs(_mono_mass(203.0, 176.9, 113.0, t0, lim) - 7.01) < 0.01
     rol = {"type": "roller", "d": 7.0, "l": 20.0}
@@ -905,13 +926,13 @@ def joint_self_test():
     return True
 
 
-    jt = teeth(174.9, 203.0, 32, lim)                      # CP-135 (Д-181): tooth_check
-    tc = tooth_check(jt, 0.9 * jt["M_z"], 32, lim)
-    assert abs(tc["sig"] - 90.0) < 0.2 and abs(tc["tauA"] - 58.7) < 0.2, tc
-    assert tc["tooth_ok"] and tc["tooth_by"] == "срез .07A" and tc["tA"] == 9.2, tc
-    assert abs(tc["b_over_h"] - 3.33) < 1e-9 and abs(tc["sig_b"] - 21.6) < 0.3, tc
-    assert tooth_check(jt, jt["M_z"], 32, lim)["tooth_ok"] is False          # перемычка 65.2 > 60
-    assert tooth_check(jt, 0.5 * jt["M_z"], 32, lim, tA=2.0)["tooth_ok"] is False
+    jt = teeth(174.9, 203.0, 32, lim)                      # CP-135 (Д-181, Д-267): tooth_check
+    tz = tooth_check(jt, jt["M_z"], 32, lim)
+    assert tz["tooth_ok"] and tz["tooth_by"] == "смятие" and abs(tz["sig"] - 100.0) < 0.2   # Д-267
+    assert tooth_check(jt, 1.01 * jt["M_z"], 32, lim)["tooth_ok"] is False
+    assert abs(tz["sigA"] - 100.0 * jt["hc"] / 9.2) < 0.2 and tz["tau_so"] < tz["tau"]   # σ_A ≤ σ — не ограничивает
+    assert tooth_check(jt, jt["M_z"], 32, lim, k_em=5.0)["tooth_by"].endswith("(пик)")
+    assert tooth_check(jt, 0.5 * jt["M_z"], 32, lim, T_eq=0.5 * jt["M_z"], f_d=3.0)["tooth_ok"] is False
     assert tooth_check(jt, 0.0, 32, lim)["tooth_ok"] is False
 
 
@@ -1510,7 +1531,9 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             return r2
         r.fea = fea.marks(cand, r.fea)                   # CP-139: метка у каждого предела
         if mono and r.joint.get("rm"):                  # CP-135 (Д-181): зубья и перемычка .07A
-            r.joint.update(tooth_check(r.joint, r.M, u, lim))
+            r.joint.update(tooth_check(r.joint, r.M, u, lim,
+                                       sig_al=(r.ring_ov or {}).get("sig_allow"),
+                                       T_eq=None, f_d=None, k_em=None))   # Д-267: duty — после сверки имён (Д-201)
             if not r.joint["tooth_ok"]:
                 r.errors.append(f"зубья венца: запас {r.joint['tooth_use']:g} по «{r.joint['tooth_by']}» "
                                 f"< 1 при M {r.M:g} Н·м (CP-135, Д-181)")
@@ -1678,7 +1701,7 @@ def sep_scan(r, lim, bears, rol):
 
 # ─── Д-208: кэш оптимальной длины тела ─────────────────────────────────────────
 _L_CACHE = {"path": None, "data": None, "dirty": False, "hit": 0, "miss": 0, "verify": 0, "bad": []}
-L_CACHE_REV = 5          # Д-213/Д-239/Д-244: 5 — ресурс подшипника раньше массы
+L_CACHE_REV = 6          # Д-213/Д-239/Д-244/Д-267: 6 — tooth_check (h_c, перемычка по дну кармана)
 PROGRESS = {"quiet": False, "t0": None}                 # Д-210
 
 
