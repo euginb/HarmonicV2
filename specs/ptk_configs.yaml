@@ -765,6 +765,8 @@
       dm: 9.41
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 603.8
     sig_th: 1.9
     sigA: 15.5
     M_f: 301.9
@@ -1605,6 +1607,8 @@
       dm: 11.71
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1008.6
     sig_th: 3.2
     sigA: 25.1
     M_f: 504.3
@@ -2436,6 +2440,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1781.0
     sig_th: 3.3
     sigA: 34.4
     M_f: 890.5
@@ -3269,6 +3275,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1356.4
     sig_th: 2.3
     sigA: 22.9
     M_f: 678.2
@@ -4108,6 +4116,8 @@
       dm: 5.36
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 600.0
     sig_th: 1.6
     sigA: 13.9
     M_f: 300.0
@@ -4946,6 +4956,8 @@
       dm: 0.53
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1400.8
     sig_th: 2.6
     sigA: 27.1
     M_f: 700.4
@@ -5786,6 +5798,8 @@
       dm: 1.36
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1409.0
     sig_th: 2.8
     sigA: 28.0
     M_f: 704.5
@@ -6624,6 +6638,8 @@
       dm: 5.57
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1408.6
     sig_th: 3.3
     sigA: 30.7
     M_f: 704.3
@@ -7462,6 +7478,8 @@
       dm: 0.85
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 2212.0
     sig_th: 4.2
     sigA: 42.8
     M_f: 1106.0
@@ -8295,6 +8313,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 2189.4
     sig_th: 3.8
     sigA: 39.5
     M_f: 1094.7
@@ -9130,6 +9150,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 2200.6
     sig_th: 3.8
     sigA: 39.5
     M_f: 1100.3
@@ -9968,6 +9990,8 @@
       dm: 2.04
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 2205.8
     sig_th: 4.4
     sigA: 43.9
     M_f: 1102.9
@@ -10801,6 +10825,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1985.8
     sig_th: 3.5
     sigA: 35.6
     M_f: 992.9
@@ -11636,6 +11662,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 2030.0
     sig_th: 3.6
     sigA: 36.6
     M_f: 1015.0
@@ -12474,6 +12502,8 @@
       dm: 0.76
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 2239.8
     sig_th: 4.2
     sigA: 43.4
     M_f: 1119.9
@@ -13312,6 +13342,8 @@
       dm: 1.76
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 2301.6
     sig_th: 4.6
     sigA: 45.8
     M_f: 1150.8
@@ -14150,6 +14182,8 @@
       dm: 3.36
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1201.0
     sig_th: 2.7
     sigA: 24.9
     M_f: 600.5
@@ -14991,6 +15025,8 @@
       dm: 3.2
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1200.8
     sig_th: 2.6
     sigA: 24.5
     M_f: 600.4
@@ -15823,6 +15859,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 917.8
     sig_th: 1.6
     sigA: 17.0
     M_f: 458.9
@@ -16654,6 +16692,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1920.8
     sig_th: 3.4
     sigA: 35.7
     M_f: 960.4
@@ -17488,6 +17528,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1415.6
     sig_th: 2.4
     sigA: 24.8
     M_f: 707.8
@@ -18729,6 +18771,8 @@
       dm: 1.83
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 847.8
     sig_th: 1.8
     sigA: 16.9
     M_f: 423.9
@@ -19568,6 +19612,8 @@
       dm: 5.51
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 800.4
     sig_th: 2.1
     sigA: 17.4
     M_f: 400.2
@@ -20406,6 +20452,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 644.2
     sig_th: 1.1
     sigA: 10.7
     M_f: 322.1
@@ -21645,6 +21693,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1414.8
     sig_th: 2.4
     sigA: 24.5
     M_f: 707.4
@@ -22477,6 +22527,8 @@
     turned: false
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 1144.8
     sig_th: 2.0
     sigA: 20.6
     M_f: 572.4
@@ -23312,6 +23364,8 @@
       dm: 1.83
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 787.8
     sig_th: 1.6
     sigA: 15.6
     M_f: 393.9
@@ -24151,6 +24205,8 @@
       dm: 5.17
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 635.6
     sig_th: 1.8
     sigA: 14.9
     M_f: 317.8
@@ -24988,6 +25044,8 @@
       dm: 1.83
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 805.6
     sig_th: 1.7
     sigA: 15.9
     M_f: 402.8
@@ -25831,6 +25889,8 @@
       dm: 0.38
     tA: 9.2
     b_over_h: 3.33
+    sal_src: ring_ov
+    M_pk: 807.2
     sig_th: 1.5
     sigA: 15.3
     M_f: 403.6
