@@ -3,6 +3,8 @@
 Источник — опубликованный specs/ptk_configs.yaml (тот же, что у SPEC-10.md).
 Булевы поля — ✓/✗; вложенные блоки (life, sep, rim, ecc, joint) разворачиваются в колонки.
 hb выгружается только на лист «Сепаратор» (Д-231: служебное поле для анализа в моменте).
+Пояса сепаратора — только на «Сепараторе» (Д-289, OQ-46): толщина пояса t, t_max, r_lo…r_hi,
+h_end/h_mid, dm, t_asm — CAD пояса нет, в STEP/чертеже они не видны.
 Масса — Д-237: венец .01 (joint.m) + ряды × (обод .18B + подшипник генератора);
 колонки m01, m18, m_brg — слагаемые итога m_total (m18 и m_brg уже умножены на число рядов).
 
@@ -37,7 +39,8 @@ except ModuleNotFoundError as e:                       # Д-232: без openpyxl
 KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k", "L_ratio", "m_total",
        "m01", "m18", "m_brg", "ok", "fea_M", "fea_M_ov", "fea_ring", "tooth", "calib_rev", "mount", "gen"]
 SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
-       "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_mat_ref", "sep_why"]
+       "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_band_tmax", "sep_band_r", "sep_band_h",
+       "sep_band_dm", "sep_band_tasm", "sep_mat_ref", "sep_why"]
 SKIP = {"hb", "sep_mat"}                               # «Всё» — без служебных; hb — на «Сепараторе»
 LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипник", "d_out": "D, мм",
        "width": "B пакета, мм", "M": "M, Н·м", "M_req": "M_req, Н·м", "ok": "ok",
@@ -45,9 +48,12 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
        "L10h_k": "L10h, тыс. ч", "L_ratio": "L/L_req", "m_total": "Масса, кг (расч.)",
        "m01": "m .01, кг", "m18": "m .18B ×ряды, кг", "m_brg": "m подш. ×ряды, кг",
        "sep_t": "Стенка .02, мм", "sep_web": "Перемычка, мм", "M_sep": "M_sep, Н·м",
-       "sep_M_cap": "M_sep при l скан., Н·м", "sep_l_req": "l при M_req, мм", "hb": "hb, мм",
+       "sep_M_cap": "M_sep при l скан., Н·м", "sep_l_req": "l при M_req, мм", "hb": "Высота пояса hb, мм",
        "M_body_win": "Потолок окна, Н·м", "sep_w": "Ширина, мм", "sep_h": "Высота, мм",
-       "sep_length": "Длина, мм", "sep_band_t": "Пояс, мм", "sep_mat_ref": "Материал .02",
+       "sep_length": "Длина, мм", "sep_band_t": "Толщина пояса t, мм", "sep_band_tmax": "Пояс t_max, мм",
+       "sep_band_r": "Пояс по радиусу r_lo…r_hi, мм", "sep_band_h": "Пояса h_end / h_mid, мм",
+       "sep_band_dm": "Масса поясов dm, г", "sep_band_tasm": "Коридор ввода t_asm, мм",
+       "sep_mat_ref": "Материал .02",
        "sep_why": "Чем ограничен", "M_ov": "M_ov, Н·м", "M_B": "M_B, Н·м", "M_H": "M_H, Н·м",
        "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл",
        "fea_M": "МКЭ M", "fea_M_ov": "МКЭ M_ov", "fea_ring": "Проверка по венцу", "tooth": "Зуб: запас (предел)",
@@ -55,7 +61,8 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
 WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6, "u": 6,
          "sep_why": 46, "sep_mat_ref": 12, "fea_M": 10, "fea_M_ov": 34, "fea_ring": 18, "tooth": 22, "calib_rev": 12}
 FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
-       "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0"}
+       "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0", "sep_band_t": "0.000",
+       "sep_band_tmax": "0.000", "sep_band_dm": "0.0", "sep_band_tasm": "0.00"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
@@ -81,8 +88,15 @@ LEGEND = {
         "Разбор — поля joint в ptk_configs/Q: sig, tau, tau_so, sig_b, sig_eq, sigA, sig_th, M_c, M_t, M_so, M_z, M_z_st, M_pk, M_f, hc, lso (Д-267, Д-268).",
     ],
     "Сепаратор": [
-        "hb — высота пояса сепаратора, мм (служебное поле, только на этом листе).",
-        "Пояс, мм — толщина стенки пояса жёсткости (sep.band.t), не путать с hb.",
+        "hb — осевая высота пояса (сечение пояса добирается по оси, Д-150/CP-137); служебное поле, только на этом листе.",
+        "Стенка .02 (t) — толщина стенки обечайки между окнами (sep.r_out − sep.r_in), базовая; пояс — утолщение.",
+        "Толщина пояса t — радиальная толщина кольца пояса жёсткости (sep.band.t), мм; полная толщина, не добавка.",
+        "Пояса в CAD/STEP не строятся (OQ-46, CP-149) — в геометрии их не видно, только этот лист и sep.band.",
+        "Пояс t_max — предел толщины пояса (мин. из dвн шайбы .05 и коридора ввода t_asm), мм.",
+        "Пояс по радиусу r_lo…r_hi — где пояс стоит по радиусу (sep.band.r_band), мм: сначала наружу до r_hi, остаток внутрь.",
+        "Пояса h_end / h_mid — осевая высота концевых поясов (у торцов) и межрядных поясов, мм.",
+        "Масса поясов dm — добавка массы от всех поясов, г.",
+        "Коридор ввода t_asm — радиальный коридор сборки r_hi − r_lo (Д-150), мм.",
         "M_sep — предел по сепаратору; M_sep при l скан. — при длине тела, найденной сканированием.",
     ],
 }
@@ -104,7 +118,14 @@ def view(r):
     v["hb"] = r.get("hb", g.get("hb"))
     sep = r.get("sep") or {}
     v["sep_w"], v["sep_h"], v["sep_length"] = sep.get("w"), sep.get("h"), sep.get("length")
-    v["sep_band_t"] = (sep.get("band") or {}).get("t")
+    b = sep.get("band") or {}                                  # Д-289: поля пояса на «Сепараторе»
+    v["sep_band_t"] = b.get("t")
+    v["sep_band_tmax"] = b.get("t_max")
+    v["sep_band_r"] = (f"{b['r_band'][0]:.2f}…{b['r_band'][1]:.2f}" if b.get("r_band") else None)
+    v["sep_band_h"] = (f"{b['h_end']:.3f} / {b['h_mid']:.3f}"
+                       if b.get("h_end") is not None and b.get("h_mid") is not None else None)
+    v["sep_band_dm"] = b.get("dm")
+    v["sep_band_tasm"] = b.get("t_asm")
     v["sep_mat_ref"] = (r.get("sep_mat") or {}).get("ref")
     v["L10h"], v["M_body_win"] = life.get("L10h"), r.get("M_body_win")
     fm = (r.get("fea") or {}).get("M_ov") or {}                    # Д-254: метки МКЭ
