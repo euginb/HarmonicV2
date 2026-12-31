@@ -682,6 +682,9 @@ def join_row(name, jn):
 # ==== CP-146 / CP-151 (Д-282, Д-286, Д-294): зубцовая сборка .02D–.12 — расчёт =============
 SEP_Z = {"n": (8, 12, 16, 20, 24), "z_h": 6.0, "dr_min": 5.0, "h_web_min": 3.0, "c_in": 1.0, "c_out": 1.0,
          "K": 2.0, "sig": 100.0, "tau": 60.0, "sig0": None, "bh": 1.8, "ch": 0.5, "gap": 0.0,
+         "sig_st": 400.0, "tau_st": 220.0,   # Д-297 п. 3: пик k_em·M против ring_z_sig_st / ring_z_tau_st
+         "h_step": 0.5,    # Д-297 п. 1: h_web вверх до 0.5 мм
+         "d_step": 0.5,    # Д-297 п. 4: Ø расточки вниз до 0.5 мм
          "use_max": None,   # None — порог выбора N = ring_z_use_fea (0.8: N 12 при 0.82 → N 16, Д-294)
          "dr_fix": None}    # Δr при оценке use (выбор N: Δr = sep_z_dr_min, Д-286)
 SPL = {"mods": (1.5, 2.0, 2.5), "psi": 0.75, "h_k": 0.8, "sig_f": 130.0, "sigma_T": 490.0, "for_d": 2.0,
@@ -694,7 +697,7 @@ def _sep_z(lim=None, o=None):
     if lim is not None:
         for k, a in (("n", "sep_z_n"), ("z_h", "sep_z_h"), ("dr_min", "sep_z_dr_min"), ("h_web_min", "sep_z_web"),
                      ("K", "ring_z_K"), ("sig", "ring_z_sig"), ("tau", "ring_z_tau"), ("ch", "ring_z_ch"),
-                     ("gap", "ring_z_gap")):
+                     ("gap", "ring_z_gap"), ("sig_st", "ring_z_sig_st"), ("tau_st", "ring_z_tau_st")):
             v = getattr(lim, a, None)
             if v is not None:
                 p[k] = v
@@ -704,62 +707,79 @@ def _sep_z(lim=None, o=None):
     return p
 
 
-def tooth_wall_min(M, r_out, N, z_h, lim=None, o=None):
-    """CP-151 (Д-286, Д-294): минимальная стенка удлинения `.02D` под N зубьев на полном моменте M.
+def _c_half(x, st=0.5):
+    """Вверх до шага st (равенство не поднимает): h_web, Д-297 п. 1."""
+    return math.ceil(x / st - 1e-9) * st
+
+
+def _f_half(x, st=0.5):
+    """Вниз до шага st: Ø расточки, Д-297 п. 4."""
+    return math.floor(x / st + 1e-9) * st
+
+
+def tooth_wall_min(M, r_out, N, z_h, lim=None, o=None, k_em=None):
+    """CP-151 (Д-286, Д-294, Д-297): минимальная стенка удлинения `.02D` под N зубьев на полном моменте M.
 
     Через соединение `.02`–`.12` идёт полный выходной момент: kR = 1 (без (u+1)/u), K = ring_z_K.
     Пояс контакта Δr = t_z − c_in − c_out; t_z = r_out − r_zi; r_m = (r_zi + c_in + r_out − c_out)/2.
+    Стенка — конструктивный минимум, расчётное утолщение — только диагностика (`by_dr`).
     b = π·r_m/N − ring_z_gap (на r_m), b_i = π·(r_zi + c_in)/N − ring_z_gap — на внутреннем радиусе
-    контакта (консервативно, Д-294 п. 3); h_c = z_h − ring_z_ch; KF = K·M·1000/(N·r_m).
+    контакта (консервативно, Д-294 п. 3); h_c = z_h − ring_z_ch; KF = K·M·1000/(N·r_m) — сила на ОДИН зуб.
     Требуемое Δr: смятие KF/(h_c·[σ]); срез зуба KF/(b_i·[τ]); основание
     √((3·KF·z_h/b_i²)² + 3·(KF/b_i)²)/[σ]₀; конструктив sep_z_dr_min. Срез перемычки L_so и σ_θ стенки
-    для `.02D` не применяются (Д-294 п. 1–2): перемычка под впадинами — h_web = max(sep_z_web,
-    KF₁/(t_z·[σ])), KF₁ = KF/N, σ_web = (KF₁/2)/(t_z·h_web) ≤ 0.5·[σ]; L_z = z_h + h_web.
-    o={"dr_fix": Δr} — оценка use при заданной стенке (выбор N идёт при Δr = sep_z_dr_min, Д-286).
-    Возврат — словарь (t_z_min, r_zi_max, use, by, by_dr, h_web, L_z, b, b_i, w_s, KF, KF1, напряжения)."""
+    для `.02D` не применяются (Д-294 п. 1–2). Перемычка под впадинами (Д-297 п. 1): h_web = max(sep_z_web,
+    ceil_0.5(KF/(t_z·[σ]))), σ_web = (KF/2)/(t_z·h_web) ≤ 0.5·[σ]; L_z = z_h + h_web.
+    Уровни (Д-297 п. 2–3): use_t — смятие/срез зуба/основание; use_web — перемычка; use_pk — пик k_em·M
+    (k_em из duty) против ring_z_sig_st 400 / ring_z_tau_st 220; use = max(use_t, use_web, use_pk),
+    by — решающий уровень. o={"dr_fix": Δr} — оценка use при заданной стенке (выбор N идёт при
+    Δr = sep_z_dr_min, Д-286). Возврат — словарь (t_z_min, r_zi_max, use_t, use_web, use_pk, use, by_t, by,
+    by_dr, h_web, L_z, b, b_i, w_s, KF, sig_pk, tau_pk, напряжения)."""
     p = _sep_z(lim, o)
     N, z_h = int(N), float(z_h)
     hc, sig, tau, sig0, K = z_h - p["ch"], float(p["sig"]), float(p["tau"]), float(p["sig0"]), float(p["K"])
+    st_h, st_d = float(p["h_step"]), float(p["d_step"])
+
+    def wall(dr):
+        t_z = dr + p["c_in"] + p["c_out"]
+        r_zi = r_out - t_z
+        r_m = (r_zi + p["c_in"] + r_out - p["c_out"]) / 2
+        b = math.pi * r_m / N - p["gap"]
+        b_i = math.pi * (r_zi + p["c_in"]) / N - p["gap"]
+        KF = K * M * 1000 / (N * r_m)
+        d_cr = KF / (hc * sig)
+        d_sh = KF / (b_i * tau)
+        d_bs = math.hypot(3 * KF * z_h / b_i ** 2, math.sqrt(3) * KF / b_i) / sig0
+        return {"t_z": t_z, "r_zi": r_zi, "r_m": r_m, "b": b, "b_i": b_i, "KF": KF, "d_cr": d_cr,
+                "d_sh": d_sh, "d_bs": d_bs, "d_req": max(d_cr, d_sh, d_bs, float(p["dr_min"]))}
+
     fix = p.get("dr_fix")
-    dr = float(fix) if fix else max(float(p["dr_min"]), 1e-6)
-    res = None
-    for _ in range(1 if fix else 80):
-        t_z = dr + p["c_in"] + p["c_out"]
-        r_zi = r_out - t_z
-        r_m = (r_zi + p["c_in"] + r_out - p["c_out"]) / 2
-        b = math.pi * r_m / N - p["gap"]
-        b_i = math.pi * (r_zi + p["c_in"]) / N - p["gap"]
-        KF = K * M * 1000 / (N * r_m)
-        d_cr = KF / (hc * sig)
-        d_sh = KF / (b_i * tau)
-        d_bs = math.hypot(3 * KF * z_h / b_i ** 2, math.sqrt(3) * KF / b_i) / sig0
-        d_req = max(d_cr, d_sh, d_bs, float(p["dr_min"]))
-        res = (t_z, r_zi, r_m, b, b_i, KF, d_cr, d_sh, d_bs, d_req)
-        if fix or abs(d_req - dr) < 1e-5:
-            break
-        dr = d_req
-    t_z, r_zi, r_m, b, b_i, KF, d_cr, d_sh, d_bs, d_req = res
-    dr = float(fix) if fix else d_req                      # при dr_fix стенка исходная, не подобранная
-    t_z, r_zi, r_m, b, b_i, KF, d_cr, d_sh, d_bs, d_req = res
-    if fix:
-        t_z = dr + p["c_in"] + p["c_out"]
-        r_zi = r_out - t_z
-        r_m = (r_zi + p["c_in"] + r_out - p["c_out"]) / 2
-        b = math.pi * r_m / N - p["gap"]
-        b_i = math.pi * (r_zi + p["c_in"]) / N - p["gap"]
-        KF = K * M * 1000 / (N * r_m)
-        d_cr = KF / (hc * sig)
-        d_sh = KF / (b_i * tau)
-        d_bs = math.hypot(3 * KF * z_h / b_i ** 2, math.sqrt(3) * KF / b_i) / sig0
-        d_req = max(d_cr, d_sh, d_bs, float(p["dr_min"]))
-    KF1 = KF / N
-    h_web = max(float(p["h_web_min"]), KF1 / (t_z * sig))
-    sig_web = KF1 / 2 / (t_z * h_web)
-    s_cr, tau_z = KF / (hc * dr), KF / (b_i * dr)
-    s_b = 3 * KF * z_h / (dr * b_i ** 2)
-    s_eq = math.hypot(s_b, math.sqrt(3) * tau_z)
-    chk = {"смятие": s_cr / sig, "срез зуба": tau_z / tau, "основание": s_eq / sig0,
-           "перемычка h_web": sig_web / (0.5 * sig)}
+    if fix:                                        # стенка задана (выбор N или округлённый Ø)
+        dr = float(fix)
+        w = wall(dr)
+    else:                                          # стенка — наименьшая, держащая M: Δr = d_req
+        dr = max(float(p["dr_min"]), 1e-6)
+        for _ in range(80):
+            w = wall(dr)
+            if abs(w["d_req"] - dr) < 1e-5:
+                break
+            dr = w["d_req"]
+    t_z, r_zi, r_m, b, b_i, KF = (w[k] for k in ("t_z", "r_zi", "r_m", "b", "b_i", "KF"))
+    d_cr, d_sh, d_bs, d_req = w["d_cr"], w["d_sh"], w["d_bs"], w["d_req"]
+    h_web = max(float(p["h_web_min"]), _c_half(KF / (t_z * sig), st_h))    # Д-297 п. 1: KF — сила на зуб
+    sig_web = (KF / 2) / (t_z * h_web)
+    s_cr, tau_z = KF / (hc * dr), KF / (b_i * dr)                          # при фактической стенке dr
+    s_eq = math.hypot(3 * KF * z_h / (dr * b_i ** 2), math.sqrt(3) * tau_z)
+    t_chk = {"смятие": s_cr / sig, "срез зуба": tau_z / tau, "основание": s_eq / sig0}
+    u_web = sig_web / (0.5 * sig)
+    pk = float(k_em or 0.0)
+    sig_pk, tau_pk = pk * s_cr, pk * tau_z
+    u_pk = max(sig_pk / float(p["sig_st"]), tau_pk / float(p["tau_st"])) if pk > 0 else 0.0
+    chk = dict(t_chk, **{"перемычка h_web": u_web})
+    if pk > 0 and pk > 1.0:                        # Д-297 п. 3: пик k_em·M (Д-268)
+        chk["смятие (пик)"] = sig_pk / float(p["sig_st"])
+        chk["срез зуба (пик)"] = tau_pk / float(p["tau_st"])
+    by_t = max(t_chk, key=t_chk.get)
+    use_t = t_chk[by_t]
     by = max(chk, key=chk.get)
     use = chk[by]
     by_dr = max((("смятие", d_cr), ("срез зуба", d_sh), ("основание", d_bs), ("конструктив", float(p["dr_min"]))),
@@ -769,46 +789,59 @@ def tooth_wall_min(M, r_out, N, z_h, lim=None, o=None):
     return {"N": N, "z_h": z_h, "h_c": round(hc, 3), "r_m": round(r_m, 3), "b": round(b, 3), "b_i": round(b_i, 3),
             "w_s": round(2 * math.pi * r_m / N - b, 3), "dr": round(dr, 3), "t_z": round(t_z, 3),
             "t_z_min": round(t_min, 3), "r_zi": round(r_zi, 3), "r_zi_max": round(r_out - t_min, 3),
-            "h_web": round(h_web, 3), "L_z": round(z_h + h_web, 3), "KF": round(KF, 1), "KF1": round(KF1, 1),
+            "h_web": round(h_web, 3), "L_z": round(z_h + h_web, 3), "KF": round(KF, 1),
             "sig_cr": round(s_cr, 1), "tau_z": round(tau_z, 1), "sig_eq": round(s_eq, 1),
-            "sig_web": round(sig_web, 1), "by_dr": by_dr, "by": by, "use": round(use, 3),
+            "sig_web": round(sig_web, 1), "sig_pk": round(sig_pk, 1), "tau_pk": round(tau_pk, 1),
+            "k_em": (pk or None), "use_t": round(use_t, 3), "use_web": round(u_web, 3),
+            "use_pk": round(u_pk, 3), "by_t": by_t, "by_dr": by_dr, "by": by, "use": round(use, 3),
             "b_ok": bool(b_ok), "ok": bool(use <= 1.0 + 1e-9 and b_ok)}
 
 
 def teeth_join(M, r_in=None, r_out=0.0, lim=None, o=None, M_b=None, k_em=None, r_asm=None):
-    """CP-146 (Д-282, Д-286, Д-294): подбор зубцовой сборки `.02D`–`.12` (kR = 1, полный момент M).
+    """CP-146 (Д-282, Д-286, Д-294, Д-297): подбор зубцовой сборки `.02D`–`.12` (kR = 1, полный момент M).
 
-    Перебор N из sep_z_n (чётные, b ≥ 1.8·z_h); для N — tooth_wall_min: t_z_min, r_zi_max; берётся
-    наименьшее N с use ≤ use_max (по умолчанию ring_z_use_fea 0.8 — чтобы не требовался МКЭ сектора
-    45°; Д-286 «≤ 1» уточнено ответом М: N 12 при 0.82 → N 16) и b_ok; o={"use_max": 1.0} — по Д-286. Расточка r_zi = r_zi_max (наибольший ≤ r_out − t_z_min; шаг
-    sep_z_* — уточняется в calc). Сборка (Д-288, Д-296): r_zi_max ≥ r_asm, r_asm = max(D.10/2,
-    nut_D/2) + sep_asm_gap — иначе отказ «сборка» → L5 → L3 (Д-277 п. 3).
-    Возврат {ok, by, pick: z_out | None, tries: [...]}; z_out — поля Д-294 п. 4, z0 (длина тела) и
-    r_in задаёт calc. Кратность N числу окон не проверяется (Д-294 п. 3)."""
+    Перебор N из sep_z_n (чётные, b ≥ 1.8·z_h); для N — tooth_wall_min: t_z_min, r_zi_max. N — наименьшее
+    с use_t ≤ use_max (по умолчанию ring_z_use_fea 0.8; Д-286 «≤ 1» уточнено: N 12 при 0.82 → N 16) при
+    стенке Δr = sep_z_dr_min и b_ok. Перемычка N не выбирает — она добирается высотой h_web по
+    use_web ≤ 1 (Д-297 п. 2); пик k_em·M (k_em из duty) входит в use/ok (Д-297 п. 3). Ø расточки —
+    вниз до 0.5 мм от 2·r_zi_max (Д-297 п. 4), поля z_out — по tooth_wall_min при этом Ø. Сборка
+    (Д-288, Д-296): r_zi ≥ r_asm, r_asm = max(D.10/2, nut_D/2) + sep_asm_gap — иначе отказ «сборка» → L5 → L3
+    (Д-277 п. 3). Возврат {ok, by, pick: z_out | None, tries: [...]}; z0 (длина тела) и r_in задаёт calc.
+    Кратность N числу окон не проверяется (Д-294 п. 3)."""
     p = _sep_z(lim, o)
     umax = float(p.get("use_max") or getattr(lim, "ring_z_use_fea", 0.8) or 0.8)
     tries, pick = [], None
     ob = {**(o or {}), "dr_fix": p["dr_min"]}                # Д-286: выбор N при стенке Δr = sep_z_dr_min
     for N in p["n"]:
-        w = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=o)
-        wb = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=ob)
-        tries.append({"N": int(N), "use": wb["use"], "by": wb["by"], "t_z_min": w["t_z_min"],
-                      "r_zi_max": w["r_zi_max"], "h_web": w["h_web"], "L_z": w["L_z"], "b_ok": w["b_ok"],
+        w = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=o, k_em=k_em)
+        wb = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=ob, k_em=k_em)
+        tries.append({"N": int(N), "use_t": wb["use_t"], "use_web": wb["use_web"], "use_pk": wb["use_pk"],
+                      "use": wb["use"], "by": wb["by"], "t_z_min": w["t_z_min"],
+                      "r_zi_max": w["r_zi_max"], "h_web": w["h_web"], "L_z": w["L_z"], "b_ok": wb["b_ok"],
                       "ok": wb["ok"]})
-        if w["ok"] and wb["use"] <= umax + 1e-9 and pick is None:
+        if pick is None and w["ok"] and wb["b_ok"] and wb["use_t"] <= umax + 1e-9:
             pick = w
             break
     if pick is None:
-        return {"ok": False, "by": "tooth_use > 1 / b < 1.8·z_h", "pick": None, "tries": tries}
-    if r_asm is not None and pick["r_zi_max"] + 1e-9 < float(r_asm):
+        return {"ok": False, "by": "use_t > порог / b < 1.8·z_h / use_web или пик > 1", "pick": None,
+                "tries": tries}
+    r_zi = _f_half(2 * pick["r_zi_max"], float(p["d_step"])) / 2            # Д-297 п. 4: Ø вниз до 0.5 мм
+    if r_asm is not None and r_zi + 1e-9 < float(r_asm):
         return {"ok": False, "by": "сборка: r_zi_max < r_asm", "pick": None, "tries": tries, "r_asm": r_asm}
-    z_out = {"r_zi": pick["r_zi_max"], "r_out": round(float(r_out), 3), "r_m": pick["r_m"], "z0": None,
-             "L_z": pick["L_z"], "h_web": pick["h_web"], "N": pick["N"], "z_h": pick["z_h"], "h_c": pick["h_c"],
-             "b": pick["b"], "w_s": pick["w_s"], "K": float(p["K"]),
-             "M_b": round(float(M_b if M_b is not None else M), 1), "k_em": k_em, "KF": pick["KF"],
-             "dr": pick["dr"], "t_z": pick["t_z"], "t_z_min": pick["t_z_min"], "use": pick["use"],
-             "by": pick["by"], "flank": "prism"}
-    return {"ok": True, "by": pick["by"], "pick": z_out, "tries": tries}
+    dr = r_out - r_zi - p["c_in"] - p["c_out"]                              # стенка при округлённом Ø
+    w2 = tooth_wall_min(M, r_out, pick["N"], p["z_h"], lim=lim,
+                        o={**(o or {}), "dr_fix": dr}, k_em=k_em)
+    if not w2["ok"]:
+        return {"ok": False, "by": f"Ø {2 * r_zi:g}: use {w2['use']} по «{w2['by']}»", "pick": None,
+                "tries": tries}
+    z_out = {"r_zi": round(r_zi, 3), "r_out": round(float(r_out), 3), "r_m": w2["r_m"], "z0": None,
+             "L_z": w2["L_z"], "h_web": w2["h_web"], "N": w2["N"], "z_h": w2["z_h"], "h_c": w2["h_c"],
+             "b": w2["b"], "b_i": w2["b_i"], "w_s": w2["w_s"], "K": float(p["K"]),
+             "M_b": round(float(M_b if M_b is not None else M), 1), "k_em": w2["k_em"], "KF": w2["KF"],
+             "dr": w2["dr"], "t_z": w2["t_z"], "t_z_min": w2["t_z_min"], "use": w2["use"], "by": w2["by"],
+             "use_t": w2["use_t"], "use_web": w2["use_web"], "use_pk": w2["use_pk"], "by_t": w2["by_t"],
+             "sig_pk": w2["sig_pk"], "tau_pk": w2["tau_pk"], "flank": "prism"}
+    return {"ok": True, "by": w2["by"], "pick": z_out, "tries": tries}
 
 
 def spline_check(M, k_em, d, m, z, l, psi=None, sig_f=None, sig_st=None, sigma_T=None):
@@ -864,25 +897,34 @@ def splines_pick(M, k_em, d09, l, D10=None, hub_wall=2.0, psi=None, sig_f=None, 
 
 
 def teeth_join_self_test():
-    """CP-151/CP-146 (Д-286, Д-294), A631DB-подобный (M 1102.9, r_out 85.09, z_h 6)."""
+    """CP-151/CP-146 (Д-286, Д-294, Д-297), A631DB-подобный (M 1102.9, r_out 85.09, z_h 6)."""
     w = tooth_wall_min(1102.9, 85.09, 16, 6.0)
-    assert (w["by"], w["by_dr"]) == ("смятие", "конструктив"), w
+    assert (w["by"], w["by_t"], w["by_dr"]) == ("перемычка h_web", "смятие", "конструктив"), w
     assert abs(w["t_z_min"] - 7.0) < 1e-6 and abs(w["r_zi_max"] - 78.09) < 1e-6, w
     assert abs(w["h_web"] - 3.0) < 1e-6 and abs(w["L_z"] - 9.0) < 1e-6 and w["ok"], w
-    assert 0.60 <= w["use"] <= 0.63 and abs(w["sig_cr"] - 61.5) < 0.3, w
+    assert 0.60 <= w["use_t"] <= 0.63 and abs(w["sig_cr"] - 61.5) < 0.3, w
+    assert 0.80 <= w["use_web"] <= 0.81 and abs(w["sig_web"] - 40.2) < 0.2, w      # Д-297 п. 1: 40.2 МПа
+    assert w["use_pk"] == 0.0 and w["sig_pk"] == 0.0, w
+    wp = tooth_wall_min(1102.9, 85.09, 16, 6.0, k_em=2.0)                           # Д-297 п. 3: пик
+    assert wp["use_pk"] > 0.25 and abs(wp["sig_pk"] - 2 * wp["sig_cr"]) < 0.2 and wp["ok"], wp
+    assert wp["by"] == "перемычка h_web" and wp["k_em"] == 2.0, wp
     w12 = tooth_wall_min(1102.9, 85.09, 12, 6.0)
-    assert 0.80 <= w12["use"] <= 0.84 and w12["by"] == "смятие" and w12["ok"], w12   # 0.82 > порога 0.8
+    assert 0.80 <= w12["use_t"] <= 0.84 and w12["by_t"] == "смятие" and w12["ok"], w12   # 0.82 > порога 0.8
     w8 = tooth_wall_min(1102.9, 85.09, 8, 6.0)
     assert abs(w8["t_z_min"] - 8.19) < 0.02 and w8["by_dr"] == "смятие", w8     # стенка 8.19 под N 8
     w8b = tooth_wall_min(1102.9, 85.09, 8, 6.0, o={"dr_fix": 5.0})
-    assert w8b["use"] > 1.2 and not w8b["ok"], w8b                               # при Δr 5 — 1.23 ✗
+    assert w8b["use_t"] > 1.2 and not w8b["ok"], w8b                            # при Δr 5 — 1.23 ✗
+    assert abs(w8b["h_web"] - 5.0) < 1e-9, w8b                                  # KF на зуб: 4.83 → 5.0 (было 3.5)
     w12b = tooth_wall_min(1102.9, 85.09, 12, 6.0, o={"dr_fix": 5.0})
-    assert 0.80 <= w12b["use"] <= 0.84, w12b
+    assert 0.80 <= w12b["use_t"] <= 0.84, w12b
     tj = teeth_join(1102.9, r_out=85.09)
-    assert tj["ok"] and tj["pick"]["N"] == 16 and abs(tj["pick"]["r_zi"] - 78.09) < 1e-6, tj["pick"]
+    assert tj["ok"] and tj["pick"]["N"] == 16, tj["pick"]
+    assert abs(tj["pick"]["r_zi"] - 78.0) < 1e-9 and abs(tj["pick"]["t_z"] - 7.09) < 1e-6, tj["pick"]
+    assert 0.60 <= tj["pick"]["use_t"] <= 0.61 and tj["pick"]["by"] == "перемычка h_web", tj["pick"]
     assert tj["pick"]["z0"] is None and tj["pick"]["flank"] == "prism" and tj["pick"]["L_z"] == 9.0
     assert [t["N"] for t in tj["tries"]] == [8, 12, 16], tj["tries"]
     assert teeth_join(1102.9, r_out=85.09, o={"use_max": 1.0})["pick"]["N"] == 12
+    assert teeth_join(1102.9, r_out=85.09, k_em=2.0)["pick"]["use_pk"] > 0.25
     assert not teeth_join(1102.9, r_out=85.09, r_asm=80.0)["ok"]
     assert teeth_join(1102.9, r_out=85.09, r_asm=78.0)["ok"]
     wmin = tooth_wall_min(50.0, 30.0, 16, 6.0)
