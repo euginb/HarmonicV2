@@ -21,10 +21,12 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FLOOR = [  # фиксированный «пол» чтения — начало любого bundle
+FLOOR = [  # фиксированный «пол» чтения — начало любого bundle; «*» — шаблон файлов
     "README.md",
     "specs/DECISIONS.md",
+    "specs/DECISIONS-CP-*.md",     # выжимки решений пакетов: новые Д-… живут здесь, не в DECISIONS.md
     "specs/CODE_PLAN.md",
+    "specs/CODE_PLAN-CP-*.md",     # планы пакетов
     "specs/CANCELLED.md",
     "reports/checks.md",
 ]
@@ -73,7 +75,12 @@ def main(argv=None):
     texts = {p.relative_to(ROOT).as_posix(): safe_read(p)
              for p in iter_text_files()}
 
-    selected = [name for name in FLOOR if (ROOT / name).exists()]
+    selected = []
+    for name in FLOOR:
+        if any(ch in name for ch in "*?["):
+            selected += sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob(name) if p.is_file())
+        elif (ROOT / name).exists():
+            selected.append(name)
     for path_arg in paths:
         if path_arg in texts:
             selected.append(path_arg)
