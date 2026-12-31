@@ -149,14 +149,8 @@ def build():
       + "\n".join(f"{k}: {sorted(v, key=lambda z: (len(z), z))}" for k, v in sorted(res.items())) + "\n```\n")
 
     A("\n## 8. Порядок сборки и посадочные цепи\n")
-    dec = C.rd("specs/DECISIONS.md")
-
-    def frag(key, n=2600):
-        j = dec.find(key)
-        return dec[j:j + n] if j >= 0 else f"(нет {key})"
-
-    A("### 8.1 Д-150 (DECISIONS.md)\n```\n" + frag("### Д-150") + "\n```\n")
-    A("\n### 8.2 Д-102 (DECISIONS.md)\n```\n" + frag("### Д-102") + "\n```\n")
+    A("### 8.1 Д-150\n```\n" + C.dec_frag("### Д-150") + "\n```\n")
+    A("\n### 8.2 Д-102\n```\n" + C.dec_frag("### Д-102") + "\n```\n")
     A("\n### 8.3 `r_asm` в egm/ptk.py (коридор ввода генератора)\n```python\n"
       + C.around("egm/ptk.py", "r_asm =", 4, 14, 3) + "\n```\n")
 

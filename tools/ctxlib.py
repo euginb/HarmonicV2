@@ -131,6 +131,20 @@ def cfg_table(rows, cols):
     return "\n".join(out)
 
 
+def dec_frag(key, n=2600, files=None):
+    """Фрагмент решения `key` (например «### Д-102»): DECISIONS.md, затем DECISIONS-CP-*.md и архив."""
+    if files is None:
+        files = ["specs/DECISIONS.md"] + [p.relative_to(R).as_posix() for p in sorted((R / "specs").glob("DECISIONS-*.md"))]
+        files += [p.relative_to(R).as_posix() for p in sorted((R / "specs/archive").glob("DECISIONS-*.md"))]
+    for f in files:
+        if (R / f).exists():
+            t = rd(f)
+            j = t.find(key)
+            if j >= 0:
+                return f"({f})\n" + t[j:j + n]
+    return f"(нет {key})"
+
+
 def manifest(out, profile, base, date):
     """Манифест CTX рядом с файлом: sha256, байты, профиль, база, дата (Д-… формат прежний)."""
     b = pathlib.Path(out).read_bytes()
