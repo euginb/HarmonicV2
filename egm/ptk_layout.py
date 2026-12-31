@@ -189,6 +189,75 @@ def out_flange(M, oo, bears, b10, o, D_max):
                   f"D ≤ {D_max:.1f}) — Д-104, Д-113")
 
 
+_ISO = None
+FL_BOLT = {"8.8": 640.0, "10.9": 940.0, "12.9": 1100.0}        # R_p0.2 винтов, МПа (Д-291)
+FL_AS = {5: 14.2, 6: 20.1, 8: 36.6, 10: 58.0, 12: 84.3, 16: 157.0}   # A_s резьбы, мм²
+
+
+def iso9409():
+    """specs/iso9409.yaml (Д-291): круглый фланец ISO 9409-1, ряд 1."""
+    global _ISO
+    if _ISO is None:
+        import yaml
+        from pathlib import Path
+        p = Path(__file__).resolve().parent.parent / "specs" / "iso9409.yaml"
+        _ISO = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("sizes") or []
+    return _ISO
+
+
+def flange_check(M, size=None, bolt_class="12.9", mu=0.15, S_M=1.5, k_em=None, M_b=None):
+    """Д-291: фланец ISO 9409-1 — стык держит трением N×d4.
+
+    F_M = 0.7·R_p0.2·A_s (8.8 — 640, 10.9 — 940, 12.9 — 1100 МПа), r_b = d1/2,
+    M_slip = mu·N·F_M·r_b ≥ S_M·M и ≥ k_em·M_b (duty.yaml). size — код "125-6-M10";
+    None — перебор ряда 1: наименьший d1 с запасом. Возврат {ok, code, d1, N, d4, d5, d2, d3,
+    F_M, M_slip, M_need, use_M, use_em, use, by, res_M, res_em}; use — по худшему из уровней."""
+    th = FL_BOLT.get(str(bolt_class))
+    if th is None:
+        return {"ok": False, "by": f"класс прочности {bolt_class} не задан (Д-291: 8.8 / 10.9 / 12.9)"}
+    rows = list(iso9409())
+
+    def chk(r):
+        ts = int(str(r["d4"]).strip().lstrip("MмMm"))
+        F = 0.7 * th * FL_AS[ts]                                     # Н
+        Msl = mu * int(r["N"]) * F * (float(r["d1"]) / 2) / 1000.0   # Н·м
+        uM = S_M * float(M) / Msl
+        uE = (float(k_em) * float(M_b if M_b is not None else M) / Msl
+              if (k_em and float(k_em) > 1) else None)
+        use = max([uM] + ([uE] if uE is not None else []))
+        return {"ok": bool(use <= 1.0 + 1e-9), "code": r["code"], "d1": r["d1"], "N": r["N"],
+                "d4": r["d4"], "d5": r.get("d5"), "d2": r.get("d2"), "d3": r.get("d3"),
+                "bolt_class": str(bolt_class), "mu": mu, "F_M": round(F), "M_slip": round(Msl),
+                "M_need": round(S_M * float(M)), "use_M": round(uM, 3),
+                "use_em": None if uE is None else round(uE, 3), "use": round(use, 3),
+                "by": "S_M·M" if (uE is None or uM >= uE) else "k_em·M_b",
+                "res_M": round(1 / uM, 2), "res_em": None if uE is None else round(1 / uE, 2)}
+
+    if size is not None:
+        for r in rows:
+            if str(r["code"]) == str(size):
+                return chk(r)
+        return {"ok": False, "by": f"нет размера {size} в specs/iso9409.yaml (ряд 1)"}
+    for r in sorted(rows, key=lambda x: float(x["d1"])):
+        c = chk(r)
+        if c["ok"]:
+            return c
+    return {"ok": False, "by": "ряд 1 не держит момент (Д-291: больший фланец или класс винтов)"}
+
+
+def flange_self_test():
+    """Д-291: A631DB (M 1102.9, k_em 2) — 125-6-M10 12.9: 2512 Н·м (1.52 / 1.14); 10.9 — 160-6-M10."""
+    c = flange_check(1102.9, size="125-6-M10", bolt_class="12.9", k_em=2.0, M_b=1102.9)
+    assert c["ok"] and abs(c["M_slip"] - 2512) <= 2 and c["use_em"] == 0.878 and c["use"] == 0.878, c
+    assert c["use_M"] == 0.659 and abs(c["res_M"] - 1.52) < 0.01 and abs(c["res_em"] - 1.14) < 0.01, c
+    assert flange_check(1102.9, size="125-6-M10", bolt_class="10.9", k_em=2.0, M_b=1102.9)["ok"] is False
+    assert flange_check(1102.9, bolt_class="10.9", k_em=2.0, M_b=1102.9)["code"] == "160-6-M10"
+    assert flange_check(1102.9, bolt_class="12.9", k_em=2.0, M_b=1102.9)["code"] == "125-6-M10"
+    assert flange_check(50.0)["code"] == "31.5-4-M5" and flange_check(50.0, bolt_class="4.6")["ok"] is False
+    assert flange_check(1102.9, size="300-8-M16")["ok"] is False and len(iso9409()) == 8
+    return True
+
+
 def seat_d(cfg):
     """Ø расточки под крышку .07B, мм: bolts — окружность крепежа d_bc (Д-16);
     mono — расточка венца d_root, крепёж не участвует (Д-151, Д-187)."""
@@ -1156,4 +1225,5 @@ def self_test():
                        ecc, 10.0, 1.0, prods, bears, stock)
     assert not eo and ro["output"]["d"] >= 30 and ro["b09"]["id"] == "61810", (eo, ro["output"])
     assert ro["cup"]["hub_l"] == ro["output"]["hub_l"] and "### Выход" in md_tables([("K", ro)])
+    assert flange_self_test()
     return True
