@@ -278,6 +278,29 @@ def build():
       "2. Нужно ли корректировать план rev23.2: вопросы 1–6 запроса (ISO, `r_b`, подбор размера, N 8, `r_asm_z`, "
       "две конфигурации без `z_out`), порядок §3 запроса.\n"
       "3. CP-149 (CAD поясов `hb`) — по-прежнему в силе (§1–8).\n")
+    A("\n## 16. Дополнения rev23.2 по ревью М (Д-297…Д-301) и недостающий контекст\n")
+    A("### 16.1 Ответ М на rev23.2 (`response_rev232.md`, 18 411 байт) — полный текст\n")
+    A(_f(rd("/home/user/workspace/rev23.2/in/response_rev232.md")) + "\n")
+    _dec2 = rd("specs/DECISIONS-CP-146_CP-150.md")
+    _i2 = _dec2.find("### Д-297")
+    A("\n### 16.2 Решения Д-297…Д-301 и вопросы к З\n" + _f(_dec2[_i2:] if _i2 >= 0 else "(нет Д-297)") + "\n")
+    _p2 = rd("specs/CODE_PLAN-CP-146_CP-150.md")
+    _m2 = re.search(r"(?ms)^## 11\..*?(?=^## |\Z)", _p2)
+    A("\n### 16.3 План §11 — правки по этапам (чек-лист)\n" + _f(_m2.group(0) if _m2 else "(нет §11)") + "\n")
+    A("\n### 16.4 PtkLimits: поля зубьев, пояса, зазоров и фланца (egm/ptk.py)\n```python\n"
+      + "\n".join(ln for ln in rd("egm/ptk.py").split("\n")
+                  if re.match(r"\s+(ring_z_\w+|sep_z_\w+|sep_asm_gap|sep_band_t|sep_band_gap|sep_gap|row_gap|"
+                              r"s09_ax|nut_D|ax_gap|hub_wall|hub_web|cup_t|out_ext|snap_h|snap_web|lip|nut_h|"
+                              r"seat_wall|ring_w|fl_\w+|sep_web|sep_k|rho)\b.*=", ln)) + "\n```\n")
+    A("\n### 16.5 ptk_layout: FL_BOLT, FL_AS\n```python\n" + around("egm/ptk_layout.py", "FL_BOLT =", 1, 3, 1) + "\n```\n")
+    A("\n### 16.6 ptk.py: l-скан — второй вызов sep_band\n```python\n"
+      + around("egm/ptk.py", "sep_band(sep, r.d_root", 12, 10, 2) + "\n```\n")
+    A("\n### 16.7 ptk.py: tooth_check (сверка с tooth_wall_min)\n```python\n" + fn("egm/ptk.py", "tooth_check") + "\n```\n")
+    A("\n### 16.8 specs/duty.yaml целиком\n```yaml\n" + rd("specs/duty.yaml") + "\n```\n")
+    A("\n### 16.9 route: как считается h (egm/ptk.py)\n```python\n" + around("egm/ptk.py", "r.route =", 30, 6, 1) + "\n```\n")
+    A("\n### 16.10 ГОСТ 6033 (шлицы): таблицы в репозитории нет\n"
+      "В `specs/` выписки ГОСТ 6033 нет — сочетания (D, m, z) пока по формуле; известное стандартное — "
+      "70×2×34 (A631DB). Нужна таблица (D, m, z, d_a, d_f) — Д-298 п. 1.\n")
     txt = "\n".join(s) + "\n"
     return txt
 
