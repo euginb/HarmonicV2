@@ -65,14 +65,57 @@ def block_yaml(path, key):
     return "\n".join(out) or f"(нет блока {key})"
 
 
+REPORT = """
+### 3.1 Коммиты rev23.1 (PR #128 слит в main → `4425bec`)
+
+| Коммит | Что |
+|---|---|
+| `1f2f0f5` | Д-290; `tools/ctxlib.py`, `tools/mkctx_cp147.py`; `context_bundle.py` — шаблоны пакетных планов/решений в полу |
+| `0927211` | Д-291…Д-296 по ответу М на rev23.1; план ред. 4 |
+| `b20bebc` | правка плана + `ctxlib.dec_frag` (заголовки/буллеты/таблицы и архив) |
+| `09bc145` | CP-151/CP-146: `tooth_wall_min`, `teeth_join`, `spline_check`, `splines_pick`; `sep_z_*`/`s09_ax`/`nut_D` в `PtkLimits` и `ptk_input.yaml` |
+| `ca8139e` | `sep_band(..., z_out)`; `calc` заполняет `sep.band["z_out"]` по `r.M`; колонки «Зубья .02D» в `ptk_xlsx` |
+| `fab933f` | результаты прогона (пользователь): `ptk_configs.yaml`, `ptk_l_cache.yaml`, `cad_report.md` |
+
+### 3.2 Прогон `calc --publish` (32 конфигурации)
+
+- `id`, `M`, `M_req`, `errors` (12), `ok` (20) — без изменений против прошлого прогона; новых предупреждений нет.
+- `sep.band.z_out` заполнен в 30 из 32; без него `PTK-050-R6X8-MT8-02047B` и `PTK-050-R6X6-MT8-EE7BA7` — `ok: false` (`D 221 > 203`, сепаратор не строится, `sep = None`).
+- Выбор N (порог `ring_z_use_fea` 0.8): 8 — 19 конфигураций, 12 — 7, 16 — 4; `use` 0.341…0.793; `h_web` 3.0 и `t_z_min` 7.0 у всех 30 (стенку утолщать не пришлось нигде).
+- A631DB (K20): N 16, use 0.614 (смятие), r_zi 78.09, r_out 85.09, z_h 6.0, h_c 5.5, t_z 7.0, t_z_min 7.0, L_z 9.0, h_web 3.0, b = w_s 16.02, z0 117.0 (= `sep.length`), KF 1689.7, M_b 1102.9, flank `prism`.
+- Сверка полей 30 записей (t_z = r_out − r_zi; r_zi ≤ r_out − t_z_min; L_z = z_h + h_web; z0 = sep.length; N чётное; M_b = M) — расхождений 0.
+
+### 3.3 rev23.2 — `53fe8b0` (Д-291, `flange_check`)
+
+- `specs/iso9409.yaml`: ряд 1, 8 размеров; `d1` — диаметр центров отверстий (31.5…160); `d2` h8 — наружный Ø пластины (40…200); `d3` H7 — центрирующее отверстие (20…100); `d4` — резьба (M5…M10); `d5` H7 = 5/6/6/6/8/8/10/10; `t1…t6` — `null` (в OCR ГОСТ Р 60.3.4.1—2017 не читаются — сверить с оригиналом таблицы 1).
+- `ptk_layout.iso9409()`, `ptk_layout.flange_check(M, size=None, bolt_class="12.9", mu=0.15, S_M=1.5, k_em=None, M_b=None)`, `flange_self_test()` (вызывается из `ptk_layout.self_test()`).
+- Числа (A631DB, M 1102.9, k_em 2, M_b 1102.9): 125-6-M10 12.9 → F_M 44 660 Н, M_slip 2512 Н·м, use_M 0.659, use_em 0.878 (запасы 1.52 / 1.14); 125-6-M10 10.9 → 2147 Н·м ✗; автоподбор 10.9 → 160-6-M10 (2748 Н·м, use 0.803).
+- Все self-тесты (`ptk_join`, `ptk`, `ptk_layout`, `ptk_parts`) — True.
+
+### 3.4 Что ещё НЕ сделано (открыто)
+
+1. `shaft_flange()` и ветка `output.link = shaft_flange` в `layout` — нет; `flange_check` пока не вызывается из расчёта.
+2. `.07B`/`shaft_l` по Д-292 в `ptk_layout.axial`; `covers`/`grooves` новой схемы — нет.
+3. `r_asm_z` (Д-296): в `calc` проверка только по `nut_D` (`nut_D/2 + sep_asm_gap`); слагаемое `D.10/2` не подключено (D.10 известен в `layout`).
+4. `axial_check` (Д-295), `radial_check` для диска ступицы — нет.
+5. `splines_pick` в расчёт выхода (`.12D`/вал), `spline_check` в отчёт — не подключены.
+6. `products.yaml` (`.02D`, `.12C`, `.12D`, «вал выхода», гайка-опция поз. 16), `stock.yaml` (труба `.02D`, пруток/поковка 40Х) — нет.
+7. CAD: `Band(r_zi, r_out, length, L_z)` + `ToothSlot`, `sep_band_check`, TechDraw/STEP `ptk_sep` — нет.
+8. SPEC-11 «Соединение» — нет; `ptk_designs.yaml` после rev23.2 не пересчитывался.
+"""
+
+
 def build():
     s = []
     A = s.append
     head = sh("git", "rev-parse", "--short", "HEAD")
     base = sh("git", "merge-base", "main", "HEAD") or "fa71961"
-    A("# CTX-cp149-rev23.0-sep-band — профиль «cp149»: CAD поясов сепаратора (CP-149, OQ-46) и вопросы З по L5\n")
-    A("Дата: 2026-12-24. Ветка: rev23.0. Дифф: " + base + ".." + head + ".\n")
-    A("Запрос к модели: `request_cp149_rev23.0_M.md` (вместе с этим файлом).\n")
+    A("# CTX-cp149-rev23.2-review — профиль «cp149» + ревью rev23.2: CAD поясов сепаратора (CP-149, OQ-46), "
+      "отчёт rev23.1 → rev23.2, Д-291…Д-296\n")
+    A("Дата: 2026-12-31. Ветка: rev23.2. Дифф: " + base + ".." + head + ".\n")
+    A("Запрос к модели: `request_rev23.2_M.md` (вместе с этим файлом).\n")
+    A("Дополнено rev23.2: §§9–14 — ответ М на rev23.1, отчёт о работе, Д-291…Д-296, план ред. 4 (§3/§4/§9), "
+      "новый код CP-146/CP-151/CP-147 (`ptk_join`, `flange_check`, `iso9409`), `z_out` по 32 строкам.\n")
     A("Внутри: план и решения пакета CP-146…CP-150 (Д-274…Д-281); геометрия и расчёт поясов "
       "(`egm/ptk_parts.py` целиком, `egm/cad/ptk_sep.py` целиком, `egm/cad/model.py` целиком); "
       "проверки (`egm/cad/assy.py`: `sep_check`, `radial_check`, `_shape`, `export`); данные "
@@ -174,15 +217,74 @@ def build():
       + "\n\ntools/fea_parse.py:\n" + defs("tools/fea_parse.py") + "\n```\n")
     A("\n### 8.3 Разбор S\n```python\n" + around("tools/fea_parse.py", "s1", 2, 8, 2) + "\n```\n")
 
-    A("\n## 9. Что просим\n1. CP-149: постановка CAD поясов по `sep.band` — см. `request_cp149_rev23.0_M.md` §2.\n"
-      "2. Ответы на вопросы З: осевая цепь обечайки при снятой `.07B`; выходной интерфейс под «гайку выхода» (Д-281).\n")
+    A("\n## 9. Ответ М на rev23.1 (`response_rev231.md`, 23 582 байта) — полный текст\n")
+
+    def _f(txt):
+        n = max([len(m) for m in re.findall(r"`+", txt)] + [2]) + 1
+        return "`" * n + "\n" + txt.rstrip() + "\n" + "`" * n
+
+    A(_f(rd("/home/user/workspace/rev23.2/in/response_rev231.md")) + "\n")
+
+    A("\n## 10. Отчёт о проделанной работе (rev23.1 → rev23.2)\n")
+    A(REPORT.strip() + "\n")
+
+    A("\n## 11. Решения Д-291…Д-296 (`specs/DECISIONS-CP-146_CP-150.md`)\n")
+    _dec = rd("specs/DECISIONS-CP-146_CP-150.md")
+    _i = _dec.find("### Д-291")
+    A(_f(_dec[_i:] if _i >= 0 else _dec[-22000:]) + "\n")
+
+    A("\n## 12. План пакета (ред. 4): §3 CP-151, §4 CP-147, §9 открытые вопросы\n")
+    _plan = rd("specs/CODE_PLAN-CP-146_CP-150.md")
+    for _num, _t in ((3, "CP-151"), (4, "CP-147")):
+        _m = re.search(r"(?ms)^## %d\. .*?(?=^## )" % _num, _plan)
+        A("\n### 12.%d §%d — %s\n" % (_num - 2, _num, _t) + _f(_m.group(0) if _m else "(нет)") + "\n")
+    _m = re.search(r"(?ms)^## 9\..*?(?=^## )", _plan)
+    A("\n### 12.3 §9 — открытые вопросы\n" + _f(_m.group(0) if _m else "(нет)") + "\n")
+
+    A("\n## 13. Код CP-146/CP-151/CP-147 (rev23.1–rev23.2)\n### 13.1 egm/ptk_join.py: SEP_Z, SPL\n```python\n"
+      + around("egm/ptk_join.py", "SEP_Z =", 2, 22, 1) + "\n```\n")
+    for _nm in ("_sep_z", "tooth_wall_min", "teeth_join", "spline_check", "splines_pick",
+                "teeth_join_self_test", "spline_self_test"):
+        A("\n#### %s\n```python\n" % _nm + fn("egm/ptk_join.py", _nm) + "\n```\n")
+    A("\n### 13.2 egm/ptk_layout.py\n")
+    for _nm in ("iso9409", "flange_check", "flange_self_test"):
+        A("\n#### %s\n```python\n" % _nm + fn("egm/ptk_layout.py", _nm) + "\n```\n")
+    A("\n### 13.3 egm/ptk_parts.py: sep_band\n```python\n" + fn("egm/ptk_parts.py", "sep_band") + "\n```\n")
+    A("\n### 13.4 egm/ptk.py: вставка z_out в calc\n```python\n"
+      + around("egm/ptk.py", "teeth_join(r.M", 8, 8, 5) + "\n```\n")
+
+    A("\n## 14. Данные rev23.1–rev23.2\n### 14.1 specs/iso9409.yaml целиком\n```yaml\n"
+      + rd("specs/iso9409.yaml") + "\n```\n")
+    _rows = yaml.safe_load(rd("specs/ptk_configs.yaml"))
+    _cnt, _zos, _noz = {}, [], []
+    for _r in _rows:
+        _zo = ((_r.get("sep") or {}).get("band") or {}).get("z_out")
+        if _zo:
+            _cnt[_zo["N"]] = _cnt.get(_zo["N"], 0) + 1
+            _zos.append(_zo["use"])
+        else:
+            _noz.append(_r.get("id"))
+    A("\n### 14.2 z_out в ptk_configs.yaml\n```\nстрок: %d; с z_out: %d; без: %s\n"
+      "N → число конфигураций: %s; use %.3f…%.3f\n```\n"
+      % (len(_rows), len(_zos), _noz, dict(sorted(_cnt.items())), min(_zos), max(_zos)))
+    _az = [x for x in _rows if x.get("id") == "PTK-032-R7X20-MT8-A631DB"]
+    if _az:
+        A("\n### 14.3 A631DB: sep.band.z_out\n```json\n"
+          + json.dumps(((_az[0].get("sep") or {}).get("band") or {}).get("z_out"), ensure_ascii=False, indent=1)
+          + "\n```\n")
+
+    A("\n## 15. Что просим\n1. Ревью ответа на rev23.1 и сделанного (`request_rev23.2_M.md`): отчёт §10, код §13, "
+      "`iso9409.yaml` §14.1, трактовка ISO 9409-1, `flange_check`.\n"
+      "2. Нужно ли корректировать план rev23.2: вопросы 1–6 запроса (ISO, `r_b`, подбор размера, N 8, `r_asm_z`, "
+      "две конфигурации без `z_out`), порядок §3 запроса.\n"
+      "3. CP-149 (CAD поясов `hb`) — по-прежнему в силе (§1–8).\n")
     txt = "\n".join(s) + "\n"
     return txt
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="/home/user/workspace/rev23.0/CTX-cp149-rev23.0-sep-band.md")
+    ap.add_argument("--out", default="/home/user/workspace/rev23.2/CTX-cp149-rev23.2-review.md")
     ap.add_argument("--manifest", default=None)
     a = ap.parse_args()
     txt = build()
@@ -192,5 +294,5 @@ if __name__ == "__main__":
     man = pathlib.Path(a.manifest or (str(out) + ".manifest.json"))
     man.write_text(json.dumps({"file": out.name, "bytes": len(txt.encode()), "sha256": hashlib.sha256(txt.encode()).hexdigest(),
                                "profile": "cp149", "base": sh("git", "rev-parse", "--short", "HEAD"),
-                               "date": "2026-12-24"}, ensure_ascii=False, indent=1), encoding="utf-8")
+                               "date": "2026-12-31"}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("bytes", len(txt.encode()), "lines", txt.count("\n"))
