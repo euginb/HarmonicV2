@@ -301,6 +301,18 @@ def build():
     A("\n### 16.10 ГОСТ 6033 (шлицы): таблицы в репозитории нет\n"
       "В `specs/` выписки ГОСТ 6033 нет — сочетания (D, m, z) пока по формуле; известное стандартное — "
       "70×2×34 (A631DB). Нужна таблица (D, m, z, d_a, d_f) — Д-298 п. 1.\n")
+    _all = yaml.safe_load(rd("specs/ptk_configs.yaml"))
+    _ln = ["| id | N | KF, Н | b_i, мм | use_t | use_web | use_pk | h_web | L_z | by |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for _r in _all:
+        _z = ((_r.get("sep") or {}).get("band") or {}).get("z_out")
+        if _z:
+            _ln.append("| %s | %d | %.1f | %.2f | %.3f | %.3f | %.3f | %.1f | %.1f | %s |" % (
+                _r["id"], _z["N"], _z["KF"], _z["b_i"], _z["use_t"], _z["use_web"], _z["use_pk"],
+                _z["h_web"], _z["L_z"], _z["by"]))
+        else:
+            _ln.append("| %s | — | — | — | — | — | — | — | — | нет сепаратора |" % _r["id"])
+    A("\n### 16.11 Таблица z_out по 32 строкам (rev23.3, после Д-297)\n" + "\n".join(_ln) + "\n")
     txt = "\n".join(s) + "\n"
     return txt
 

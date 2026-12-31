@@ -845,12 +845,14 @@ def teeth_join(M, r_in=None, r_out=0.0, lim=None, o=None, M_b=None, k_em=None, r
 
 
 def spline_check(M, k_em, d, m, z, l, psi=None, sig_f=None, sig_st=None, sigma_T=None):
-    """Д-293 п. 1 (ГОСТ 6033): шлицы `.12D` ↔ вал; гайка-опция — тот же расчёт по наружному Ø фланца.
+    """Д-293 п. 1, Д-298 п. 1 (ГОСТ 6033): шлицы `.12D` ↔ вал; гайка-опция — тот же расчёт по наружному Ø.
 
     σ = 2T/(d_m·z·h·l·ψ), d_m = m·z, h = 0.8·m, ψ 0.75. Уровни: T = M против sig_f 130 МПа (усталость,
     фреттинг) и T = k_em·M против sig_st = 0.5·σ_T (статика пика; σ_T 490 — крупное сечение 40Х).
-    d — номинальный наружный Ø шлицев, вершина da = m·(z+2). Возврат {d, m, z, l, d_m, da, h, psi,
-    sig_f, sig_st, sig_fa, sig_sa, use_f, use_st, use, by, ok}."""
+    d — номинальный Ø соединения ГОСТ 6033, он же вершина наружных шлицев (da ≈ D, центрирование по
+    боковым сторонам, Д-298 п. 1): d_m = m·z, da = D, d_f = m·(z−2); сочетание (70, 2, 34) — стандартное
+    (таблицы ГОСТ 6033 в репозитории нет: z = D/m − 1, сочетание сверить выпиской). Возврат {d, m, z, l,
+    d_m, da, d_f, h, psi, sig_f, sig_st, sig_fa, sig_sa, use_f, use_st, use, by, ok}."""
     psi = float(SPL["psi"] if psi is None else psi)
     sf = float(SPL["sig_f"] if sig_f is None else sig_f)
     sT = float(SPL["sigma_T"] if sigma_T is None else sigma_T)
@@ -864,15 +866,15 @@ def spline_check(M, k_em, d, m, z, l, psi=None, sig_f=None, sig_st=None, sigma_T
     uf = fa / sf if sf > 0 else 0.0
     us = sa / ss if (ss > 0 and sa > 0) else 0.0
     by, use = max((("усталость M", uf), ("пик k_em·M", us)), key=lambda x: x[1])
-    return {"d": round(float(d), 3), "m": m, "z": z, "l": l, "d_m": round(d_m, 3), "da": round(m * (z + 2), 3),
-            "h": round(h, 3), "psi": psi, "sig_f": sf, "sig_st": ss, "sig_fa": round(fa, 1),
-            "sig_sa": round(sa, 1), "use_f": round(uf, 3), "use_st": round(us, 3), "use": round(use, 3),
-            "by": by, "ok": bool(use <= 1.0 + 1e-9)}
+    return {"d": round(float(d), 3), "m": m, "z": z, "l": l, "d_m": round(d_m, 3), "da": round(float(d), 3),
+            "d_f": round(m * (z - 2), 3), "h": round(h, 3), "psi": psi, "sig_f": sf, "sig_st": ss,
+            "sig_fa": round(fa, 1), "sig_sa": round(sa, 1), "use_f": round(uf, 3), "use_st": round(us, 3),
+            "use": round(use, 3), "by": by, "ok": bool(use <= 1.0 + 1e-9)}
 
 
 def splines_pick(M, k_em, d09, l, D10=None, hub_wall=2.0, psi=None, sig_f=None, sig_st=None, sigma_T=None,
                  o=None):
-    """Д-293 п. 1: перебор m из (1.5, 2, 2.5); z — наибольшее с вершиной m·(z+2) ≤ d09 − for_d (2 мм:
+    """Д-293 п. 1: перебор m из (1.5, 2, 2.5); z — наибольшее с номиналом D = m·(z+1) (вершина, Д-298 п. 1) ≤ d09 − for_d (2 мм:
     подшипник `.09` проходит над шлицами со стороны пакета), z ≤ z_max (40 — ограничение счёта, в Д-293
     не оговорено); d_f = m·(z−2) — стенка до гнезда `.10` (d_f − D10)/2 ≥ hub_wall. Из прошедших —
     наибольший d_m. A631DB (d09 75, l 9.2, D10 32): m 2, z 34, d 70 — как у М. Возврат {ok, pick, cand}."""
@@ -937,7 +939,8 @@ def spline_self_test():
     s = spline_check(1102.9, 2.0, 70.0, 2.0, 34, 9.2)
     assert abs(s["d_m"] - 68.0) < 1e-9 and abs(s["sig_fa"] - 86.4) < 0.2, s
     assert abs(s["sig_sa"] - 172.8) < 0.3 and 0.65 <= s["use_f"] <= 0.67 and 0.70 <= s["use_st"] <= 0.72, s
-    assert s["ok"] and s["by"] == "пик k_em·M" and abs(s["da"] - 72.0) < 1e-9, s
+    assert s["ok"] and s["by"] == "пик k_em·M" and abs(s["da"] - 70.0) < 1e-9, s   # Д-298: da ≈ D
+    assert abs(s["d_f"] - 64.0) < 1e-9 and abs(s["d_m"] - 68.0) < 1e-9, s
     pk = splines_pick(1102.9, 2.0, 75.0, 9.2, D10=32.0)
     assert pk["ok"] and (pk["pick"]["m"], pk["pick"]["z"], pk["pick"]["d"]) == (2.0, 34, 70.0), pk["pick"]
     assert not splines_pick(1102.9, 2.0, 75.0, 2.0, D10=32.0)["ok"]

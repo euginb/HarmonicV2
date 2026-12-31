@@ -132,7 +132,12 @@ def view(r):
     v["sep_band_dm"] = b.get("dm")
     v["sep_band_tasm"] = b.get("t_asm")
     zo = b.get("z_out") or {}                                  # CP-151 (Д-294): зона зубьев .02D
-    v["sep_band_zout_tzmin"] = zo.get("t_z_min")
+    v["sep_band_zout_tzmin"] = zo.get("t_z_min") or (
+        "— (" + ("нет сепаратора" if not sep else next(
+            (w.split("— ", 1)[1].split(" (CP-151")[0] for w in (r.get("warnings") or [])
+             if "зубья .02D" in w), "нет z_out")) + ")")       # этап 0: «—» с причиной (Д-297)
+    if not zo:
+        v["sep_band_zout_tzmin"] = v["sep_band_zout_tzmin"]
     v["sep_band_zout_rzi"] = zo.get("r_zi")
     v["sep_band_zout_n"] = zo.get("N")
     v["sep_band_zout_use"] = zo.get("use")
