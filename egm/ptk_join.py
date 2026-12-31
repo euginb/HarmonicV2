@@ -680,6 +680,27 @@ def join_row(name, jn):
 
 
 # ==== CP-146 / CP-151 (Д-282, Д-286, Д-294): зубцовая сборка .02D–.12 — расчёт =============
+_G6033 = None
+
+
+def gost6033(m=None, D_max=None, D_min=None):
+    """ГОСТ 6033-80, табл. 2 (specs/gost6033.yaml, Д-298 п. 1): сочетания (D, m, z) и производные.
+
+    Поля записи: D, row (ряд диаметра 1/2), m, z, d = m·z, d_b = m·z·cos30, d_a = D − 0.2·m
+    (вершина наружных шлицев при центрировании по боковым сторонам; по наружному Ø d_a = D),
+    d_f = D − 2.2·m (плоское дно), d_f_rnd = D − 2.76·m. Выписка неполная по замыслу: D 25…80,
+    m 1,5 / 2 / 2,5 (69 сочетаний, specs/gost6033.yaml). Фильтры: m, D_max, D_min."""
+    global _G6033
+    if _G6033 is None:
+        import yaml
+        from pathlib import Path
+        p = Path(__file__).resolve().parent.parent / "specs" / "gost6033.yaml"
+        _G6033 = ((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("combos") or [])
+    return [c for c in _G6033 if (m is None or abs(float(c["m"]) - float(m)) < 1e-9)
+            and (D_max is None or float(c["D"]) <= float(D_max) + 1e-9)
+            and (D_min is None or float(c["D"]) >= float(D_min) - 1e-9)]
+
+
 SEP_Z = {"n": (8, 12, 16, 20, 24), "z_h": 6.0, "dr_min": 5.0, "h_web_min": 3.0, "c_in": 1.0, "c_out": 1.0,
          "K": 2.0, "sig": 100.0, "tau": 60.0, "sig0": None, "bh": 1.8, "ch": 0.5, "gap": 0.0,
          "sig_st": 400.0, "tau_st": 220.0,   # Д-297 п. 3: пик k_em·M против ring_z_sig_st / ring_z_tau_st
@@ -941,6 +962,12 @@ def spline_self_test():
     assert abs(s["sig_sa"] - 172.8) < 0.3 and 0.65 <= s["use_f"] <= 0.67 and 0.70 <= s["use_st"] <= 0.72, s
     assert s["ok"] and s["by"] == "пик k_em·M" and abs(s["da"] - 70.0) < 1e-9, s   # Д-298: da ≈ D
     assert abs(s["d_f"] - 64.0) < 1e-9 and abs(s["d_m"] - 68.0) < 1e-9, s
+    tb = gost6033()
+    c70 = [c for c in gost6033(m=2.0) if abs(c["D"] - 70.0) < 1e-9]
+    assert len(tb) == 69 and len(gost6033(m=1.5)) == 23, len(tb)               # Д-298 п. 1: табл. 2
+    assert c70 and c70[0]["z"] == 34 and c70[0]["d"] == 68, c70                 # 70×2×34 стандартное
+    assert abs(c70[0]["d_a"] - 69.6) < 1e-9 and abs(c70[0]["d_f"] - 65.6) < 1e-9, c70   # d_a = D − 0.2m
+    assert len(gost6033(m=2.0, D_max=73.0, D_min=60.0)) == 6, gost6033(D_max=73.0)
     pk = splines_pick(1102.9, 2.0, 75.0, 9.2, D10=32.0)
     assert pk["ok"] and (pk["pick"]["m"], pk["pick"]["z"], pk["pick"]["d"]) == (2.0, 34, 70.0), pk["pick"]
     assert not splines_pick(1102.9, 2.0, 75.0, 2.0, D10=32.0)["ok"]

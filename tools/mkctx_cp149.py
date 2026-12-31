@@ -298,9 +298,10 @@ def build():
     A("\n### 16.7 ptk.py: tooth_check (сверка с tooth_wall_min)\n```python\n" + fn("egm/ptk.py", "tooth_check") + "\n```\n")
     A("\n### 16.8 specs/duty.yaml целиком\n```yaml\n" + rd("specs/duty.yaml") + "\n```\n")
     A("\n### 16.9 route: как считается h (egm/ptk.py)\n```python\n" + around("egm/ptk.py", "r.route =", 30, 6, 1) + "\n```\n")
-    A("\n### 16.10 ГОСТ 6033 (шлицы): таблицы в репозитории нет\n"
-      "В `specs/` выписки ГОСТ 6033 нет — сочетания (D, m, z) пока по формуле; известное стандартное — "
-      "70×2×34 (A631DB). Нужна таблица (D, m, z, d_a, d_f) — Д-298 п. 1.\n")
+    A("\n### 16.10 ГОСТ 6033 (шлицы): выписка табл. 2\n"
+      "`specs/gost6033.yaml` — D 25…80, m 1,5 / 2 / 2,5 (69 сочетаний): D, ряд, m, z, d, d_b, "
+      "d_a = D − 0.2·m, d_f = D − 2.2·m, d_f_rnd = D − 2.76·m; 70×2×34 — стандартное (A631DB). "
+      "Загрузчик `ptk_join.gost6033(m, D_max, D_min)`; переход `splines_pick` на таблицу — этап 1.\n" + rd("specs/gost6033.yaml") + "\n")
     _all = yaml.safe_load(rd("specs/ptk_configs.yaml"))
     _ln = ["| id | N | KF, Н | b_i, мм | use_t | use_web | use_pk | h_web | L_z | by |",
            "|---|---|---|---|---|---|---|---|---|---|"]
