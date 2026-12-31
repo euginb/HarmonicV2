@@ -1581,11 +1581,15 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
         r.M, r.M_by = min(cand, key=lambda c: (c[0], c[1] in RING_BY))  # CP-142: при равенстве венец не ограничитель
         if r.sep:                                       # CP-151 (Д-294): зона зубьев `.02D`
             rz = None if not lim.nut_D else lim.nut_D / 2 + lim.sep_asm_gap   # Д-296: сборка (без D.10/2)
-            tj = ptk_join.teeth_join(r.M, r_out=r.sep["r_out"], lim=lim, M_b=r.M, r_asm=rz)
+            kem = _duty_tooth(lim, ((bears.get(r.bearing) or {}).get("type") if r.bearing else None)
+                              or rol.get("type", "roller"))["k_em"]             # Д-297 п. 3: пик k_em·M
+            tj = ptk_join.teeth_join(r.M, r_out=r.sep["r_out"], lim=lim, M_b=r.M, k_em=kem, r_asm=rz)
             if tj["ok"]:
                 r.sep["band"]["z_out"] = dict(tj["pick"], z0=r.sep["length"])
             else:
                 r.warnings.append(f"сепаратор: зубья .02D — {tj['by']} (CP-151, Д-294)")
+            if not lim.nut_D:                                                      # Д-297 п. 5
+                r.warnings.append("сепаратор: зубья .02D — сборка .02D не проверена (nut_D не задан, Д-297)")
         rest = [c for c in cand if c[1] not in RING_BY]   # CP-136b: зубья тоже зависят от D
         if (ring_cap is None and r.ring_ov and r.ring_ov.get("ring_up", 0) > 1e-9
                 and min(rest)[0] < m_req - 1e-9):        # CP-142 (Д-173): M_req недостижим
@@ -1738,6 +1742,7 @@ def sep_scan(r, lim, bears, rol):
         r_asm = (None if lim.sep_asm_gap is None else
                  (r.Dgen / 2 + r.a_w + lim.sep_asm_gap, r.d_tip / 2 - lim.sep_asm_gap))
         sep["band"] = ptk_parts.sep_band(sep, r.d_root, lim, r.band_fill, r_asm)
+        sep["band"]["z_out"] = (r.sep.get("band") or {}).get("z_out")   # Д-297 п. 5: зона зубьев не теряется
         M, _ = ptk_force.sep_limit(sep, r.k_sep, r.Drol, l, kind, lim.rows, r.R_sum, r.a_w, lim, mat)
         if abs(l - l0) < 1e-9:
             M0 = M

@@ -205,17 +205,29 @@ def iso9409():
     return _ISO
 
 
-def flange_check(M, size=None, bolt_class="12.9", mu=0.15, S_M=1.5, k_em=None, M_b=None):
-    """Д-291: фланец ISO 9409-1 — стык держит трением N×d4.
+FL_THR = {"10.9": 1.25, "12.9": 1.5, "8.8": 1.5}   # Д-299 п. 2: thr_l / d4 (8.8 — как 12.9)
 
-    F_M = 0.7·R_p0.2·A_s (8.8 — 640, 10.9 — 940, 12.9 — 1100 МПа), r_b = d1/2,
-    M_slip = mu·N·F_M·r_b ≥ S_M·M и ≥ k_em·M_b (duty.yaml). size — код "125-6-M10";
-    None — перебор ряда 1: наименьший d1 с запасом. Возврат {ok, code, d1, N, d4, d5, d2, d3,
-    F_M, M_slip, M_need, use_M, use_em, use, by, res_M, res_em}; use — по худшему из уровней."""
+
+def flange_check(M, size=None, bolt_class="12.9", mu=0.15, S_M=1.5, k_em=None, M_b=None,
+                 fl_D_max=None, hub_wall=2.0, h_spl=None, d09=None):
+    """Д-291, Д-299: фланец ISO 9409-1 — стык держит трением N×d4, размер — ещё и по наружному Ø.
+
+    F_M = 0.7·R_p0.2·A_s (8.8 — 640, 10.9 — 940, 12.9 — 1100 МПа), r_b = d1/2, M_slip = mu·N·F_M·r_b ≥
+    S_M·M и ≥ k_em·M_b (duty.yaml). size — код "125-6-M10"; None — перебор ряда 1: наименьший d1 с use ≤ 1
+    на обоих уровнях И OD_min ≤ fl_D_max (Д-299 п. 1; ряд 2 не применяется). Свои минимумы (Д-299 п. 2,
+    t1…t6 ISO = null до сверки с оригиналом): thr_l 1.5·d4 (12.9) / 1.25·d4 (10.9), t_f = thr_l + 2 —
+    толщина фланца; pin_l = 1.5·d5 — установочный штифт d5 (базирование); pilot_t = max(4, 0.1·d3) ≤
+    t_f − 4 — глубина центрирующего пояска d3. d09 — расточка `.09`: при d3 > d09 отверстие d3 только в
+    толщине фланца (pilot_only_flange). OD_min = d1 + d4 + 2·(hub_wall + h_spl) — наружный Ø, который
+    нужен фланцу (h_spl — высота зуба шлицев 0.8·m; None — не считается). Возврат {ok, code, d1, N, d4,
+    d5, d2, d3, bolt_class, mu, F_M, M_slip, M_need, use_M, use_em, use, by, res_M, res_em, thr_l, t_f,
+    pin_l, pilot_t, pilot_only_flange, OD_min, fl_D_max, ok_use, ok_pilot, ok_od, why}; use — по худшему
+    из уровней момента; ok — use ≤ 1, pilot_t ≤ t_f − 4 и OD_min ≤ fl_D_max; отказ — with why."""
     th = FL_BOLT.get(str(bolt_class))
     if th is None:
         return {"ok": False, "by": f"класс прочности {bolt_class} не задан (Д-291: 8.8 / 10.9 / 12.9)"}
     rows = list(iso9409())
+    k_thr = FL_THR.get(str(bolt_class), 1.5)
 
     def chk(r):
         ts = int(str(r["d4"]).strip().lstrip("MмMm"))
@@ -225,24 +237,43 @@ def flange_check(M, size=None, bolt_class="12.9", mu=0.15, S_M=1.5, k_em=None, M
         uE = (float(k_em) * float(M_b if M_b is not None else M) / Msl
               if (k_em and float(k_em) > 1) else None)
         use = max([uM] + ([uE] if uE is not None else []))
-        return {"ok": bool(use <= 1.0 + 1e-9), "code": r["code"], "d1": r["d1"], "N": r["N"],
-                "d4": r["d4"], "d5": r.get("d5"), "d2": r.get("d2"), "d3": r.get("d3"),
-                "bolt_class": str(bolt_class), "mu": mu, "F_M": round(F), "M_slip": round(Msl),
-                "M_need": round(S_M * float(M)), "use_M": round(uM, 3),
-                "use_em": None if uE is None else round(uE, 3), "use": round(use, 3),
-                "by": "S_M·M" if (uE is None or uM >= uE) else "k_em·M_b",
-                "res_M": round(1 / uM, 2), "res_em": None if uE is None else round(1 / uE, 2)}
+        thr_l = math.ceil(k_thr * ts * 2 - 1e-9) / 2                 # глубина ввинчивания, шаг 0.5
+        t_f = thr_l + 2.0                                            # толщина фланца, Д-299 п. 2
+        pin_l = math.ceil(1.5 * float(r["d5"]) * 2 - 1e-9) / 2       # штифт d5 — базирование
+        d3 = float(r["d3"])
+        pilot_t = max(4.0, 0.1 * d3)                                 # глубина пояска d3
+        c = {"code": r["code"], "d1": r["d1"], "N": r["N"], "d4": r["d4"], "d5": r.get("d5"),
+             "d2": r.get("d2"), "d3": r.get("d3"), "bolt_class": str(bolt_class), "mu": mu,
+             "F_M": round(F), "M_slip": round(Msl), "M_need": round(S_M * float(M)),
+             "use_M": round(uM, 3), "use_em": None if uE is None else round(uE, 3), "use": round(use, 3),
+             "by": "S_M·M" if (uE is None or uM >= uE) else "k_em·M_b",
+             "res_M": round(1 / uM, 2), "res_em": None if uE is None else round(1 / uE, 2),
+             "thr_l": thr_l, "t_f": t_f, "pin_l": pin_l, "pilot_t": pilot_t,
+             "pilot_only_flange": bool(d09 is not None and d3 > float(d09)),
+             "OD_min": (None if h_spl is None
+                        else round(float(r["d1"]) + ts + 2 * (hub_wall + float(h_spl)), 2)),
+             "fl_D_max": fl_D_max}
+        c["ok_use"] = bool(use <= 1.0 + 1e-9)
+        c["ok_pilot"] = bool(pilot_t <= t_f - 4.0 + 1e-9)
+        c["ok_od"] = bool(fl_D_max is None or c["OD_min"] is None
+                          or c["OD_min"] <= float(fl_D_max) + 1e-9)
+        c["ok"] = bool(c["ok_use"] and c["ok_pilot"] and c["ok_od"])
+        c["why"] = ("" if c["ok"] else ("момент: use > 1" if not c["ok_use"] else
+                    ("поясок d3: pilot_t > t_f − 4" if not c["ok_pilot"] else
+                     f"OD_min {c['OD_min']:g} > fl_D_max {float(fl_D_max):g}")))
+        return c
 
     if size is not None:
         for r in rows:
             if str(r["code"]) == str(size):
                 return chk(r)
         return {"ok": False, "by": f"нет размера {size} в specs/iso9409.yaml (ряд 1)"}
-    for r in sorted(rows, key=lambda x: float(x["d1"])):
-        c = chk(r)
+    cand = [chk(r) for r in sorted(rows, key=lambda x: float(x["d1"]))]
+    for c in cand:
         if c["ok"]:
             return c
-    return {"ok": False, "by": "ряд 1 не держит момент (Д-291: больший фланец или класс винтов)"}
+    return {"ok": False, "by": "ряд 1 не держит (момент / OD_min > fl_D_max, Д-299 п. 1): больший фланец "
+                               "невозможен — уменьшить ступицу или взять класс винтов выше", "cand": cand}
 
 
 def flange_self_test():
@@ -255,6 +286,18 @@ def flange_self_test():
     assert flange_check(1102.9, bolt_class="12.9", k_em=2.0, M_b=1102.9)["code"] == "125-6-M10"
     assert flange_check(50.0)["code"] == "31.5-4-M5" and flange_check(50.0, bolt_class="4.6")["ok"] is False
     assert flange_check(1102.9, size="300-8-M16")["ok"] is False and len(iso9409()) == 8
+    # Д-299: OD_min ≤ fl_D_max, thr_l/t_f/pin_l/pilot_t (125-6-M10: 15 / 17 / 15 / 8, OD_min 142.2)
+    c2 = flange_check(1102.9, size="125-6-M10", k_em=2.0, M_b=1102.9, h_spl=1.6, fl_D_max=150.0, d09=75.0)
+    assert c2["ok"] and c2["OD_min"] == 142.2 and (c2["thr_l"], c2["t_f"]) == (15.0, 17.0), c2
+    assert (c2["pin_l"], c2["pilot_t"]) == (15.0, 8.0) and c2["pilot_only_flange"] is True, c2
+    c3 = flange_check(1102.9, size="125-6-M10", k_em=2.0, M_b=1102.9, h_spl=1.6, fl_D_max=140.0)
+    assert c3["ok"] is False and c3["ok_od"] is False and "OD_min" in c3["why"], c3
+    c4 = flange_check(1102.9, size="125-6-M10", bolt_class="10.9", k_em=2.0, M_b=1102.9)
+    assert (c4["thr_l"], c4["t_f"]) == (12.5, 14.5) and c4["ok_use"] is False, c4
+    assert flange_check(1102.9, bolt_class="12.9", k_em=2.0, M_b=1102.9, h_spl=1.6,
+                        fl_D_max=150.0)["code"] == "125-6-M10"
+    c5 = flange_check(1102.9, bolt_class="12.9", k_em=2.0, M_b=1102.9, h_spl=1.6, fl_D_max=140.0)
+    assert c5["ok"] is False and "OD_min" in c5["by"], c5
     return True
 
 
