@@ -131,17 +131,21 @@ def cfg_table(rows, cols):
     return "\n".join(out)
 
 
-def dec_frag(key, n=2600, files=None):
-    """Фрагмент решения `key` (например «### Д-102»): DECISIONS.md, затем DECISIONS-CP-*.md и архив."""
-    if files is None:
-        files = ["specs/DECISIONS.md"] + [p.relative_to(R).as_posix() for p in sorted((R / "specs").glob("DECISIONS-*.md"))]
-        files += [p.relative_to(R).as_posix() for p in sorted((R / "specs/archive").glob("DECISIONS-*.md"))]
+def dec_frag(key, n=2600):
+    """Фрагмент решения: ключ «### Д-102» ищется как заголовок `### Д-102`, буллет `- Д-102:` и строка
+    таблицы `| Д-102 |` — в DECISIONS.md, затем в DECISIONS-CP-*.md и в архиве (Д-296 п. 2)."""
+    name = key.replace("#", "").strip().rstrip(":")
+    pats = (f"### {name}", f"- {name}:", f"| {name} |")
+    files = ["specs/DECISIONS.md"] + [p.relative_to(R).as_posix() for p in sorted((R / "specs").glob("DECISIONS-*.md"))]
+    files += [p.relative_to(R).as_posix() for p in sorted((R / "specs/archive").glob("DECISIONS-*.md"))]
     for f in files:
-        if (R / f).exists():
-            t = rd(f)
-            j = t.find(key)
-            if j >= 0:
-                return f"({f})\n" + t[j:j + n]
+        if not (R / f).exists():
+            continue
+        t = rd(f)
+        for pat in pats:
+            k = t.find(pat)
+            if k >= 0:
+                return f"({f})\n" + t[k:k + n]
     return f"(нет {key})"
 
 
