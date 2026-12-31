@@ -18,7 +18,8 @@ import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from fractions import Fraction
 
-from egm import bearings, duty, fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
+from egm import (bearings, duty, fea, materials, ptk_force, ptk_join, ptk_parts, ptk_profile,
+                  ptk_rim18)
 
 SEP_K = 1.1    # полутолщина кольца сепаратора / a_ω (egm/calc_vptc.py: hc = 2.2·e)
 GEN_TYPES = ("bearing", "eccentric", "rim")   # Д-42; CP-96: rim — малый подшипник + обод .18
@@ -1578,6 +1579,13 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.M_row, r.M_body_win = ref["M_row"], ref["M_win"]
             cand.append((r.M_sep, "сепаратор"))
         r.M, r.M_by = min(cand, key=lambda c: (c[0], c[1] in RING_BY))  # CP-142: при равенстве венец не ограничитель
+        if r.sep:                                       # CP-151 (Д-294): зона зубьев `.02D`
+            rz = None if not lim.nut_D else lim.nut_D / 2 + lim.sep_asm_gap   # Д-296: сборка (без D.10/2)
+            tj = ptk_join.teeth_join(r.M, r_out=r.sep["r_out"], lim=lim, M_b=r.M, r_asm=rz)
+            if tj["ok"]:
+                r.sep["band"]["z_out"] = dict(tj["pick"], z0=r.sep["length"])
+            else:
+                r.warnings.append(f"сепаратор: зубья .02D — {tj['by']} (CP-151, Д-294)")
         rest = [c for c in cand if c[1] not in RING_BY]   # CP-136b: зубья тоже зависят от D
         if (ring_cap is None and r.ring_ov and r.ring_ov.get("ring_up", 0) > 1e-9
                 and min(rest)[0] < m_req - 1e-9):        # CP-142 (Д-173): M_req недостижим

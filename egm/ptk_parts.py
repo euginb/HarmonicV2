@@ -32,7 +32,7 @@ def separator(n, R, a, D, l, pitch, rows, lim, sep_k):
             "web": round(2 * r_in * math.sin(math.pi / n) - w, 3), "rows": win}
 
 
-def sep_band(sep, d_root, lim, fill=False, r_asm=None):
+def sep_band(sep, d_root, lim, fill=False, r_asm=None, z_out=None):
     """Пояса сепаратора — кольца между окнами соседних рядов и у торцов (CP-98, Д-118, OQ-46).
 
     h_mid — от окна ряда до окна следующего, h_end — от торца до окна; t — радиальная толщина.
@@ -44,7 +44,9 @@ def sep_band(sep, d_root, lim, fill=False, r_asm=None):
     CP-134 (Д-150): r_asm = (r_lo, r_hi) — коридор ввода цельного сепаратора в расточку венца
     (r_hi = D_верш/2 − c) и узла генератора сквозь пояса (r_lo = D_г/2 + a_ω + c). Пояс лежит
     в коридоре: t ≤ r_hi − r_lo, сначала наружу до r_hi, остаток внутрь. Сечение, не влезшее
-    по радиусу, добирается по оси (hb, Д-150) — не радиальным утолщением."""
+    по радиусу, добирается по оси (hb, Д-150) — не радиальным утолщением.
+    CP-151 (Д-294 п. 4): z_out — зона зубьев `.02D` у торца (удлинение утолщено внутрь: r_zi…r_out,
+    длина L_z = z_h + h_web, N впадин-призм) — словарь tooth_wall_min/teeth_join; в ID не входит."""
     t = sep["r_out"] - sep["r_in"]
     rw = sep["rows"]
     h_end = round(rw[0]["z0"], 3) if rw else 0.0
@@ -70,7 +72,7 @@ def sep_band(sep, d_root, lim, fill=False, r_asm=None):
                                      + sep["r_in"] ** 2) * H
     return {"t": round(tb, 3), "t_max": round(t_max, 3), "h_mid": h_mid, "h_end": h_end,
             "dm": round(dm, 1), "r_band": [round(r_lo, 3), round(r_hi, 3)],
-            "t_asm": None if t_asm is None else round(t_asm, 3), "warnings": warns}
+            "t_asm": None if t_asm is None else round(t_asm, 3), "z_out": z_out, "warnings": warns}
 
 
 def _fit(N, d, a, Re, r_lo, w):
