@@ -61,7 +61,7 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
 WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6, "u": 6,
          "sep_why": 46, "sep_mat_ref": 12, "fea_M": 10, "fea_M_ov": 34, "fea_ring": 18, "tooth": 22, "calib_rev": 12}
 FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
-       "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0", "sep_band_t": "0.000",
+       "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0", "sep_t": "0.000", "sep_band_t": "0.000",
        "sep_band_tmax": "0.000", "sep_band_dm": "0.0", "sep_band_tasm": "0.00"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
