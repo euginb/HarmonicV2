@@ -40,7 +40,8 @@ KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k",
        "m01", "m18", "m_brg", "ok", "fea_M", "fea_M_ov", "fea_ring", "tooth", "calib_rev", "mount", "gen"]
 SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
        "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_band_tmax", "sep_band_r", "sep_band_h",
-       "sep_band_dm", "sep_band_tasm", "sep_mat_ref", "sep_why"]
+       "sep_band_dm", "sep_band_tasm", "sep_band_zout_tzmin", "sep_band_zout_rzi", "sep_band_zout_n",
+       "sep_band_zout_use", "sep_mat_ref", "sep_why"]
 SKIP = {"hb", "sep_mat"}                               # «Всё» — без служебных; hb — на «Сепараторе»
 LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипник", "d_out": "D, мм",
        "width": "B пакета, мм", "M": "M, Н·м", "M_req": "M_req, Н·м", "ok": "ok",
@@ -53,6 +54,9 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
        "sep_length": "Длина, мм", "sep_band_t": "Толщина пояса t, мм", "sep_band_tmax": "Пояс t_max, мм",
        "sep_band_r": "Пояс по радиусу r_lo…r_hi, мм", "sep_band_h": "Пояса h_end / h_mid, мм",
        "sep_band_dm": "Масса поясов dm, г", "sep_band_tasm": "Коридор ввода t_asm, мм",
+       "sep_band_zout_tzmin": "Зубья .02D: стенка t_z_min, мм",
+       "sep_band_zout_rzi": "Зубья .02D: расточка r_zi, мм", "sep_band_zout_n": "Зубья .02D: N, шт",
+       "sep_band_zout_use": "Зубья .02D: use, —",
        "sep_mat_ref": "Материал .02",
        "sep_why": "Чем ограничен", "M_ov": "M_ov, Н·м", "M_B": "M_B, Н·м", "M_H": "M_H, Н·м",
        "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл",
@@ -62,7 +66,8 @@ WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6,
          "sep_why": 46, "sep_mat_ref": 12, "fea_M": 10, "fea_M_ov": 34, "fea_ring": 18, "tooth": 22, "calib_rev": 12}
 FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
        "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0", "sep_t": "0.000", "sep_band_t": "0.000",
-       "sep_band_tmax": "0.000", "sep_band_dm": "0.0", "sep_band_tasm": "0.00"}
+       "sep_band_tmax": "0.000", "sep_band_dm": "0.0", "sep_band_tasm": "0.00",
+       "sep_band_zout_tzmin": "0.000", "sep_band_zout_rzi": "0.000", "sep_band_zout_use": "0.000"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
@@ -126,6 +131,11 @@ def view(r):
                        if b.get("h_end") is not None and b.get("h_mid") is not None else None)
     v["sep_band_dm"] = b.get("dm")
     v["sep_band_tasm"] = b.get("t_asm")
+    zo = b.get("z_out") or {}                                  # CP-151 (Д-294): зона зубьев .02D
+    v["sep_band_zout_tzmin"] = zo.get("t_z_min")
+    v["sep_band_zout_rzi"] = zo.get("r_zi")
+    v["sep_band_zout_n"] = zo.get("N")
+    v["sep_band_zout_use"] = zo.get("use")
     v["sep_mat_ref"] = (r.get("sep_mat") or {}).get("ref")
     v["L10h"], v["M_body_win"] = life.get("L10h"), r.get("M_body_win")
     fm = (r.get("fea") or {}).get("M_ov") or {}                    # Д-254: метки МКЭ

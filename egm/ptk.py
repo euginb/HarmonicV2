@@ -18,7 +18,8 @@ import math
 from dataclasses import asdict, dataclass, field, fields, replace
 from fractions import Fraction
 
-from egm import bearings, duty, fea, materials, ptk_force, ptk_parts, ptk_profile, ptk_rim18
+from egm import (bearings, duty, fea, materials, ptk_force, ptk_join, ptk_parts, ptk_profile,
+                  ptk_rim18)
 
 SEP_K = 1.1    # полутолщина кольца сепаратора / a_ω (egm/calc_vptc.py: hc = 2.2·e)
 GEN_TYPES = ("bearing", "eccentric", "rim")   # Д-42; CP-96: rim — малый подшипник + обод .18
@@ -89,6 +90,12 @@ class PtkLimits:
     sep_band_gap: float = 0.2     # зазор утолщённого пояса до dвн шайбы .05, мм (CP-98)
     sep_asm_gap: float = None     # CP-134 (Д-150): радиальный зазор ввода сепаратора и узла
     # генератора, мм; None — коридор не проверяется
+    sep_z_n: tuple = (8, 12, 16, 20, 24)   # CP-146 (Д-286, Д-294): ряд N зубьев .02D; в ID не входит
+    sep_z_h: float = 6.0                   # высота зуба .02D, мм (как ring_z_h)
+    sep_z_dr_min: float = 5.0              # наименьший пояс контакта Δr удлинения, мм (Д-282 п. 3)
+    sep_z_web: float = 3.0                 # CP-151 (Д-294): h_web под впадинами, мм; L_z = z_h + h_web
+    s09_ax: float = 0.3                    # Д-295: осевой люфт .09 (кольца + подшипник 618) для g2, мм
+    nut_D: float = 0.0                     # Д-296: Ø гайки пакета эксцентриков (ГОСТ 11871); 0 — не задан
     M_min: float = 0.0            # требуемый выходной момент, Н·м; 0 — не проверяется (Д-41)
     # CP-99, Д-123: таблица расчёта по u — {u: {M_req: {параметры варианта}}}. Пустая внутренняя
     # таблица — прямая постановка; ключ внутренней — целевой момент M_req, Н·м. Состав ключей u
@@ -1572,6 +1579,13 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             r.M_row, r.M_body_win = ref["M_row"], ref["M_win"]
             cand.append((r.M_sep, "сепаратор"))
         r.M, r.M_by = min(cand, key=lambda c: (c[0], c[1] in RING_BY))  # CP-142: при равенстве венец не ограничитель
+        if r.sep:                                       # CP-151 (Д-294): зона зубьев `.02D`
+            rz = None if not lim.nut_D else lim.nut_D / 2 + lim.sep_asm_gap   # Д-296: сборка (без D.10/2)
+            tj = ptk_join.teeth_join(r.M, r_out=r.sep["r_out"], lim=lim, M_b=r.M, r_asm=rz)
+            if tj["ok"]:
+                r.sep["band"]["z_out"] = dict(tj["pick"], z0=r.sep["length"])
+            else:
+                r.warnings.append(f"сепаратор: зубья .02D — {tj['by']} (CP-151, Д-294)")
         rest = [c for c in cand if c[1] not in RING_BY]   # CP-136b: зубья тоже зависят от D
         if (ring_cap is None and r.ring_ov and r.ring_ov.get("ring_up", 0) > 1e-9
                 and min(rest)[0] < m_req - 1e-9):        # CP-142 (Д-173): M_req недостижим
