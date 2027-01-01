@@ -738,7 +738,7 @@ def _f_half(x, st=0.5):
     return math.floor(x / st + 1e-9) * st
 
 
-def tooth_wall_min(M, r_out, N, z_h, lim=None, o=None, k_em=None):
+def tooth_wall_min(M, r_out, N, z_h, lim=None, o=None, k_em=None, M_b=None):
     """CP-151 (Д-286, Д-294, Д-297): минимальная стенка удлинения `.02D` под N зубьев на полном моменте M.
 
     Через соединение `.02`–`.12` идёт полный выходной момент: kR = 1 (без (u+1)/u), K = ring_z_K.
@@ -751,14 +751,15 @@ def tooth_wall_min(M, r_out, N, z_h, lim=None, o=None, k_em=None):
     для `.02D` не применяются (Д-294 п. 1–2). Перемычка под впадинами (Д-297 п. 1): h_web = max(sep_z_web,
     ceil_0.5(KF/(t_z·[σ]))), σ_web = (KF/2)/(t_z·h_web) ≤ 0.5·[σ]; L_z = z_h + h_web.
     Уровни (Д-297 п. 2–3): use_t — смятие/срез зуба/основание; use_web — перемычка; use_pk — пик k_em·M
-    (k_em из duty) против ring_z_sig_st 400 / ring_z_tau_st 220; use = max(use_t, use_web, use_pk),
+    (k_em из duty) против ring_z_sig_st 400 / ring_z_tau_st 220, пик = k_em·M_b (M_b — база duty, Д-268;
+    None — M); use = max(use_t, use_web, use_pk),
     by — решающий уровень. o={"dr_fix": Δr} — оценка use при заданной стенке (выбор N идёт при
     Δr = sep_z_dr_min, Д-286). Возврат — словарь (t_z_min, r_zi_max, use_t, use_web, use_pk, use, by_t, by,
     by_dr, h_web, L_z, b, b_i, w_s, KF, sig_pk, tau_pk, напряжения)."""
     p = _sep_z(lim, o)
     N, z_h = int(N), float(z_h)
     hc, sig, tau, sig0, K = z_h - p["ch"], float(p["sig"]), float(p["tau"]), float(p["sig0"]), float(p["K"])
-    st_h, st_d = float(p["h_step"]), float(p["d_step"])
+    st_h = float(p["h_step"])
 
     def wall(dr):
         t_z = dr + p["c_in"] + p["c_out"]
@@ -793,10 +794,11 @@ def tooth_wall_min(M, r_out, N, z_h, lim=None, o=None, k_em=None):
     t_chk = {"смятие": s_cr / sig, "срез зуба": tau_z / tau, "основание": s_eq / sig0}
     u_web = sig_web / (0.5 * sig)
     pk = float(k_em or 0.0)
-    sig_pk, tau_pk = pk * s_cr, pk * tau_z
+    kb = pk * (float(M_b) / float(M) if (M_b is not None and M) else 1.0)   # пик k_em·M_b в долях M
+    sig_pk, tau_pk = kb * s_cr, kb * tau_z
     u_pk = max(sig_pk / float(p["sig_st"]), tau_pk / float(p["tau_st"])) if pk > 0 else 0.0
     chk = dict(t_chk, **{"перемычка h_web": u_web})
-    if pk > 0 and pk > 1.0:                        # Д-297 п. 3: пик k_em·M (Д-268)
+    if pk > 1.0:                                   # Д-297 п. 3: пик k_em·M_b (Д-268)
         chk["смятие (пик)"] = sig_pk / float(p["sig_st"])
         chk["срез зуба (пик)"] = tau_pk / float(p["tau_st"])
     by_t = max(t_chk, key=t_chk.get)
@@ -834,8 +836,8 @@ def teeth_join(M, r_in=None, r_out=0.0, lim=None, o=None, M_b=None, k_em=None, r
     tries, pick = [], None
     ob = {**(o or {}), "dr_fix": p["dr_min"]}                # Д-286: выбор N при стенке Δr = sep_z_dr_min
     for N in p["n"]:
-        w = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=o, k_em=k_em)
-        wb = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=ob, k_em=k_em)
+        w = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=o, k_em=k_em, M_b=M_b)
+        wb = tooth_wall_min(M, r_out, N, p["z_h"], lim=lim, o=ob, k_em=k_em, M_b=M_b)
         tries.append({"N": int(N), "use_t": wb["use_t"], "use_web": wb["use_web"], "use_pk": wb["use_pk"],
                       "use": wb["use"], "by": wb["by"], "t_z_min": w["t_z_min"],
                       "r_zi_max": w["r_zi_max"], "h_web": w["h_web"], "L_z": w["L_z"], "b_ok": wb["b_ok"],
@@ -844,14 +846,19 @@ def teeth_join(M, r_in=None, r_out=0.0, lim=None, o=None, M_b=None, k_em=None, r
             pick = w
             break
     if pick is None:
-        return {"ok": False, "by": "use_t > порог / b < 1.8·z_h / use_web или пик > 1", "pick": None,
-                "tries": tries}
+        t = tries[-1] if tries else {}
+        why = ("нет N в sep_z_n" if not t else
+               f"b < {p['bh']:g}·z_h" if not t["b_ok"] else
+               f"use_t {t['use_t']:g} > {umax:g}" if t["use_t"] > umax + 1e-9 else
+               f"use {t['use']:g} по «{t['by']}»")
+        return {"ok": False, "by": f"N {t.get('N', '—')}: {why}", "pick": None, "tries": tries}
     r_zi = _f_half(2 * pick["r_zi_max"], float(p["d_step"])) / 2            # Д-297 п. 4: Ø вниз до 0.5 мм
     if r_asm is not None and r_zi + 1e-9 < float(r_asm):
-        return {"ok": False, "by": "сборка: r_zi_max < r_asm", "pick": None, "tries": tries, "r_asm": r_asm}
+        return {"ok": False, "by": f"сборка: r_zi {r_zi:g} < r_asm {float(r_asm):g}", "pick": None,
+                "tries": tries, "r_asm": r_asm}
     dr = r_out - r_zi - p["c_in"] - p["c_out"]                              # стенка при округлённом Ø
     w2 = tooth_wall_min(M, r_out, pick["N"], p["z_h"], lim=lim,
-                        o={**(o or {}), "dr_fix": dr}, k_em=k_em)
+                        o={**(o or {}), "dr_fix": dr}, k_em=k_em, M_b=M_b)
     if not w2["ok"]:
         return {"ok": False, "by": f"Ø {2 * r_zi:g}: use {w2['use']} по «{w2['by']}»", "pick": None,
                 "tries": tries}
@@ -870,10 +877,10 @@ def spline_check(M, k_em, d, m, z, l, psi=None, sig_f=None, sig_st=None, sigma_T
 
     σ = 2T/(d_m·z·h·l·ψ), d_m = m·z, h = 0.8·m, ψ 0.75. Уровни: T = M против sig_f 130 МПа (усталость,
     фреттинг) и T = k_em·M против sig_st = 0.5·σ_T (статика пика; σ_T 490 — крупное сечение 40Х).
-    d — номинальный Ø соединения ГОСТ 6033, он же вершина наружных шлицев (da ≈ D, центрирование по
-    боковым сторонам, Д-298 п. 1): d_m = m·z, da = D, d_f = m·(z−2); сочетание (70, 2, 34) — стандартное
-    (таблицы ГОСТ 6033 в репозитории нет: z = D/m − 1, сочетание сверить выпиской). Возврат {d, m, z, l,
-    d_m, da, d_f, h, psi, sig_f, sig_st, sig_fa, sig_sa, use_f, use_st, use, by, ok}."""
+    d — номинальный Ø D соединения ГОСТ 6033; вершина наружных шлицев ≈ D (Д-298 п. 1), по табл. 1 ГОСТ
+    при центрировании по боковым сторонам d_a = D − 0.2·m, впадины d_f = D − 2.2·m (плоское дно);
+    d_m = m·z. Сочетание (D, m, z) — из specs/gost6033.yaml (gost6033(), в т. ч. 70×2×34). Возврат {d, m, z,
+    l, d_m, da, d_f, h, psi, sig_f, sig_st, sig_fa, sig_sa, use_f, use_st, use, by, ok}."""
     psi = float(SPL["psi"] if psi is None else psi)
     sf = float(SPL["sig_f"] if sig_f is None else sig_f)
     sT = float(SPL["sigma_T"] if sigma_T is None else sigma_T)
@@ -887,30 +894,32 @@ def spline_check(M, k_em, d, m, z, l, psi=None, sig_f=None, sig_st=None, sigma_T
     uf = fa / sf if sf > 0 else 0.0
     us = sa / ss if (ss > 0 and sa > 0) else 0.0
     by, use = max((("усталость M", uf), ("пик k_em·M", us)), key=lambda x: x[1])
-    return {"d": round(float(d), 3), "m": m, "z": z, "l": l, "d_m": round(d_m, 3), "da": round(float(d), 3),
-            "d_f": round(m * (z - 2), 3), "h": round(h, 3), "psi": psi, "sig_f": sf, "sig_st": ss,
+    return {"d": round(float(d), 3), "m": m, "z": z, "l": l, "d_m": round(d_m, 3),
+            "da": round(float(d) - 0.2 * m, 3), "d_f": round(float(d) - 2.2 * m, 3), "h": round(h, 3), "psi": psi, "sig_f": sf, "sig_st": ss,
             "sig_fa": round(fa, 1), "sig_sa": round(sa, 1), "use_f": round(uf, 3), "use_st": round(us, 3),
             "use": round(use, 3), "by": by, "ok": bool(use <= 1.0 + 1e-9)}
 
 
 def splines_pick(M, k_em, d09, l, D10=None, hub_wall=2.0, psi=None, sig_f=None, sig_st=None, sigma_T=None,
                  o=None):
-    """Д-293 п. 1: перебор m из (1.5, 2, 2.5); z — наибольшее с номиналом D = m·(z+1) (вершина, Д-298 п. 1) ≤ d09 − for_d (2 мм:
-    подшипник `.09` проходит над шлицами со стороны пакета), z ≤ z_max (40 — ограничение счёта, в Д-293
-    не оговорено); d_f = m·(z−2) — стенка до гнезда `.10` (d_f − D10)/2 ≥ hub_wall. Из прошедших —
-    наибольший d_m. A631DB (d09 75, l 9.2, D10 32): m 2, z 34, d 70 — как у М. Возврат {ok, pick, cand}."""
+    """Д-293 п. 1, Д-298 п. 1: сочетания (D, m, z) — по таблице ГОСТ 6033 (specs/gost6033.yaml, gost6033()),
+    не по формуле. Для каждого m из (1.5, 2, 2.5) — сочетание таблицы с D ≤ d09 − for_d (2 мм: подшипник
+    `.09` проходит над шлицами со стороны пакета; вершина ≈ D) и наибольшим d = m·z; при равном d — ряд 1,
+    затем меньшее D (72×2×34 ряда 2 даёт то же d, что 70×2×34 ряда 1); z — из таблицы,
+    z ≤ z_max. Стенка до гнезда `.10`: (d_f − D10)/2 ≥ hub_wall, d_f = D − 2.2·m (табл. 1). Из прошедших —
+    наибольший d_m. A631DB (d09 75, l 9.2, D10 32): 70×2×34 — как у М. Возврат {ok, pick, cand}."""
     p = {**SPL, **(o or {})}
     best, cand = None, []
     for m in p["mods"]:
-        z = int(math.floor((d09 - p["for_d"]) / m - 2))
-        if p.get("z_max"):
-            z = min(z, int(p["z_max"]))
-        if z < 4:
+        rows = [c for c in gost6033(m=m, D_max=d09 - p["for_d"])
+                if not p.get("z_max") or int(c["z"]) <= int(p["z_max"])]
+        if not rows:
             continue
-        d, d_f = m * (z + 1), m * (z - 2)
-        wall_ok = D10 is None or (d_f - D10) / 2 >= hub_wall - 1e-9
+        c = max(rows, key=lambda c: (float(c["d"]), -int(c.get("row", 1)), -float(c["D"])))
+        d, z = float(c["D"]), int(c["z"])
         r = spline_check(M, k_em, d, m, z, l, psi=psi, sig_f=sig_f, sig_st=sig_st, sigma_T=sigma_T)
-        r["d_f"] = round(d_f, 3)
+        wall_ok = D10 is None or (r["d_f"] - D10) / 2 >= hub_wall - 1e-9
+        r["row"] = c.get("row")
         r["wall_ok"] = bool(wall_ok)
         r["ok"] = bool(r["ok"] and wall_ok)
         cand.append(r)
@@ -960,8 +969,8 @@ def spline_self_test():
     s = spline_check(1102.9, 2.0, 70.0, 2.0, 34, 9.2)
     assert abs(s["d_m"] - 68.0) < 1e-9 and abs(s["sig_fa"] - 86.4) < 0.2, s
     assert abs(s["sig_sa"] - 172.8) < 0.3 and 0.65 <= s["use_f"] <= 0.67 and 0.70 <= s["use_st"] <= 0.72, s
-    assert s["ok"] and s["by"] == "пик k_em·M" and abs(s["da"] - 70.0) < 1e-9, s   # Д-298: da ≈ D
-    assert abs(s["d_f"] - 64.0) < 1e-9 and abs(s["d_m"] - 68.0) < 1e-9, s
+    assert s["ok"] and s["by"] == "пик k_em·M" and abs(s["da"] - 69.6) < 1e-9, s   # Д-298: da ≈ D (D − 0.2m)
+    assert abs(s["d_f"] - 65.6) < 1e-9 and abs(s["d_m"] - 68.0) < 1e-9, s         # d_f = D − 2.2m (табл. 1)
     tb = gost6033()
     c70 = [c for c in gost6033(m=2.0) if abs(c["D"] - 70.0) < 1e-9]
     assert len(tb) == 69 and len(gost6033(m=1.5)) == 23, len(tb)               # Д-298 п. 1: табл. 2
@@ -970,6 +979,9 @@ def spline_self_test():
     assert len(gost6033(m=2.0, D_max=73.0, D_min=60.0)) == 6, gost6033(D_max=73.0)
     pk = splines_pick(1102.9, 2.0, 75.0, 9.2, D10=32.0)
     assert pk["ok"] and (pk["pick"]["m"], pk["pick"]["z"], pk["pick"]["d"]) == (2.0, 34, 70.0), pk["pick"]
+    assert all(any(abs(c["D"] - q["d"]) < 1e-9 and c["z"] == q["z"] for c in gost6033(m=q["m"]))
+               for q in pk["cand"]), pk["cand"]                                # только сочетания таблицы
+    assert splines_pick(1102.9, 2.0, 75.0, 9.2, D10=66.0)["ok"] is False        # d_f 68.7/65.6/66.5 — стенка .10 < 2
     assert not splines_pick(1102.9, 2.0, 75.0, 2.0, D10=32.0)["ok"]
     assert spline_check(100.0, 1.0, 70.0, 2.0, 34, 9.2)["ok"]
     return True
