@@ -10,6 +10,7 @@ zg = i + 1, zsh = i). 4 ряда 0/90/180/270° (Д-08). Отверстия ве
 отверстия, D. Обозначения — Д-37. Параметры — specs/ptk_input.yaml (INS-10);
 значения по умолчанию в dataclass — только для self_test() (Д-79).
 """
+import copy
 import hashlib
 import yaml
 from pathlib import Path as _Path
@@ -1583,10 +1584,14 @@ def calc(u, rid, rol, lim, holes, fast, bears, gen="bearing", dR=0.0, hb=0.0, fi
             rz = None if not lim.nut_D else lim.nut_D / 2 + lim.sep_asm_gap   # Д-296: сборка (без D.10/2)
             kem = _duty_tooth(lim, ((bears.get(r.bearing) or {}).get("type") if r.bearing else None)
                               or rol.get("type", "roller"))["k_em"]             # Д-297 п. 3: пик k_em·M
-            tj = ptk_join.teeth_join(r.M, r_out=r.sep["r_out"], lim=lim, M_b=r.M, k_em=kem, r_asm=rz)
+            Mb_z = r.M if lim.duty_basis == "rated" else max(r.M, r.M_req or 0.0)   # Д-268: база пика
+            tj = ptk_join.teeth_join(r.M, r_out=r.sep["r_out"], lim=lim, M_b=Mb_z, k_em=kem, r_asm=rz)
             if tj["ok"]:
                 r.sep["band"]["z_out"] = dict(tj["pick"], z0=r.sep["length"])
+                r.sep["band"].pop("z_out_why", None)
             else:
+                r.sep["band"]["z_out"] = None
+                r.sep["band"]["z_out_why"] = tj["by"]                              # для xlsx: «—» с причиной
                 r.warnings.append(f"сепаратор: зубья .02D — {tj['by']} (CP-151, Д-294)")
             if not lim.nut_D:                                                      # Д-297 п. 5
                 r.warnings.append("сепаратор: зубья .02D — сборка .02D не проверена (nut_D не задан, Д-297)")
@@ -1743,6 +1748,8 @@ def sep_scan(r, lim, bears, rol):
                  (r.Dgen / 2 + r.a_w + lim.sep_asm_gap, r.d_tip / 2 - lim.sep_asm_gap))
         sep["band"] = ptk_parts.sep_band(sep, r.d_root, lim, r.band_fill, r_asm)
         sep["band"]["z_out"] = (r.sep.get("band") or {}).get("z_out")   # Д-297 п. 5: зона зубьев не теряется
+        # l-скан: sep — копия для оценки M_sep(l), r.sep не подменяется; z_out строки остаётся как был
+        # посчитан в calc при окончательных sep и M (self_test проверяет, что скан его не меняет)
         M, _ = ptk_force.sep_limit(sep, r.k_sep, r.Drol, l, kind, lim.rows, r.R_sum, r.a_w, lim, mat)
         if abs(l - l0) < 1e-9:
             M0 = M
@@ -2308,7 +2315,12 @@ def self_test():
     assert r.M_sep > 0 and r.sep_chk["sig_b"] <= r.sep_chk["sig_allow"], r.sep_chk   # CP-94
     # CP-116 (Д-127): скан длины тела того же диаметра — максимум M_sep не ниже строки, длина
     # внутри сетки limits.sep_l_scan_*, при длине из каталога скан воспроизводит M_sep строки
+    zo0 = copy.deepcopy(r.sep["band"].get("z_out"))          # Д-297 п. 5: z_out — по окончательным sep и M
+    assert zo0 is None or (zo0["z0"] == r.sep["length"] and abs(zo0["r_out"] - r.sep["r_out"]) < 1e-3
+                           and zo0["M_b"] == round(r.M, 1)), zo0
+    assert zo0 is not None or r.sep["band"].get("z_out_why"), r.sep["band"]
     l_req, M_cap = sep_scan(r, lim, bears, b)
+    assert r.sep["band"].get("z_out") == zo0, "l-скан изменил z_out строки"
     assert lim.sep_l_scan_min <= l_req <= lim.sep_l_scan_max and M_cap >= r.M_sep, (l_req, M_cap, r.M_sep)
     assert not [w for w in r.warnings if "скан длины" in w], r.warnings
     assert (l_req, M_cap) == sep_scan(r, lim, bears, b) and len(r.sep["rows"]) == lim.rows

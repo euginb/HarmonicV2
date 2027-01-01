@@ -41,6 +41,7 @@ KEY = ["id", "u", "roller", "bearing", "d_out", "width", "M", "M_req", "L10h_k",
 SEP = ["id", "u", "sep_t", "sep_web", "M_sep", "sep_M_cap", "sep_l_req", "hb", "M_body_win",
        "sep_w", "sep_h", "sep_length", "sep_band_t", "sep_band_tmax", "sep_band_r", "sep_band_h",
        "sep_band_dm", "sep_band_tasm", "sep_band_zout_tzmin", "sep_band_zout_rzi", "sep_band_zout_n",
+       "sep_band_zout_hweb", "sep_band_zout_lz", "sep_band_zout_uset", "sep_band_zout_useweb",
        "sep_band_zout_use", "sep_mat_ref", "sep_why"]
 SKIP = {"hb", "sep_mat"}                               # «Всё» — без служебных; hb — на «Сепараторе»
 LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипник", "d_out": "D, мм",
@@ -56,7 +57,9 @@ LAB = {"id": "ID", "u": "u", "roller": "Тело", "bearing": "Подшипни�
        "sep_band_dm": "Масса поясов dm, г", "sep_band_tasm": "Коридор ввода t_asm, мм",
        "sep_band_zout_tzmin": "Зубья .02D: стенка t_z_min, мм",
        "sep_band_zout_rzi": "Зубья .02D: расточка r_zi, мм", "sep_band_zout_n": "Зубья .02D: N, шт",
-       "sep_band_zout_use": "Зубья .02D: use, —",
+       "sep_band_zout_hweb": "Зубья .02D: перемычка h_web, мм", "sep_band_zout_lz": "Зубья .02D: L_z, мм",
+       "sep_band_zout_uset": "Зубья .02D: use_t (зуб), —", "sep_band_zout_useweb": "Зубья .02D: use_web, —",
+       "sep_band_zout_use": "Зубья .02D: use (итог), —",
        "sep_mat_ref": "Материал .02",
        "sep_why": "Чем ограничен", "M_ov": "M_ov, Н·м", "M_B": "M_B, Н·м", "M_H": "M_H, Н·м",
        "L10h": "L10h, ч", "dR": "dR, мм", "band_fill": "пояс до t_max", "brg_pass": "подшипник прошёл",
@@ -67,7 +70,9 @@ WIDTH = {"id": 34, "roller": 12, "bearing": 13, "mount": 11, "gen": 10, "ok": 6,
 FMT = {"m_total": "0.00", "m01": "0.00", "m18": "0.00", "m_brg": "0.00", "L_ratio": "0.00",
        "L10h_k": "#,##0", "sep_l_req": "0.0", "hb": "0.0", "sep_t": "0.000", "sep_band_t": "0.000",
        "sep_band_tmax": "0.000", "sep_band_dm": "0.0", "sep_band_tasm": "0.00",
-       "sep_band_zout_tzmin": "0.000", "sep_band_zout_rzi": "0.000", "sep_band_zout_use": "0.000"}
+       "sep_band_zout_tzmin": "0.000", "sep_band_zout_rzi": "0.000", "sep_band_zout_use": "0.000",
+       "sep_band_zout_hweb": "0.0", "sep_band_zout_lz": "0.0", "sep_band_zout_uset": "0.000",
+       "sep_band_zout_useweb": "0.000"}
 HEAD_FILL, HEAD_FONT = PatternFill("solid", fgColor="1F4E78"), Font(bold=True, color="FFFFFF", size=10)
 ZEBRA = PatternFill("solid", fgColor="F2F6FA")
 OK_FONT, BAD_FONT = Font(bold=True, color="1E7B34"), Font(bold=True, color="B00020")
@@ -132,15 +137,18 @@ def view(r):
     v["sep_band_dm"] = b.get("dm")
     v["sep_band_tasm"] = b.get("t_asm")
     zo = b.get("z_out") or {}                                  # CP-151 (Д-294): зона зубьев .02D
-    v["sep_band_zout_tzmin"] = zo.get("t_z_min") or (
-        "— (" + ("нет сепаратора" if not sep else next(
-            (w.split("— ", 1)[1].split(" (CP-151")[0] for w in (r.get("warnings") or [])
-             if "зубья .02D" in w), "нет z_out")) + ")")       # этап 0: «—» с причиной (Д-297)
-    if not zo:
-        v["sep_band_zout_tzmin"] = v["sep_band_zout_tzmin"]
-    v["sep_band_zout_rzi"] = zo.get("r_zi")
-    v["sep_band_zout_n"] = zo.get("N")
-    v["sep_band_zout_use"] = zo.get("use")
+    zk = ("tzmin", "t_z_min"), ("rzi", "r_zi"), ("n", "N"), ("hweb", "h_web"), ("lz", "L_z"), \
+         ("uset", "use_t"), ("useweb", "use_web"), ("use", "use")
+    if zo:
+        for c, f in zk:
+            v["sep_band_zout_" + c] = zo.get(f)
+    else:                                                      # Д-297, ответ М §2 п. 6: «—» с причиной
+        why = "нет сепаратора" if not sep else (b.get("z_out_why") or next(
+            (w.split("зубья .02D — ", 1)[1].split(" (CP-151")[0] for w in (r.get("warnings") or [])
+             if "зубья .02D — " in w and "(CP-151" in w), "нет z_out"))
+        for c, _ in zk:
+            v["sep_band_zout_" + c] = "—"
+        v["sep_band_zout_tzmin"] = f"— ({why})"
     v["sep_mat_ref"] = (r.get("sep_mat") or {}).get("ref")
     v["L10h"], v["M_body_win"] = life.get("L10h"), r.get("M_body_win")
     fm = (r.get("fea") or {}).get("M_ov") or {}                    # Д-254: метки МКЭ
