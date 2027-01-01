@@ -257,6 +257,10 @@ def flange_check(M, size=None, bolt_class="12.9", mu=0.15, S_M=1.5, k_em=None, M
         c["ok_pilot"] = bool(pilot_t <= t_f - 4.0 + 1e-9)
         c["ok_od"] = bool(fl_D_max is None or c["OD_min"] is None
                           or c["OD_min"] <= float(fl_D_max) + 1e-9)
+        c["od_checked"] = bool(fl_D_max is not None and c["OD_min"] is not None)
+        if not c["od_checked"]:                                      # не молча: Д-299 п. 1
+            c["warn"] = ("OD_min ≤ fl_D_max не проверено ("
+                         + ("h_spl не задан" if c["OD_min"] is None else "fl_D_max не задан") + ")")
         c["ok"] = bool(c["ok_use"] and c["ok_pilot"] and c["ok_od"])
         c["why"] = ("" if c["ok"] else ("момент: use > 1" if not c["ok_use"] else
                     ("поясок d3: pilot_t > t_f − 4" if not c["ok_pilot"] else
@@ -272,8 +276,11 @@ def flange_check(M, size=None, bolt_class="12.9", mu=0.15, S_M=1.5, k_em=None, M
     for c in cand:
         if c["ok"]:
             return c
-    return {"ok": False, "by": "ряд 1 не держит (момент / OD_min > fl_D_max, Д-299 п. 1): больший фланец "
-                               "невозможен — уменьшить ступицу или взять класс винтов выше", "cand": cand}
+    why = "; ".join(f"{c['code']} — {c['why']}" for c in cand)
+    hint = "класс винтов 12.9" if str(bolt_class) != "12.9" else ""
+    hint = ", ".join(x for x in (hint, "больший d_out (fl_D_max)", "снизить M") if x)
+    return {"ok": False, "by": f"ряд 1 ISO 9409-1 не проходит (Д-299 п. 1): {why}. Варианты: {hint}",
+            "cand": cand}
 
 
 def flange_self_test():
@@ -297,7 +304,10 @@ def flange_self_test():
     assert flange_check(1102.9, bolt_class="12.9", k_em=2.0, M_b=1102.9, h_spl=1.6,
                         fl_D_max=150.0)["code"] == "125-6-M10"
     c5 = flange_check(1102.9, bolt_class="12.9", k_em=2.0, M_b=1102.9, h_spl=1.6, fl_D_max=140.0)
-    assert c5["ok"] is False and "OD_min" in c5["by"], c5
+    assert c5["ok"] is False and "OD_min" in c5["by"] and "d_out" in c5["by"], c5
+    assert c2["od_checked"] and "warn" not in c2, c2
+    c6 = flange_check(1102.9, size="125-6-M10", k_em=2.0, M_b=1102.9, fl_D_max=150.0)   # h_spl не задан
+    assert c6["od_checked"] is False and "h_spl" in c6["warn"], c6
     return True
 
 
